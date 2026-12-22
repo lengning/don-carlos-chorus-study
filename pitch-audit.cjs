@@ -12,7 +12,7 @@ const exceptions={
  '2:0':['C5','C5','F4'],'2:1':['C5','F4'],
  '3:2':['D#4'],'3:6':['D#4'],
  '5:0':['E4','E4','E4','E4','E4'],
- '7:4':['A#4','F##4'],'7:5':['A#3','E#4','E#4'],'7:6':['G5','G4','A#4','A#4'],'7:7':['C5','G4','G4'],
+ '7:4':['A#4','F##4','E#4'],'7:5':['A#3','E#4','E#4'],'7:6':['G5','G4','A#4','A#4'],'7:7':['C5','G4','G4'],
  '7:13':['E#4','F##4','F##4','B#4'],'7:14':['B#4','A#5','E#5','A#4','G5'],'7:16':['D5','A#4'],'7:25':['C5','C5'],'7:27':['B#4','A#4','F##4'],
  '8:0':['G#4','G#3'],'8:1':['G#3'],
  '9:0':['Eb5','Eb5','Bb4','Bb4','Bb4','Bb4','Eb4','Eb4','Bb3','Bb3','Bb3','Bb3','Bb2','Bb2','Eb3','Eb3'],
@@ -42,6 +42,13 @@ for (const r of score[3].rows.filter(r=>r.line===0||r.line===1)) {
 assert.deepEqual(Array.from(parsePart(score[2].rows[1].parts[0]).slice(-3), n=>n.pitch),['B4','D5','C#5']);
 assert.deepEqual(Array.from(parsePart(score[2].rows[2].parts[0]), n=>n.pitch),['B4','E4']);
 assert.deepEqual(Array.from(parsePart(score[2].rows[2].parts[1]), n=>n.pitch),['B4','E4']);
+// p.133: second l’accompagne starts a whole tone lower; the middle note
+// is E-sharp, not F-sharp. The first occurrence has a double sharp instead.
+const accom = parsePart(score[7].rows[4].parts[0]);
+const starts = accom.map((n,i)=>n.word==='l’ac-'?i:-1).filter(i=>i>=0);
+assert.equal(starts.length,2);
+assert.deepEqual(Array.from(accom.slice(starts[0],starts[0]+3),n=>n.pitch),['G#4','F##4','G#4']);
+assert.deepEqual(Array.from(accom.slice(starts[1],starts[1]+3),n=>n.pitch),['F#4','E#4','F#4']);
 // The longer royal chorus contains independently entered phrases for each soprano.
 for (const v of [0,1]) assert.equal(new Set(score[7].rows.filter(r=>r.parts[v]).map(r=>r.line)).size,10);
 let rows=0,events=0,parts=0;
