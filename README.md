@@ -10,22 +10,23 @@ A multilingual rehearsal companion for singers studying the soprano chorus of Gi
 2. Switch between **English, 中文, or Français**.
 3. Read the French lyrics, the passage translation, and the line-by-line IPA. Tap a word for its meaning and pronunciation.
 4. Listen to spoken French at your preferred speed.
-5. In **Passage rehearsal**, choose **Soprano I** or **Soprano II** and your piano speed. Listen to spoken French or the piano, then use the separate **Speech** and **Piano** buttons beside each lyric line. In the score-order passages, every written repetition has its own melody, and the sung syllables highlight in sync with the piano. Playback can loop. Other piano passages are explicitly marked as excerpts pending score-order review.
+5. In **Passage rehearsal**, choose **Soprano I**, **Soprano II**, or an available **Tenor / Bass** part and your piano speed. When a voice divides on the score, the corresponding subparts can be selected. Listen to spoken French or the piano, then use the separate **Speech** and **Piano** buttons beside each lyric line. In the score-order passages, every written repetition has its own melody, and the sung syllables highlight in sync with the piano. Playback can loop. Other piano passages are explicitly marked as excerpts pending score-order review.
 6. Open **Complete vocabulary** at the end of the passage directory (or after the final passage) to browse all 157 unique words, with IPA, translated definitions, and French pronunciation. Search by word, translation, or IPA. No practice tracking or personal vocabulary collection is included.
 
 ## 中文
 
-[打开合唱学习室](https://lengning.github.io/don-carlos-chorus-study/)：包含19个唱段的法语歌词、整段及逐句释义、逐词解释、国际音标（IPA）、法语语音朗读和女高音 I / II 整段和逐句钢琴练习（已复核唱段完整保留重复唱词及各自旋律，并同步高亮音节；其他唱段标为节选）。可以调速和循环播放。唱段目录末尾提供完整词汇表，收录157个去重词汇，支持检索及发音。
+[打开合唱学习室](https://lengning.github.io/don-carlos-chorus-study/)：包含19个唱段的法语歌词、整段及逐句释义、逐词解释、国际音标（IPA）、法语语音朗读和女高音 I / II 和已录入的男高音、男低音声部整段及逐句钢琴练习（已复核唱段完整保留重复唱词及各自旋律，并同步高亮音节；其他唱段标为节选）。可以调速和循环播放。唱段目录末尾提供完整词汇表，收录157个去重词汇，支持检索及发音。
 
 ## Français
 
-[Ouvrir le tableau de bord](https://lengning.github.io/don-carlos-chorus-study/) : retrouvez les textes de 19 passages choraux, les explications, la prononciation en alphabet phonétique international (API) et une répétition au piano par passage et par vers pour les sopranos I et II, avec les répétitions écrites et les syllabes synchronisées dans les passages vérifiés ; les autres passages sont signalés comme extraits. Réglez la vitesse, répétez en boucle et consultez le vocabulaire complet (157 mots) à la fin du répertoire.
+[Ouvrir le tableau de bord](https://lengning.github.io/don-carlos-chorus-study/) : retrouvez les textes de 19 passages choraux, les explications, la prononciation en alphabet phonétique international (API) et une répétition au piano par passage et par vers pour les sopranos I et II ainsi que les ténors et basses disponibles, avec les répétitions écrites et les syllabes synchronisées dans les passages vérifiés ; les autres passages sont signalés comme extraits. Réglez la vitesse, répétez en boucle et consultez le vocabulaire complet (157 mots) à la fin du répertoire.
 
 ## Musical sources and scope
 
 - Reference: Verdi, *Don Carlos*, French four-act version (1883), Ricordi edition. Page numbers are included for reference.
 - No complete musical score or score PDF is distributed in this repository.
-- Piano practice uses manually transcribed pitches and durations, rendered with sampled acoustic-piano audio. **Seven of 19 passages** (Sous ces bois, Qu’il fait bon, Nous suivrons, Ô jeunes filles, La Reine !, Quelle offense !, and C’est son innocence) have been rechecked for score-order repetitions, pitches, rhythm, and sung syllable timing, for both soprano parts. Other passages retain provisional excerpts, clearly labelled as such. The five-sharp key signature of Sous ces bois (F♯, C♯, G♯, D♯, A♯) and printed accidentals have been rechecked. Solo-only interludes are omitted; practice tempos and the manual transcriptions remain provisional. This is not a complete accompaniment.
+- Piano practice uses manually transcribed pitches and durations, rendered with sampled acoustic-piano audio. **13 of 19 passages** (Sous ces bois, Qu’il fait bon, Nous suivrons, Ô jeunes filles, La Reine !, Quelle offense !, C’est son innocence, Ouvrez-vous, Gloire à Philippe, Le fer devant le Roi, Lui ! Posa !, Gloire à Dieu, and L’Infant !) have been rechecked for score-order repetitions, pitches, rhythm, and sung syllable timing, for both soprano parts. Other passages retain provisional excerpts, clearly labelled as such. The five-sharp key signature of Sous ces bois (F♯, C♯, G♯, D♯, A♯) and printed accidentals have been rechecked. Solo-only interludes are omitted; practice tempos and the manual transcriptions remain provisional. This is not a complete accompaniment.
+- **Male chorus:** tenor and bass rehearsal parts are available for Quelle offense !, Ouvrez-vous, Gloire à Philippe, Le fer devant le Roi, Lui ! Posa !, Gloire à Dieu, and L’Infant !. Separate divisi options are provided where transcribed. Remaining mixed-chorus sections show male parts as pending until their pitches and rhythms are checked against the score. Female-only passages retain soprano parts only.
 - Spoken pronunciation is supplied by the browser's French text-to-speech voice; it is not a sung recording.
 
 ## Project
