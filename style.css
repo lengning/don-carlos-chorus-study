@@ -42,3 +42,18 @@
 .music-track div{width:0;background:#a46b44;height:100%;transition:width .2s linear}
 .music-note{margin:8px 0 0;font-size:12px;color:#745f52;line-height:1.5}
 @media(max-width:520px){.music-panel{padding:16px;margin:18px 0}.music-clip{align-items:flex-start;flex-wrap:wrap}.music-clip-copy{flex:1 1 100%}.music-play{width:100%;padding:12px}.music-controls label{max-width:100%}.music-controls select{max-width:100%;font-size:13px}}
+
+/* Paired passage- and line-level listening actions. */
+.passage-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 10px}
+.passage-actions button{width:100%;font-size:14px;white-space:normal;min-height:48px}
+.music-controls .speed{display:flex;align-items:stretch;gap:5px}
+.music-coverage{margin:9px 0 0;font-size:12px;color:#925f35;line-height:1.5}
+.line-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 7px}
+.line-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;width:auto;padding:7px 12px;border-radius:8px;font-weight:650;font-size:13px;white-space:nowrap}
+.line-actions .line-play{background:#ede4d5;color:#654632;border:1px solid #ddcdb9}
+.line-actions .line-piano{background:#faf1e7;color:#855638;border:1px solid #d5baa2}
+.line-actions .line-play.is-playing,.line-actions .line-piano.is-playing{background:#855638;color:white;border-color:#855638}
+.line-actions .line-piano:disabled{opacity:.45;cursor:not-allowed}
+.line-status{font-size:11px;color:#95775e}
+.lyric-card.piano-playing{box-shadow:0 0 0 2px #aa7b4c;border-color:#aa7b4c}
+@media(max-width:520px){.passage-actions{grid-template-columns:1fr 1fr;gap:7px}.passage-actions button{font-size:12px;padding:10px 6px}.line-actions button{min-height:40px;padding:7px 12px}.music-controls{gap:8px}.music-controls label{flex:1;min-width:110px}}
