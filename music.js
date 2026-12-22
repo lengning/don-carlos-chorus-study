@@ -113,9 +113,10 @@ function schedule(key,samples){
  const spans=[];sources=[];
  const chosen=phrasesFor(key.section,key.id),review=scoreVersion(key.section);
  for(const phrase of chosen){
-  const seconds=60/phrase.bpm/key.speed;
+  let phraseBeat=0;
   for(const item of parsePart(phrase.parts[key.voice])){
-   const len=item.duration*seconds,start=when;
+   const bpm=(phrase.tempoChanges||[]).filter(c=>c.beat<=phraseBeat+1e-8).at(-1)?.bpm||phrase.bpm;
+   const len=item.duration*60/bpm/key.speed,start=when;phraseBeat+=item.duration;
    if(item.pitch!=='r')noteOn(samples,item.pitch,when,len);
    when+=len;
    spans.push({line:phrase.line,phrase:phrase.index,cue:item.cue,start,end:when});
