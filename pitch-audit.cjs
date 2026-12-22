@@ -1,0 +1,56 @@
+// Run with node pitch-audit.cjs. Regression checks, not a substitute for reading the score.
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const ctx=vm.createContext({read:(key,def)=>def,current:0,lang:'en'});
+for(const file of ['data.js','music-data.js','score-repeats.js','music.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+file,'utf8'),ctx,{filename:file});
+const {sections,score,old,parsePart,midi,voiceOptions,phrasesFor,selectedVoice,lineScoreText}=vm.runInContext('({sections,score:scoreRehearsal,old:musicLines,parsePart,midi,voiceOptions,phrasesFor,selectedVoice,lineScoreText})',ctx);
+// Key signatures as printed in the Ricordi 1883 reference at the current excerpt pages.
+// Accidentals are absolute, never applied again by the player.
+const keys=['FCGDA#','FCGDA#','FC#','FCG#','FCG#','BEADb','Bb','FCGD#','','','BEADb','BEADb','','','FCGD#','FCGD#','BEADb','BEADb','BEb'];
+const exceptions={
+ '0:2':['C5','G4','G4','G4'],'0:3':['C5','G4','G4'],'0:7':['E#4','E#4'],'0:9':['B#4','G4'],
+ '1:2':['C5','G4','G4','G4'],'1:3':['C5','G4','G4'],'1:7':['E#4','E#4'],'1:9':['B#4','G4'],
+ '2:0':['C5','C5','F4'],'2:1':['C5','F4'],
+ '3:2':['D#4'],'3:6':['D#4'],
+ '5:0':['E4','E4','E4','E4','E4'],
+ '8:0':['G#4','G#3'],'8:1':['G#3'],
+ '9:0':['Eb5','Eb5','Bb4','Bb4','Bb4','Bb4','Eb4','Eb4','Bb3','Bb3','Bb3','Bb3','Bb2','Bb2','Eb3','Eb3'],
+ '9:1':['Eb5','Bb4','Eb4','Bb3','Ab3','Ab3','Eb3'],
+ '10:0':['Gb4','Gb4','Cb5','Gb4','Gb4','Gb3','Gb3','Cb4','Gb3','Gb3',...Array(13).fill('Cb3'),...Array(13).fill('Cb4')],
+ '11:0':['D5','Cb5','Cb5'],'11:1':['A4','A4'],'11:2':['Fb5','D5','Cb5','Fb5','D5','Cb5'],
+ '12:0':['F#4','D#4','F#4','D#4','F#3','D#3','F#3','D#3'],
+ '12:1':['F#4','D#4','F#4','D#4','F#3','D#3','F#3','D#3'],
+ '16:1':['Gb5','Gb4'],
+ '17:1':['Gb5','Gb4','A3'],'18:0':['E5','B4','B4','B4','B4','E4','B3','B3','B3','B3']
+};
+// Enharmonics and octave crossings must map to the same sounding pitch.
+for(const [a,b] of [['Cb5','B4'],['B#4','C5'],['Fb5','E5'],['E#4','F4'],['Gb4','F#4'],['Ab4','G#4']])assert.equal(midi(a),midi(b),a);
+assert.equal(midi('A#4'),70);assert.equal(midi('A4'),69);assert.equal(midi('C4'),60);
+let rows=0,events=0,parts=0;
+for(let section=0;section<sections.length;section++){
+ const spec=keys[section],letters=spec.slice(0,-1),acc=spec.slice(-1);
+ const chosen=phrasesFor(section,-1);
+ assert(chosen.length>0);
+ if(score[section])assert.equal(old[section].length,0,'Remove duplicate stale fallback');
+ if(score[section]?.complete)assert.equal(new Set(chosen.map(r=>r.line)).size,sections[section].lines.length);
+ chosen.forEach((r,index)=>{
+  const deviations=[],lengths=[];
+  for(let v=0;v<r.parts.length;v++){
+   if(!r.parts[v])continue;
+   assert(voiceOptions(section).includes(v));
+   parts++;let beat=0;
+   for(const n of parsePart(r.parts[v])){
+    assert(n.duration>0 && Number.isFinite(n.duration));beat+=n.duration;
+    if(n.pitch==='r')continue;
+    events++;assert(Number.isInteger(midi(n.pitch)));
+    const expected=letters.includes(n.pitch[0])?acc:'';
+    if(n.pitch.slice(1,-1)!==expected)deviations.push(n.pitch);
+   }
+   lengths.push(beat);
+  }
+  assert.deepEqual(deviations,exceptions[section+':'+index]||[], 'Key/accidental audit at section '+section+', page '+r.page);
+  if(score[section])assert(Math.max(...lengths)-Math.min(...lengths)<1e-7,'Part length mismatch');
+  rows++;
+ });
+ for(let i=0;i<sections[section].lines.length;i++)assert(lineScoreText(section,i).length>0,'Speech text missing');
+}
+console.log('PASS: '+sections.length+' passages, '+rows+' piano rows, '+parts+' voice phrases, '+events+' pitched events. Accidentals, enharmonics, available-part alignment and fallback coverage checked.');

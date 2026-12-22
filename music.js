@@ -22,7 +22,7 @@ function phrasesFor(section,id){
 }
 function lineScoreText(section,id){
  const phrases=phrasesFor(section,id);
- if(!scoreVersion(section))return sections[section].lines[id].fr;
+ if(!scoreVersion(section)||!phrases.length)return sections[section].lines[id].fr;
  return phrases.map(r=>parsePart(r.parts[selectedVoice(section)]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
 }
 function wholeScoreText(){
@@ -40,7 +40,7 @@ function karaokeLine(i){
   return '<div class="score-phrase" data-phrase="'+r.index+'">'+(rows.length>1?'<span class="phrase-occurrence">'+safe(copy.repeat(j+1))+' · </span>':'')+'<span class="phrase-words">'+tokens.map(n=>'<span class="score-syllable" data-lyric-phrase="'+r.index+'" data-lyric-cue="'+n.cue+'">'+safe(n.word)+'</span>').join(' ')+'</span></div>';
  }).join('')+'</div>';
 }
-let musicVoice=Number(read('music-voice',0));if(![0,1,2,3,4,5,6].includes(musicVoice))musicVoice=0;
+let musicVoice=Number(read('music-voice',0));if(![0,1,2,3,4,5,6,7].includes(musicVoice))musicVoice=0;
 const mixedChorus=new Set([5,6,7,8,9,10,11,12,13,14,15,16,17,18]);
 const maleCopy={
  zh:{pending:'男声谱尚待逐音复核。',t:'Tenor · 男高音',b:'Bass · 男低音',unavailable:'待录入'},
@@ -50,7 +50,7 @@ const maleCopy={
 function voiceOptions(section=current){return scoreVersion(section)?.voices||[0,1]}
 function selectedVoice(section=current){const options=voiceOptions(section);if(options.includes(musicVoice))return musicVoice;if([3,6].includes(musicVoice)&&options.includes(2))return 2;if(musicVoice===5&&options.includes(4))return 4;return 0}
 function voiceLabel(v,section=current){const opts=voiceOptions(section),m=musicCopy[lang],male=maleCopy[lang];const n=opts.includes(6)?3:2;
- if(v===0)return m.one;if(v===1)return m.two;
+ if(v===0)return m.one;if(v===1)return m.two;if(v===7)return 'Soprano III';
  if(v===2)return male.t+(opts.includes(3)?' I':'');
  if(v===3)return male.t+(n===3?' III':' II');
  if(v===6)return male.t+' II';
