@@ -78,3 +78,14 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .vocab-actions{justify-content:flex-end}
 @media(max-width:520px){.glossary-tools .search{flex:1 1 100%}.glossary-table th,.glossary-table td{padding:10px 7px}.glossary-table th:nth-child(1){width:25%}.glossary-table th:nth-child(2){width:26%}.glossary-table th:nth-child(4){width:44px}.glossary-word{font-size:15px}.glossary-table td{font-size:13px}.glossary-table .ipa{font-size:12px}.glossary-play{min-width:30px;min-height:36px}}
+
+/* Actual score lyric repetitions, highlighted at the onset of each sung syllable. */
+.score-karaoke{margin:8px 0 12px;padding:10px 12px;background:#faf5ed;border-left:3px solid #dbc5ad;border-radius:4px 9px 9px 4px}
+.score-karaoke-heading{font-size:11px;letter-spacing:.02em;color:#8b6c55;margin-bottom:6px}
+.score-phrase{padding:4px 5px;margin:2px -5px;border-radius:5px;font-size:13px;line-height:1.75;transition:background .1s ease}
+.phrase-occurrence{font-size:10px;color:#9a7c66;white-space:nowrap;margin-right:3px}
+.phrase-words{color:#735443;font-weight:500}
+.score-syllable{display:inline-block;padding:1px 2px;border-radius:4px;white-space:nowrap}
+.phrase-playing{background:#eee2d4}
+.score-syllable.syllable-playing{background:#855638;color:white;box-shadow:0 1px 3px #66402a38}
+@media(max-width:520px){.score-karaoke{padding:8px 9px}.score-phrase{font-size:12px}.phrase-occurrence{display:block}}

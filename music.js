@@ -5,29 +5,70 @@ zh:{title:'整段练习',part:'女高音声部',one:'Soprano I',two:'Soprano II'
 en:{title:'Passage rehearsal',part:'Soprano part',one:'Soprano I',two:'Soprano II',tempo:'Piano speed',speech:'Speech',piano:'Piano',stop:'Stop',whole:'Piano · whole passage',available:(n,m)=>'Piano · '+n+'/'+m+' lines available',repeat:'Loop piano',missing:'Notes pending',partial:'Entrance excerpt',coverage:(n,m)=>n+'/'+m+' lines complete. Missing or incomplete phrases are marked; no guessed melodies are substituted.',description:'Draft individual parts transcribed from the score at a practice tempo. Repeated lyrics may be condensed; consult your score for exact performance details.',error:'Piano playback failed. Please try again.',loading:'Loading…'},
 fr:{title:'Répétition du passage',part:'Pupitre soprano',one:'Soprano I',two:'Soprano II',tempo:'Vitesse du piano',speech:'Parlé',piano:'Piano',stop:'Arrêter',whole:'Piano · passage entier',available:(n,m)=>'Piano · '+n+'/'+m+' vers disponibles',repeat:'Piano en boucle',missing:'Notes à transcrire',partial:'Extrait initial',coverage:(n,m)=>n+'/'+m+' vers complets. Les extraits incomplets ou manquants sont signalés.',description:'Transcription provisoire des pupitres, au tempo de travail. Les répétitions peuvent être condensées ; consultez votre partition.',error:'Lecture impossible. Réessayez.',loading:'Chargement…'}
 };
+const scoreCopy={
+ zh:{full:'钢琴 · 原谱顺序',excerpts:'钢琴 · 已有节选',scoreLyrics:'跟唱提示 · 按钢琴音节高亮',available:'已录入的原谱重复、延音和休止均保留。独唱间奏略去；速度为练习速度。',pending:'此唱段尚未完成原谱重复顺序与音节复核；现有钢琴仅为节选，不是完整唱段。',partialLine:'已有节选 · 重复待核对',repeat:n=>'第 '+n+' 次',noCue:'本句的音节时间尚未校对。'},
+ en:{full:'Piano · score order',excerpts:'Piano · available excerpts',scoreLyrics:'Sing along · syllables follow the piano',available:'Written repetitions, ties and rests are retained in the transcribed chorus phrases. Solo-only interludes are omitted; tempo is for practice.',pending:'Score-order repetitions and syllable timing are not yet fully checked for this passage. Existing piano audio is excerpts only.',partialLine:'Excerpt · repeats pending',repeat:n=>'Occurrence '+n,noCue:'Syllable timing is not yet checked for this line.'},
+ fr:{full:'Piano · ordre de la partition',excerpts:'Piano · extraits disponibles',scoreLyrics:'Chanter avec le piano · syllabes synchronisées',available:'Les répétitions, liaisons de durée et silences transcrits sont conservés. Les intermèdes solistes sont omis ; tempo de travail.',pending:'Les répétitions et le minutage des syllabes de ce passage restent à vérifier. Le piano ne joue que les extraits disponibles.',partialLine:'Extrait · répétitions à vérifier',repeat:n=>'Occurrence '+n,noCue:'Minutage des syllabes à vérifier.'}
+};
+function scoreVersion(section=current){return scoreRehearsal[section]||null}
+function parsePart(part){
+ let cue=-1;
+ return part.trim().split(/\s+/).map(x=>{const [event,syllable]=x.split('~');const word=syllable?.replace(/_/g,' ');const [pitch,d]=event.split(':');if(word)cue++;return {pitch,duration:beats(d),word,cue:pitch==='r'?-1:cue}});
+}
+function phrasesFor(section,id){
+ let score=scoreVersion(section);
+ if(score)return score.rows.map((r,index)=>({...r,index})).filter(r=>id===-1||r.line===id);
+ return musicLines[section].map((r,i)=>r?{...r,line:i,index:i}:null).filter(r=>r&&(id===-1||r.line===id));
+}
+function lineScoreText(section,id){
+ const phrases=phrasesFor(section,id);
+ if(!scoreVersion(section))return sections[section].lines[id].fr;
+ return phrases.map(r=>parsePart(r.parts[musicVoice]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+}
+function wholeScoreText(){
+ const score=scoreVersion();
+ if(!score?.complete)return sections[current].lines.map(l=>l.fr).join(' ');
+ return score.rows.map(r=>parsePart(r.parts[musicVoice]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+}
+function karaokeLine(i){
+ const copy=scoreCopy[lang],score=scoreVersion();if(!score)return '';
+ const rows=phrasesFor(current,i);
+ if(!rows.length)return '';
+ return '<div class="score-karaoke"><div class="score-karaoke-heading">'+safe(copy.scoreLyrics)+'</div>'+rows.map((r,j)=>{
+  const tokens=parsePart(r.parts[musicVoice]).filter(n=>n.word);
+  if(!tokens.length)return '';
+  return '<div class="score-phrase" data-phrase="'+r.index+'">'+(rows.length>1?'<span class="phrase-occurrence">'+safe(copy.repeat(j+1))+' · </span>':'')+'<span class="phrase-words">'+tokens.map(n=>'<span class="score-syllable" data-lyric-phrase="'+r.index+'" data-lyric-cue="'+n.cue+'">'+safe(n.word)+'</span>').join(' ')+'</span></div>';
+ }).join('')+'</div>';
+}
 let musicVoice=Number(read('music-voice',0))===1?1:0;
 let musicRate=Number(read('music-rate',.75));if(![.6,.75,1].includes(musicRate))musicRate=.75;
 let musicLoop=Boolean(read('music-loop',false));
 let activeMusic=null,ctx=null,bufferPromise=null,sources=[],musicTimer=null;
 const anchors=[{midi:60,name:'C4'},{midi:67,name:'G4'},{midi:74,name:'D5'},{midi:81,name:'A5'}];
-function coverage(){const row=musicLines[current],total=sections[current].lines.length;return {complete:row.filter(x=>x?.complete).length,available:row.filter(Boolean).length,total}}
-function wholeLabel(){const c=coverage(),m=musicCopy[lang];return c.complete===c.total?m.whole:m.available(c.available,c.total)}
+function coverage(){const rows=phrasesFor(current,-1),total=sections[current].lines.length;return {available:new Set(rows.map(r=>r.line)).size,total}}
+function wholeLabel(){const c=scoreCopy[lang];return scoreVersion()?.complete?c.full:c.excerpts}
 function musicPanel(){
- const m=musicCopy[lang],c=coverage();
- return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice"><option value="0" '+(musicVoice===0?'selected':'')+'>'+safe(m.one)+'</option><option value="1" '+(musicVoice===1?'selected':'')+'>'+safe(m.two)+'</option></select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+[.6,.75,1].map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div>'+(c.complete!==c.total?'<p class="music-coverage">'+safe(m.coverage(c.complete,c.total))+'</p>':'')+'<p class="music-note">'+safe(m.description)+'</p></section>';
+ const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];
+ return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice"><option value="0" '+(musicVoice===0?'selected':'')+'>'+safe(m.one)+'</option><option value="1" '+(musicVoice===1?'selected':'')+'>'+safe(m.two)+'</option></select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+[.6,.75,1].map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review?.complete?'music-note':'music-coverage')+'">'+safe(review?.complete?copy.available:copy.pending)+'</p></section>';
 }
 function lineMusicButtons(i,l){
- const m=musicCopy[lang],line=musicLines[current]?.[i],status=!line?m.missing:!line.complete?m.partial:'';
- return '<div class="line-actions"><button class="line-play" data-play="line-'+i+'" data-say="'+safe(l.fr)+'" aria-label="'+safe(t().listenLine(i+1))+'">▶ '+safe(m.speech)+'</button><button class="line-piano" data-music="'+i+'" '+(!line?'disabled':'')+' aria-label="'+safe(m.piano+' '+(i+1))+'" title="'+safe(status||m.piano)+'">♫ '+safe(m.piano)+'</button>'+(status?'<small class="line-status">'+safe(status)+'</small>':'')+'</div>';
+ const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review?.complete?'':copy.partialLine;
+ return '<div class="line-actions"><button class="line-play" data-play="line-'+i+'" data-say="'+safe(lineScoreText(current,i))+'" aria-label="'+safe(t().listenLine(i+1))+'">▶ '+safe(m.speech)+'</button><button class="line-piano" data-music="'+i+'" '+(!rows.length?'disabled':'')+' aria-label="'+safe(m.piano+' '+(i+1))+'" title="'+safe(status||m.piano)+'">♫ '+safe(m.piano)+'</button>'+(status?'<small class="line-status">'+safe(status)+'</small>':'')+'</div>'+karaokeLine(i);
 }
 function paintMusic(){
- const m=musicCopy[lang];
+ const m=musicCopy[lang],key=activeMusic?.section===current?activeMusic:null;
  document.querySelectorAll('[data-music]').forEach(btn=>{
-  const id=Number(btn.dataset.music),active=activeMusic?.section===current&&activeMusic?.id===id;
+  const id=Number(btn.dataset.music),active=key?.id===id;
   btn.classList.toggle('is-playing',active);
-  btn.textContent=active?(activeMusic?.loading?m.loading:'■ '+m.stop):'♫ '+(id===-1?wholeLabel():m.piano);
+  btn.textContent=active?(key.loading?m.loading:'■ '+m.stop):'♫ '+(id===-1?wholeLabel():m.piano);
   btn.setAttribute('aria-pressed',String(active));
-  if(id>=0)btn.closest('.lyric-card')?.classList.toggle('piano-playing',active||(activeMusic?.id===-1&&activeMusic?.line===id&&activeMusic?.section===current));
+  if(id>=0)btn.closest('.lyric-card')?.classList.toggle('piano-playing',key?.line===id||(active&&key.loading));
+ });
+ document.querySelectorAll('[data-phrase]').forEach(el=>el.classList.toggle('phrase-playing',key?.phrase===Number(el.dataset.phrase)));
+ document.querySelectorAll('[data-lyric-cue]').forEach(el=>{
+   const active=key?.phrase===Number(el.dataset.lyricPhrase)&&key?.cue===Number(el.dataset.lyricCue);
+   el.classList.toggle('syllable-playing',active);
+   if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
  });
 }
 function stopMusic(){
@@ -49,24 +90,31 @@ function noteOn(samples,p,when,len){
 }
 function schedule(key,samples){
  if(activeMusic!==key)return;
- let t0=ctx.currentTime+.075,when=t0;
- let spans=[];sources=[];
- const row=musicLines[key.section];
- const chosen=key.id===-1?row.map((v,i)=>[v,i]).filter(([v])=>v):[[row[key.id],key.id]];
- for(const [line,i] of chosen){
-  const start=when,seconds=60/line.bpm/key.speed;
-  for(const item of line.parts[key.voice].split(/\s+/)){
-   const [p,d]=item.split(':'),len=beats(d)*seconds;
-   if(p!=='r')noteOn(samples,p,when,len);when+=len;
+ let when=ctx.currentTime+.075;
+ const spans=[];sources=[];
+ const chosen=phrasesFor(key.section,key.id),review=scoreVersion(key.section);
+ for(const phrase of chosen){
+  const seconds=60/phrase.bpm/key.speed;
+  for(const item of parsePart(phrase.parts[key.voice])){
+   const len=item.duration*seconds,start=when;
+   if(item.pitch!=='r')noteOn(samples,item.pitch,when,len);
+   when+=len;
+   spans.push({line:phrase.line,phrase:phrase.index,cue:item.cue,start,end:when});
   }
-  spans.push({i,start,end:when});if(key.id===-1)when+=.32;
+  // Real score timing includes encoded rests; old review clips still need a short separator.
+  if(!review&&key.id===-1)when+=.32;
  }
  key.loading=false;paintMusic();
- const tick=()=>{if(activeMusic!==key)return;let now=ctx.currentTime;key.line=spans.find(s=>now>=s.start&&now<s.end)?.i;paintMusic();if(now>=when+.1){if(musicLoop)schedule(key,samples);else stopMusic()}else musicTimer=setTimeout(tick,90)};
+ const tick=()=>{
+  if(activeMusic!==key)return;let now=ctx.currentTime;
+  const span=spans.find(s=>now>=s.start&&now<s.end);
+  key.line=span?.line;key.phrase=span?.phrase;key.cue=span?.cue;
+  paintMusic();if(now>=when+.1){if(musicLoop)schedule(key,samples);else stopMusic()}else musicTimer=setTimeout(tick,35);
+ };
  tick();
 }
 async function playMusic(i){
- if(i!==-1&&!musicLines[current]?.[i])return;
+ if(!phrasesFor(current,i).length)return;
  if(activeMusic?.section===current&&activeMusic?.id===i){stopMusic();return}
  halt();
  const key={section:current,id:i,voice:musicVoice,speed:musicRate,loading:true};activeMusic=key;paintMusic();
@@ -77,7 +125,7 @@ async function playMusic(i){
  }catch(e){if(activeMusic===key){stopMusic();notify(musicCopy[lang].error)}}
 }
 function wireMusic(){
- $('musicVoice').onchange=()=>{stopMusic();musicVoice=Number($('musicVoice').value);write('music-voice',musicVoice)};
+ $('musicVoice').onchange=()=>{stopMusic();musicVoice=Number($('musicVoice').value);write('music-voice',musicVoice);renderStudy()};
  $('musicRate').onchange=()=>{stopMusic();musicRate=Number($('musicRate').value);write('music-rate',musicRate)};
  $('musicLoop').onchange=()=>{musicLoop=$('musicLoop').checked;write('music-loop',musicLoop)};
  paintMusic();

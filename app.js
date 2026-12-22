@@ -66,7 +66,7 @@ $('jump').onchange=()=>{$('jump').value==='glossary'?openGlossary():selectSectio
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-section]');if(b)selectSection(Number(b.dataset.section));else if(e.target.closest('#glossaryNav'))openGlossary()});
 $('content').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.music!==undefined){playMusic(Number(b.dataset.music));return}
-if(b.dataset.play){let txt=b.dataset.play==='all'?sections[current].lines.map(l=>l.fr).join(' '):b.dataset.say;speak(txt,b.dataset.play);return}
+if(b.dataset.play){let txt=b.dataset.play==='all'?wholeScoreText():b.dataset.say;speak(txt,b.dataset.play);return}
 if(b.dataset.word){let k=b.dataset.word,line=Number(b.dataset.line);selected=selected?.line===line&&selected?.key===k?null:{key:k,line};renderStudy();return}
 switch(b.id){case 'ipaToggle':showIPA=!showIPA;write('ipa',showIPA);renderStudy();break;case 'prev':selectSection(current-1);break;case 'next':current===sections.length-1?openGlossary():selectSection(current+1);break;case 'backStudy':halt();view='study';render();window.scrollTo({top:0,behavior:'instant'});break;}});
 document.addEventListener("DOMContentLoaded",()=>{renderShell();render()});
