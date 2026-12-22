@@ -6,9 +6,9 @@ en:{title:'Passage rehearsal',part:'Voice part',one:'Soprano I',two:'Soprano II'
 fr:{title:'Répétition du passage',part:'Pupitre',one:'Soprano I',two:'Soprano II',tempo:'Vitesse du piano',speech:'Parlé',piano:'Piano',stop:'Arrêter',whole:'Piano · passage entier',available:(n,m)=>'Piano · '+n+'/'+m+' vers disponibles',repeat:'Piano en boucle',missing:'Notes à transcrire',partial:'Extrait initial',coverage:(n,m)=>n+'/'+m+' vers complets. Les extraits incomplets ou manquants sont signalés.',description:'Transcription provisoire des pupitres, au tempo de travail. Les répétitions peuvent être condensées ; consultez votre partition.',error:'Lecture impossible. Réessayez.',loading:'Chargement…'}
 };
 const scoreCopy={
- zh:{full:'钢琴 · 原谱顺序',excerpts:'钢琴 · 已有节选',scoreLyrics:'跟唱提示 · 按钢琴音节高亮',available:'已录入的原谱重复、延音和休止均保留。独唱间奏略去；速度为练习速度。',pending:'此唱段尚未完成原谱重复顺序与音节复核；现有钢琴仅为节选，不是完整唱段。',partialLine:'已有节选 · 重复待核对',repeat:n=>'第 '+n+' 次',noCue:'本句的音节时间尚未校对。'},
- en:{full:'Piano · score order',excerpts:'Piano · available excerpts',scoreLyrics:'Sing along · syllables follow the piano',available:'Written repetitions, ties and rests are retained in the transcribed chorus phrases. Solo-only interludes are omitted; tempo is for practice.',pending:'Score-order repetitions and syllable timing are not yet fully checked for this passage. Existing piano audio is excerpts only.',partialLine:'Excerpt · repeats pending',repeat:n=>'Occurrence '+n,noCue:'Syllable timing is not yet checked for this line.'},
- fr:{full:'Piano · ordre de la partition',excerpts:'Piano · extraits disponibles',scoreLyrics:'Chanter avec le piano · syllabes synchronisées',available:'Les répétitions, liaisons de durée et silences transcrits sont conservés. Les intermèdes solistes sont omis ; tempo de travail.',pending:'Les répétitions et le minutage des syllabes de ce passage restent à vérifier. Le piano ne joue que les extraits disponibles.',partialLine:'Extrait · répétitions à vérifier',repeat:n=>'Occurrence '+n,noCue:'Minutage des syllabes à vérifier.'}
+ zh:{full:'钢琴 · 原谱顺序',excerpts:'钢琴 · 已有节选',scoreLyrics:'跟唱提示 · 按钢琴音节高亮',available:'已录入的原谱重复、延音和休止均保留。独唱间奏略去；速度为练习速度。',pending:'此唱段尚未完成原谱重复顺序与音节复核；现有钢琴仅为节选，不是完整唱段。',allLines:'所有歌词行均已录入钢琴；原谱中较复杂的重复和分部仍需进一步校对。',partialLine:'已有钢琴 · 重复待复核',repeat:n=>'第 '+n+' 次',noCue:'本句的音节时间尚未校对。'},
+ en:{full:'Piano · score order',excerpts:'Piano · available excerpts',scoreLyrics:'Sing along · syllables follow the piano',available:'Written repetitions, ties and rests are retained in the transcribed chorus phrases. Solo-only interludes are omitted; tempo is for practice.',pending:'Score-order repetitions and syllable timing are not yet fully checked for this passage. Existing piano audio is excerpts only.',allLines:'All lyric lines have piano rehearsal audio; complex repetitions and divisi are still provisional.',partialLine:'Piano available · repeats pending',repeat:n=>'Occurrence '+n,noCue:'Syllable timing is not yet checked for this line.'},
+ fr:{full:'Piano · ordre de la partition',excerpts:'Piano · extraits disponibles',scoreLyrics:'Chanter avec le piano · syllabes synchronisées',available:'Les répétitions, liaisons de durée et silences transcrits sont conservés. Les intermèdes solistes sont omis ; tempo de travail.',pending:'Les répétitions et le minutage des syllabes de ce passage restent à vérifier. Le piano ne joue que les extraits disponibles.',allLines:'Tous les vers ont un extrait au piano ; les reprises complexes et les divisi restent à vérifier.',partialLine:'Piano disponible · reprises à vérifier',repeat:n=>'Occurrence '+n,noCue:'Minutage des syllabes à vérifier.'}
 };
 function scoreVersion(section=current){return scoreRehearsal[section]||null}
 function parsePart(part){
@@ -17,7 +17,7 @@ function parsePart(part){
 }
 function phrasesFor(section,id){
  let score=scoreVersion(section);
- if(score)return score.rows.map((r,index)=>({...r,index})).filter(r=>id===-1||r.line===id);
+ if(score)return score.rows.map((r,index)=>({...r,index})).filter(r=>r.parts[selectedVoice(section)]&&(id===-1||r.line===id));
  return musicLines[section].map((r,i)=>r?{...r,line:i,index:i}:null).filter(r=>r&&(id===-1||r.line===id));
 }
 function lineScoreText(section,id){
@@ -28,7 +28,7 @@ function lineScoreText(section,id){
 function wholeScoreText(){
  const score=scoreVersion();
  if(!score?.complete)return sections[current].lines.map(l=>l.fr).join(' ');
- return score.rows.map(r=>parsePart(r.parts[selectedVoice()]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+ return phrasesFor(current,-1).map(r=>parsePart(r.parts[selectedVoice()]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
 }
 function karaokeLine(i){
  const copy=scoreCopy[lang],score=scoreVersion();if(!score)return '';
@@ -65,10 +65,10 @@ let musicLoop=Boolean(read('music-loop',false));
 let activeMusic=null,ctx=null,bufferPromise=null,sources=[],musicTimer=null;
 const anchors=[{midi:60,name:'C4'},{midi:67,name:'G4'},{midi:74,name:'D5'},{midi:81,name:'A5'}];
 function coverage(){const rows=phrasesFor(current,-1),total=sections[current].lines.length;return {available:new Set(rows.map(r=>r.line)).size,total}}
-function wholeLabel(){const c=scoreCopy[lang];return scoreVersion()?.complete?c.full:c.excerpts}
+function wholeLabel(){const c=scoreCopy[lang],n=coverage();return scoreVersion()?.complete?c.full:n.available===n.total?musicCopy[lang].available(n.available,n.total):c.excerpts}
 function musicPanel(){
  const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];
- return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+[.6,.75,1].map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review?.complete?'music-note':'music-coverage')+'">'+safe(review?.complete?copy.available:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+'</section>';
+ return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+[.6,.75,1].map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review?.complete?'music-note':'music-coverage')+'">'+safe(review?.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+'</section>';
 }
 function lineMusicButtons(i,l){
  const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review?.complete?'':copy.partialLine;
@@ -95,7 +95,7 @@ function stopMusic(){
  for(const s of sources)try{s.stop()}catch{}
  sources=[];paintMusic();
 }
-function midi(note){const m=note.match(/^([A-G])([#b]?)(\d)$/);if(!m)throw new Error('Invalid note '+note);return (Number(m[3])+1)*12+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+({'#':1,b:-1,'':0}[m[2]])}
+function midi(note){const m=note.match(/^([A-G])(#{0,2}|b{1,2})(\d)$/);if(!m)throw new Error('Invalid note '+note);return (Number(m[3])+1)*12+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+({'#':1,'##':2,b:-1,bb:-2,'':0}[m[2]])}
 function beats(s){return s.endsWith('t')?Number(s.slice(0,-1)||1)/3:Number(s)}
 function loadSamples(){
  if(!bufferPromise)bufferPromise=Promise.all(anchors.map(async a=>{let res=await fetch('audio/piano-'+a.name+'.mp3');if(!res.ok)throw Error('Missing sample');return {...a,buffer:await ctx.decodeAudioData(await res.arrayBuffer())}})).catch(e=>{bufferPromise=null;throw e});

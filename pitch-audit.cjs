@@ -12,6 +12,8 @@ const exceptions={
  '2:0':['C5','C5','F4'],'2:1':['C5','F4'],
  '3:2':['D#4'],'3:6':['D#4'],
  '5:0':['E4','E4','E4','E4','E4'],
+ '7:4':['A#4','F##4'],'7:5':['A#3','E#4','E#4'],'7:6':['G5','G4','A#4','A#4'],'7:7':['C5','G4','G4'],
+ '7:13':['E#4','F##4','F##4','B#4'],'7:14':['B#4','A#5','E#5','A#4','G5'],'7:16':['D5','A#4'],'7:25':['C5','C5'],'7:27':['B#4','A#4','F##4'],
  '8:0':['G#4','G#3'],'8:1':['G#3'],
  '9:0':['Eb5','Eb5','Bb4','Bb4','Bb4','Bb4','Eb4','Eb4','Bb3','Bb3','Bb3','Bb3','Bb2','Bb2','Eb3','Eb3'],
  '9:1':['Eb5','Bb4','Eb4','Bb3','Ab3','Ab3','Eb3'],
@@ -23,12 +25,29 @@ const exceptions={
  '17:1':['Gb5','Gb4','A3'],'18:0':['E5','B4','B4','B4','B4','E4','B3','B3','B3','B3']
 };
 // Enharmonics and octave crossings must map to the same sounding pitch.
-for(const [a,b] of [['Cb5','B4'],['B#4','C5'],['Fb5','E5'],['E#4','F4'],['Gb4','F#4'],['Ab4','G#4']])assert.equal(midi(a),midi(b),a);
+for(const [a,b] of [['Cb5','B4'],['B#4','C5'],['Fb5','E5'],['E#4','F4'],['Gb4','F#4'],['Ab4','G#4'],['F##4','G4'],['B##4','C#5'],['Dbb5','C5']])assert.equal(midi(a),midi(b),a);
 assert.equal(midi('A#4'),70);assert.equal(midi('A4'),69);assert.equal(midi('C4'),60);
+// Visually checked pitch anchors that previous transcriptions got wrong.
+// pp.31 and 35, first soprano of the repeat: final note after the system break is C#5.
+for (const [section,word] of [[0,'Dieu'],[1,'pleurs']]) {
+ const repeats=score[section].rows.filter(r=>r.line===2);
+ assert.equal(parsePart(repeats[1].parts[0]).find(n=>n.word===word).pitch,'C#5');
+}
+// pp.44,48,49: the last note of "filles" and "brille" is B4, not C#5.
+for (const r of score[3].rows.filter(r=>r.line===0||r.line===1)) {
+ const phrase=parsePart(r.parts[0]);
+ assert.equal(phrase[4].pitch,'B4');
+}
+// p.40: Thibault's solo has a natural, whereas the chorus staff explicitly has a sharp.
+assert.deepEqual(Array.from(parsePart(score[2].rows[1].parts[0]).slice(-3), n=>n.pitch),['B4','D5','C#5']);
+assert.deepEqual(Array.from(parsePart(score[2].rows[2].parts[0]), n=>n.pitch),['B4','E4']);
+assert.deepEqual(Array.from(parsePart(score[2].rows[2].parts[1]), n=>n.pitch),['B4','E4']);
+// The longer royal chorus contains independently entered phrases for each soprano.
+for (const v of [0,1]) assert.equal(new Set(score[7].rows.filter(r=>r.parts[v]).map(r=>r.line)).size,10);
 let rows=0,events=0,parts=0;
 for(let section=0;section<sections.length;section++){
  const spec=keys[section],letters=spec.slice(0,-1),acc=spec.slice(-1);
- const chosen=phrasesFor(section,-1);
+ const chosen=score[section]?.rows||phrasesFor(section,-1);
  assert(chosen.length>0);
  if(score[section])assert.equal(old[section].length,0,'Remove duplicate stale fallback');
  if(score[section]?.complete)assert.equal(new Set(chosen.map(r=>r.line)).size,sections[section].lines.length);
