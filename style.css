@@ -89,3 +89,38 @@
 .phrase-playing{background:#eee2d4}
 .score-syllable.syllable-playing{background:#855638;color:white;box-shadow:0 1px 3px #66402a38}
 @media(max-width:520px){.score-karaoke{padding:8px 9px}.score-phrase{font-size:12px}.phrase-occurrence{display:block}}
+
+/* Scrubbable passage tracks and an always-accessible floating transport. */
+.passage-track{min-width:0;display:flex;flex-direction:column;gap:6px}
+.transport-inline{padding:1px 2px 4px;min-width:0}
+.transport-range{width:100%;height:30px;min-width:0;margin:0;accent-color:#855638;cursor:pointer;touch-action:pan-y}
+.transport-range:disabled{opacity:.4;cursor:not-allowed}
+.transport-range:focus-visible,.floating-transport button:focus-visible{outline:2px solid #aa7b4c;outline-offset:3px}
+.transport-time{display:flex;justify-content:space-between;gap:6px;color:#745f52;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.1}
+.transport-estimate{display:block;color:#917b6a;font-size:10px;margin-top:5px;line-height:1.3}
+.floating-transport[hidden]{display:none!important}
+.floating-transport{position:fixed;z-index:90;right:24px;bottom:24px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;background:#fffaf3;border:1px solid #d6bca0;border-radius:16px;padding:14px 16px;box-shadow:0 8px 32px #38231836;color:#49382c}
+.floating-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
+.floating-text{flex:1;min-width:0}
+.floating-text strong,.floating-text small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.floating-text strong{font-size:13px;font-weight:700;line-height:1.4}
+.floating-text small{font-size:11px;color:#806a59;line-height:1.4;margin-top:3px}
+.floating-transport button{background:none;border:0;cursor:pointer;font-family:inherit;color:#79553d}
+.floating-close{flex:none;min-width:32px;min-height:32px;border-radius:50%;font-size:22px;line-height:1}
+.floating-close:hover,.floating-controls button:not(.floating-main):hover{background:#f1e7db}
+.floating-progress{display:flex;align-items:center;gap:8px;margin:7px 0 3px}
+.floating-progress>span{font-size:11px;font-variant-numeric:tabular-nums;flex:none;color:#674f40}
+.floating-progress .transport-range{flex:1}
+.floating-controls{display:flex;align-items:center;justify-content:center;gap:16px}
+.floating-controls button{height:42px;min-width:54px;border-radius:10px;font-size:21px;display:flex;align-items:center;justify-content:center;gap:3px}
+.floating-controls button small{font-size:11px;font-weight:700}
+.floating-controls .floating-main{background:#855638;color:#fff;border-radius:50%;width:46px;height:46px;min-width:46px;font-size:20px}
+body.transport-visible #main{padding-bottom:185px}
+@media(max-width:600px){
+ .floating-transport{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:10px 13px;border-radius:13px}
+ .floating-progress{margin:3px 0 1px}
+ .floating-controls{gap:20px}
+ .floating-text strong{font-size:13px}
+ .floating-close{min-height:36px;min-width:36px}
+ body.transport-visible #main{padding-bottom:180px}
+}
