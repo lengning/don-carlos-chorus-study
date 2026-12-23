@@ -20,10 +20,10 @@ const lineMeaning=l=>lang==='zh'?l.zh:lang==='en'?l.en:l.frExplanation;
 const wordMeaning=k=>dict[k]?.[lang]||t().definition;
 const synth=window.speechSynthesis;let voices=[];function loadVoices(){voices=synth?.getVoices()||[];}loadVoices();if(synth)synth.onvoiceschanged=loadVoices;
 function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4500)}
-function halt(){stopWholeSpeech();stopMusic();token++;synth?.cancel();utterance=null;playing=null;paintPlaying()}
+function halt(){stopWholeSpeech();stopMusic();token++;cancelBrowserSpeech();playing=null;paintPlaying()}
 function speak(txt,which){if(which==='all'){toggleWholeSpeech();return}if(!synth||!window.SpeechSynthesisUtterance){notify(t().noVoice);return}
-if(playing===which){halt();return}halt();const n=++token; const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=rate;u.pitch=1;loadVoices();let v=voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr'&&x.localService)||voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr')||voices.find(x=>x.lang.toLowerCase().startsWith('fr'));if(v)u.voice=v;
-utterance=u;playing=which;paintPlaying();u.onend=()=>{if(n===token){utterance=null;playing=null;paintPlaying()}};u.onerror=e=>{if(n===token){playing=null;paintPlaying();if(!['canceled','interrupted'].includes(e.error))notify(t().voiceError)}};synth.speak(u);}
+if(playing===which){halt();return}halt();const n=++token; const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=rate;u.pitch=1;const v=frenchVoice();if(v)u.voice=v;
+utterance=u;playing=which;paintPlaying();u.onend=()=>{if(n===token){utterance=null;playing=null;paintPlaying()}};u.onerror=e=>{if(n===token){utterance=null;playing=null;paintPlaying();notify(t().voiceError)}};try{if(synth.paused)synth.resume();synth.speak(u)}catch(e){utterance=null;playing=null;paintPlaying();notify(t().voiceError)}}
 function paintPlaying(){document.querySelectorAll('[data-play]').forEach(b=>{const active=b.dataset.play===playing;b.classList.toggle('is-playing',active);if(b.classList.contains('line-play')){b.textContent=(active?'■ '+musicCopy[lang].stop:'▶ '+musicCopy[lang].speech);b.closest('.lyric-card')?.classList.toggle('playing',active)}else if(b.dataset.play==='all')b.textContent=active?'■ '+t().stopAll:'▶ '+t().playAll;else if(b.dataset.play.startsWith('word-'))b.textContent=active?'■':'▶';else if(b.dataset.play==='selected')b.textContent=active?'■ '+t().stop:'▶ '+t().listen;});paintTransport();}
 function renderShell(){
  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title='Don Carlos · '+t().brand;

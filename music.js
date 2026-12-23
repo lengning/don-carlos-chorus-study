@@ -199,8 +199,9 @@ function seekPiano(value,keepPlaying=false,floating=false){
  if(keepPlaying&&key.position<key.timeline.total)resumeMusic(key);
 }
 
-// Browser-generated speech has no seek API or exact duration. Use estimated
-// word positions; boundary events refine the progress on supported browsers.
+// Short utterances are queued synchronously in the user's click. Long single
+// utterances can stall on mobile or desktop speech engines. Keep references to
+// the entire queue, and never cancel an idle engine immediately before speaking.
 let wholeSpeech=null,speechTimer=null,speechGeneration=0;
 const speechTimelines=new Map();
 function speechTimeline(text,speed){
@@ -209,57 +210,101 @@ function speechTimeline(text,speed){
  for(const m of text.matchAll(/\S+/g)){
   const letters=m[0].replace(/[^\p{L}]/gu,'').length;
   const len=(.21+.045*Math.max(1,letters)+(/[.!?;:,]$/.test(m[0])?.16:0))/Math.max(.1,speed);
-  words.push({offset:m.index,start:elapsed,end:elapsed+len});elapsed+=len;
+  words.push({text:m[0],offset:m.index,start:elapsed,end:elapsed+len});elapsed+=len;
  }
  const track={text,words,total:elapsed};speechTimelines.set(cacheKey,track);return track;
 }
+function speechChunks(timeline,start){
+ const {words,text}=timeline,chunks=[];
+ for(let a=start;a<words.length;){
+  let b=a+1;
+  while(b<words.length){
+   if(words[b].end-words[a].start>6.5||words[b].offset+words[b].text.length-words[a].offset>85)break;
+   if(b-a>=3&&/[.!?;:,]$/.test(words[b-1].text))break;
+   b++;
+  }
+  chunks.push({first:a,last:b-1,start:words[a].start,end:words[b-1].end,offset:words[a].offset,text:text.slice(words[a].offset,words[b-1].offset+words[b-1].text.length)});
+  a=b;
+ }
+ return chunks;
+}
 function newWholeSpeech(){
- return {section:current,timeline:speechTimeline(wholeScoreText(),rate),speed:rate,position:0,running:false,startedMs:0};
+ return {section:current,timeline:speechTimeline(wholeScoreText(),rate),speed:rate,position:0,running:false,startedMs:null,queue:[],chunk:null,lastSignal:0};
 }
 function speechPosition(key){
- return key?clampTime(key.position+(key.running?Math.max(0,performance.now()-key.startedMs)/1000:0),key.timeline.total):0;
+ if(!key)return 0;
+ const elapsed=key.running&&key.startedMs!==null?Math.max(0,performance.now()-key.startedMs)/1000:0;
+ return clampTime(key.position+elapsed,key.running&&key.chunk?key.chunk.end:key.timeline.total);
 }
 function speechWordIndex(timeline,time){
  if(!timeline.words.length)return 0;
  const index=timeline.words.findIndex(w=>time<w.end);
  return index<0?timeline.words.length-1:index;
 }
+// WebKit can cancel the next utterance if cancel() is called needlessly just
+// before speak(). Only cancel a queue that actually exists.
+function cancelBrowserSpeech(){
+ if(synth&&(utterance||synth.speaking||synth.pending||synth.paused))synth.cancel();
+ utterance=null;
+}
 function stopWholeSpeech(){
  speechGeneration++;clearTimeout(speechTimer);speechTimer=null;wholeSpeech=null;
 }
 function pauseWholeSpeech(){
- const key=wholeSpeech;if(!key)return;
- const position=speechPosition(key);key.position=position;key.running=false;
+ const key=wholeSpeech;if(!key||!key.running)return;
+ key.position=speechPosition(key);key.running=false;key.startedMs=null;key.chunk=null;
  speechGeneration++;clearTimeout(speechTimer);speechTimer=null;
- synth?.cancel();utterance=null;playing=null;paintPlaying();paintTransport();
+ cancelBrowserSpeech();key.queue=[];playing=null;paintPlaying();
+}
+function frenchVoice(){
+ loadVoices();return voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr'&&x.localService)||voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr')||voices.find(x=>x.lang.toLowerCase().startsWith('fr'));
 }
 function startWholeSpeech(key=wholeSpeech){
  if(!key||wholeSpeech!==key||key.running||!key.timeline.words.length)return;
  if(!synth||!window.SpeechSynthesisUtterance){notify(t().noVoice);return}
  if(key.position>=key.timeline.total-.001)key.position=0;
- let index=speechWordIndex(key.timeline,key.position),word=key.timeline.words[index];
- key.position=word.start;key.startedMs=performance.now();key.running=true;
- const serial=++speechGeneration;synth.cancel();
- const u=new SpeechSynthesisUtterance(key.timeline.text.slice(word.offset));u.lang='fr-FR';u.rate=key.speed;u.pitch=1;
- loadVoices();const v=voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr'&&x.localService)||voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr')||voices.find(x=>x.lang.toLowerCase().startsWith('fr'));if(v)u.voice=v;
- utterance=u;playing='all';paintPlaying();paintTransport();
- u.onstart=()=>{if(wholeSpeech===key&&serial===speechGeneration){key.startedMs=performance.now();paintTransport()}};
- u.onboundary=e=>{
-  if(wholeSpeech!==key||serial!==speechGeneration||!key.running||!Number.isFinite(e.charIndex))return;
-  const absolute=word.offset+e.charIndex;
-  const match=key.timeline.words.findLast(w=>w.offset<=absolute);
-  if(match){key.position=match.start;key.startedMs=performance.now();paintTransport()}
+ const chunks=speechChunks(key.timeline,speechWordIndex(key.timeline,key.position));
+ if(!chunks.length)return;
+ key.position=chunks[0].start;key.startedMs=null;key.chunk=chunks[0];key.lastSignal=performance.now();key.running=true;
+ const serial=++speechGeneration,v=frenchVoice();
+ const valid=()=>wholeSpeech===key&&serial===speechGeneration&&key.running;
+ const fail=()=>{if(valid()){pauseWholeSpeech();notify(t().voiceError)}};
+ const advanceTo=chunk=>{key.chunk=chunk;key.position=chunk.start;key.startedMs=performance.now();key.lastSignal=key.startedMs;paintTransport()};
+ const finish=()=>{clearTimeout(speechTimer);speechTimer=null;key.position=key.timeline.total;key.running=false;key.startedMs=null;key.chunk=null;key.queue=[];utterance=null;playing=null;paintPlaying()};
+ key.queue=chunks.map((chunk,i)=>{
+  const u=new SpeechSynthesisUtterance(chunk.text);u.lang='fr-FR';u.rate=key.speed;u.pitch=1;if(v)u.voice=v;
+  u.onstart=()=>{if(valid()){utterance=u;advanceTo(chunk)}};
+  u.onboundary=e=>{
+   if(!valid()||!Number.isFinite(e.charIndex))return;
+   if(key.chunk!==chunk)advanceTo(chunk);
+   const absolute=chunk.offset+e.charIndex;
+   let j=chunk.first;while(j<chunk.last&&key.timeline.words[j+1].offset<=absolute)j++;
+   key.position=key.timeline.words[j].start;key.startedMs=performance.now();key.lastSignal=key.startedMs;paintTransport();
+  };
+  u.onend=()=>{
+   if(!valid())return;
+   if(i===chunks.length-1){finish();return}
+   key.position=chunk.end;key.startedMs=null;key.chunk=chunks[i+1];key.lastSignal=performance.now();utterance=key.queue[i+1];paintTransport();
+  };
+  u.onerror=()=>fail();
+  return u;
+ });
+ // Queue every short phrase inside the original user gesture. This avoids
+ // repeated asynchronous speak() requests being blocked by mobile autoplay.
+ playing='all';utterance=key.queue[0];paintPlaying();
+ const tick=()=>{
+  if(!valid())return;
+  // Never display an advancing timer for a silent or stalled speech engine.
+  // A missing start/end callback leaves a retryable paused position.
+  const idle=performance.now()-key.lastSignal;
+  if(key.startedMs===null&&idle>12000||key.startedMs!==null&&idle>Math.max(16000,(key.chunk.end-key.chunk.start)*2500+8000)){fail();return}
+  paintTransport();speechTimer=setTimeout(tick,150);
  };
- u.onend=()=>{
-  if(wholeSpeech!==key||serial!==speechGeneration)return;
-  clearTimeout(speechTimer);speechTimer=null;key.position=key.timeline.total;key.running=false;utterance=null;playing=null;paintPlaying();paintTransport();
- };
- u.onerror=e=>{
-  if(wholeSpeech!==key||serial!==speechGeneration)return;
-  pauseWholeSpeech();if(!['canceled','interrupted'].includes(e.error))notify(t().voiceError);
- };
- const tick=()=>{if(wholeSpeech===key&&serial===speechGeneration&&key.running){paintTransport();speechTimer=setTimeout(tick,100)}};
- try{synth.speak(u);tick()}catch(e){pauseWholeSpeech();notify(t().voiceError)}
+ try{
+  if(synth.paused)synth.resume();
+  for(const u of key.queue){if(!valid())break;synth.speak(u)}
+  if(valid())tick();
+ }catch(e){fail()}
 }
 function toggleWholeSpeech(){
  if(wholeSpeech?.section===current){

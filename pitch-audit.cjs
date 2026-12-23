@@ -9,7 +9,7 @@ const keys=['FCGDA#','FCGDA#','FC#','FCG#','FCG#','BEADb','Bb','FCGD#','','','BE
 const exceptions={
  '0:2':['C5','G4','G4','G4'],'0:3':['C5','G4','G4'],'0:7':['E#4','E#4'],'0:9':['B#4','G4'],
  '1:2':['C5','G4','G4','G4'],'1:3':['C5','G4','G4'],'1:7':['E#4','E#4'],'1:9':['B#4','G4'],
- '2:0':['C5','C5','F4'],'2:1':['C5','F4'],
+ '2:0':['C5','C5','F4'],'2:1':['C5','C5','F4'],
  '3:2':['D#4'],'3:6':['D#4'],
  '5:0':['E4','E4','E4','E4','E4'],
  '7:4':['A#4','F##4','E#4'],'7:5':['A#3','E#4','E#4'],'7:6':['G5','G4','A#4','A#4'],'7:7':['C5','G4','G4'],
@@ -38,8 +38,8 @@ for (const r of score[3].rows.filter(r=>r.line===0||r.line===1)) {
  const phrase=parsePart(r.parts[0]);
  assert.equal(phrase[4].pitch,'B4');
 }
-// p.40: Thibault's solo has a natural, whereas the chorus staff explicitly has a sharp.
-assert.deepEqual(Array.from(parsePart(score[2].rows[1].parts[0]).slice(-3), n=>n.pitch),['B4','D5','C#5']);
+// p.40: both Thibault and the first chorus staff show an explicit C-natural.
+assert.deepEqual(Array.from(parsePart(score[2].rows[1].parts[0]).slice(-3), n=>n.pitch),['B4','D5','C5']);
 assert.deepEqual(Array.from(parsePart(score[2].rows[2].parts[0]), n=>n.pitch),['B4','E4']);
 assert.deepEqual(Array.from(parsePart(score[2].rows[2].parts[1]), n=>n.pitch),['B4','E4']);
 // p.133: second l’accompagne starts a whole tone lower; the middle note

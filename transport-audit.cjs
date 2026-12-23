@@ -2,6 +2,7 @@
 // so these run without installing a browser or requiring live audio output.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let clock=0,seq=0;const timers=new Map(),scheduled=[],utterances=[];
+let speechQueue=[],cancelCount=0,speechErrors=[],autoStart=true;
 const fakeDom={querySelectorAll:()=>[],querySelector:()=>null,body:{classList:{toggle(){}}}};
 class Audio {
  constructor(){this.destination={};}
@@ -12,12 +13,18 @@ class Audio {
  createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){}}}}
 }
 class Speech {constructor(text){this.text=text}}
-const synth={cancel(){},speak(u){utterances.push(u);u.onstart?.()}};
-const context=vm.createContext({read:(k,d)=>d,current:7,lang:'en',rate:.75,document:fakeDom,$:()=>null,window:{AudioContext:Audio,SpeechSynthesisUtterance:Speech},SpeechSynthesisUtterance:Speech,synth,voices:[],utterance:null,playing:null,loadVoices(){},paintPlaying(){},notify(s){throw Error(s)},t:()=>({playAll:'Speech',noVoice:'no voice',voiceError:'voice error'}),
+const synth={
+ get speaking(){return !!speechQueue.length},get pending(){return speechQueue.length>1},
+ cancel(){cancelCount++;const old=speechQueue;speechQueue=[];for(const u of old)u.onerror?.({error:'canceled'})},
+ speak(u){assert(u.text.length<=85,'avoid long mobile utterances');utterances.push(u);speechQueue.push(u);if(speechQueue.length===1&&autoStart)u.onstart?.()}
+};
+function completeSpeech(){const u=speechQueue.shift();if(!u)return;clock+=.25;u.onend?.();speechQueue[0]?.onstart?.()}
+
+const context=vm.createContext({read:(k,d)=>d,current:7,lang:'en',rate:.75,document:fakeDom,$:()=>null,window:{AudioContext:Audio,SpeechSynthesisUtterance:Speech},SpeechSynthesisUtterance:Speech,synth,voices:[],utterance:null,playing:null,loadVoices(){},paintPlaying(){},notify(s){speechErrors.push(s)},t:()=>({playAll:'Speech',noVoice:'no voice',voiceError:'voice error'}),
  performance:{now:()=>clock*1000},setTimeout(fn){const id=++seq;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})});
 const run=s=>vm.runInContext(s,context);
 for(const path of ['data.js','music-data.js','score-repeats.js','music.js'])run(fs.readFileSync(__dirname+'/'+path,'utf8'));
-run('function halt(){stopWholeSpeech();stopMusic();playing=null;synth.cancel()}');
+run('function halt(){stopWholeSpeech();stopMusic();playing=null;cancelBrowserSpeech()}');
 const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve()};
 const advance=n=>{clock+=n;const tasks=[...timers];timers.clear();for(const[,fn]of tasks)fn()};
 (async()=>{
@@ -43,10 +50,39 @@ const advance=n=>{clock+=n;const tasks=[...timers];timers.clear();for(const[,fn]
  advance(1e4);assert.equal(run('activeMusic.position'),run('activeMusic.timeline.total'));assert(!run('activeMusic.running'));
  run('halt();playMusic(4)');await settle();assert.equal(run('activeMusic.id'),4);
  run('seekPiano(1,false,false)');assert.equal(run('activeMusic.id'),-1);
- run('halt();toggleWholeSpeech()');assert(run('wholeSpeech.running'));advance(5);run('pauseWholeSpeech()');const s=run('wholeSpeech.position');advance(4);assert.equal(run('speechPosition(wholeSpeech)'),s);
- run('seekSpeech(6,false)');assert.equal(run('wholeSpeech.position'),6);run('toggleWholeSpeech()');assert(run('wholeSpeech.running'));
- assert(utterances.at(-1).text.length<utterances[0].text.length,'speech should restart at the selected word');
- utterances.at(-1).onend();assert.equal(run('wholeSpeech.position'),run('wholeSpeech.timeline.total'));
+ // All available passage and voice variants: chunking must preserve every word.
+ let speechVariants=0;
+ for(let section=0;section<19;section++){
+  run('current='+section);
+  for(const voice of run('voiceOptions()'))for(const speed of [.6,.75,1]){
+   run('musicVoice='+voice+';rate='+speed);
+   const timeline=run('speechTimeline(wholeScoreText(),rate)');
+   const chunks=run('speechChunks(speechTimeline(wholeScoreText(),rate),0)');
+   assert.equal(chunks.map(c=>c.text).join(' ').trim().replace(/\s+/g,' '),timeline.text.trim().replace(/\s+/g,' '));
+   assert(chunks.every(c=>c.text.length<=85&&c.end>c.start));
+   speechVariants++;
+  }
+ }
+ run('current=7;musicVoice=0;rate=.75;halt()');
+ const idleCancels=cancelCount;
+ run('toggleWholeSpeech()');assert(run('wholeSpeech.running'));assert.equal(cancelCount,idleCancels,'do not cancel an idle synthesis engine');
+ assert(speechQueue.length>1,'all short phrases queued from the initial gesture');
+ const originalStart=speechQueue[0].text;
+ advance(2);completeSpeech();assert(run('wholeSpeech.running'),'first chunk must advance, not end the passage');
+ assert(run('wholeSpeech.position')>0);advance(2);
+ run('pauseWholeSpeech()');const pos=run('wholeSpeech.position');advance(4);assert.equal(run('speechPosition(wholeSpeech)'),pos);
+ assert.equal(speechQueue.length,0,'pause clears scheduled phrases');
+ run('seekSpeech(12,false)');assert.equal(run('wholeSpeech.position'),12);run('toggleWholeSpeech()');assert(run('wholeSpeech.running'));
+ assert.notEqual(speechQueue[0].text,originalStart,'seek should restart at the selected word');
+ while(speechQueue.length)completeSpeech();assert.equal(run('wholeSpeech.position'),run('wholeSpeech.timeline.total'));
+ run('toggleWholeSpeech()');assert.equal(run('wholeSpeech.position'),0,'replay restarts from beginning');run('halt()');assert.equal(run('floatingKind()'),null);
+ // Silent engine: the clock must not move and the watchdog must report the issue.
+ autoStart=false;run('toggleWholeSpeech()');advance(5);assert.equal(run('speechPosition(wholeSpeech)'),0);
+ advance(8);assert(!run('wholeSpeech.running'));assert.equal(speechErrors.pop(),'voice error');
+ assert.equal(speechQueue.length,0);
+ autoStart=true;run('toggleWholeSpeech()');assert(run('wholeSpeech.running'));
+ const faulty=speechQueue[0];faulty.onerror({error:'synthesis-failed'});assert(!run('wholeSpeech.running'));assert.equal(speechErrors.pop(),'voice error');
  run('halt()');assert.equal(run('floatingKind()'),null);
- console.log('PASS: '+count+' voice/tempo timelines; piano pause, seek, resume, replay, line-to-passage switching, lyric cursor, end; speech pause, seek, resume and close.');
+ assert.equal(speechErrors.length,0);
+ console.log('PASS: '+count+' voice/tempo timelines; piano pause, seek, resume, replay, line-to-passage switching, lyric cursor, end; speech: '+speechVariants+' passage/voice/speed variants; queue, pause, seek, resume, replay, full completion, silent-engine detection and close.');
 })().catch(e=>{console.error(e);process.exitCode=1});

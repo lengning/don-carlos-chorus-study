@@ -37,9 +37,12 @@ This is a static website hosted with GitHub Pages. HTML, CSS, JavaScript, and pi
 
 - On pp. 31 and 35, the repeated “Dieu” / “pleurs” ends on C-sharp 5, not D-sharp 5 (the following system opens one step lower).
 - On pp. 44, 48 and 49, the last note of “filles” / “brille” is B4, not C-sharp 5. The identical pitch-position error was corrected in both written occurrences.
-- On p. 40, the solo Thibault part ends Éboli on C-natural; the first chorus soprano explicitly ends on C-sharp. The chorus's Chantons starts on B4 and resolves to E4. The separate staves were checked, not copied from the solo.
+- On p. 40, both Thibault and the first chorus soprano end Éboli on explicitly natural C5. The chorus's Chantons starts on B4 and resolves to E4. The C-natural sign was misread in an earlier transcription.
 - `pitch-audit.cjs` includes direct source-based regression assertions for these positions as well as checks for double sharps and flats, chromatic spelling, and part coverage. Automated consistency checks do not replace independent note-by-note musical proofreading.
 
 ### Playback controls
 
 The whole-passage piano and spoken-French controls now have seekable progress bars, elapsed and total duration, pause/resume, and a floating player which remains visible while scrolling. The floating controls can jump backward or forward five seconds and close playback. Piano timing follows the encoded notes, rests, tempo changes and chosen tempo. A seek into a sustained piano note rearticulates the remaining duration; browser-generated speech seeks to approximately the nearest word and its displayed duration is estimated. No new musical transcriptions or score PDFs are included in this player update. Run `node transport-audit.cjs` for playback state and timing regression tests.
+
+- On p. 133, the second Soprano I l’accompagne begins F-sharp, E-sharp, F-sharp, unlike the first occurrence.
+- Whole-passage speech now queues short utterances together from the initial click to avoid mobile speech-engine stalls and unnecessary cancellation. Progress waits for speech to start; a silent or stalled engine shows a retryable error. Spoken timing and seeks remain approximate.
