@@ -24,6 +24,69 @@ function disconnect(){
  if(!server.listening)return;
  return new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
 }
+// Test the iOS code path, including a start event without audible output.
+// Emulation verifies user actions and voice selection, never a physical speaker.
+async function iphoneSpeech(browser,name,errors){
+ const ctx=await browser.newContext({
+  viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'zh-CN',
+  userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/132.0.0 Mobile/15E148 Safari/604.1'
+ });
+ const page=await ctx.newPage();page.setDefaultTimeout(9000);
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  const session={type:'auto'};
+  const voices=[{lang:'en_US',name:'English',localService:true}];
+  window.spoken=[];
+  const speech={getVoices:()=>voices,queue:[],cancel(){this.queue=[]},
+   speak(u){
+    window.spoken.push([u.text,u.lang,u.voice?u.voice.name:null,u.volume,session.type]);
+    this.queue.push(u);
+    if(this.queue.length===1)u.onstart();
+    if(this.instant)u.onend();
+   }};
+  Object.defineProperty(navigator,'audioSession',{configurable:true,value:session});
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:speech});
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text}}});
+ });
+ const addFrench=()=>page.evaluate(()=>{
+  speechSynthesis.getVoices().push({lang:'fr_FR',name:'Test A',localService:true},{lang:'fr-FR',name:'Test B',localService:true});
+  speechSynthesis.onvoiceschanged();
+ });
+ await page.goto(url);
+ await page.waitForSelector('html.ready');
+ await page.locator('#testVoice').tap();
+ assert.deepEqual(await page.evaluate(()=>spoken[0]),['Bonjour. Vous m’entendez ?','fr-FR',null,1,'playback']);
+ await addFrench();
+ await page.locator('#nextVoice').tap();
+ assert.deepEqual(await page.evaluate(()=>spoken[spoken.length-1].slice(1)),['fr-FR','Test A',1,'playback']);
+ await page.locator('[data-play="all"]').tap();
+ await page.waitForFunction(()=>wholeSpeech&&speechPosition(wholeSpeech)>.15);
+ assert(await page.evaluate(()=>speechSynthesis.queue.every(u=>u.voice.name==='Test A')));
+ await page.locator('#nextVoice').tap();
+ assert(await page.evaluate(()=>!wholeSpeech&&playing==='voice-test'&&speechSynthesis.queue[0].voice.name==='Test B'));
+ await page.reload();await page.waitForSelector('html.ready');await addFrench();
+ for(const selector of ['.line-play','.vocab-actions button','[data-play="all"]']){
+  await page.locator(selector).first().tap();
+  assert(await page.evaluate(()=>speechSynthesis.queue.length>0&&speechSynthesis.queue.every(u=>u.voice&&u.voice.name==='Test B')));
+ }
+ await page.locator('#floatingClose').tap();
+ await page.evaluate(()=>{speechSynthesis.instant=true});
+ await page.locator('[data-play="all"]').tap();
+ assert(await page.evaluate(()=>!wholeSpeech.running&&wholeSpeech.position===0&&voiceIssue==='early'));
+ await page.locator('#floatingClose').tap();
+ await page.locator('.selection-tools summary').tap();
+ await page.locator('#selectPassage').tap();
+ assert(await page.evaluate(()=>window.getSelection().toString()===wholeScoreText()));
+ for(const w of [320,390,844]){
+  await page.setViewportSize({width:w,height:w===844?390:844});
+  for(const code of ['zh','en','fr']){
+   await page.locator('[data-lang="'+code+'"]').click();
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+ }
+ await ctx.close();
+ console.log(name,'iPhone Chrome simulation: system French, partial voice list, volume, voice switch after start, persistence, speech controls, instant end, selectable lyrics OK');
+}
 async function check(engine,name){
  await ready();
  const browser=await engine.launch();
@@ -41,6 +104,20 @@ async function check(engine,name){
   await page.goto(url);
   await page.waitForSelector('html.ready');
   assert.equal(await page.locator('#jump option').count(),20);
+  const version=await page.locator('meta[name="dc-release"]').getAttribute('content');
+  assert.equal(await page.locator('#releaseTag').innerText(),'v'+version);
+  assert.equal(await page.locator('.short-release').textContent(),'v'+version);
+  await page.locator('#checkRelease').click();
+  await page.waitForFunction(()=>releaseState==='same');
+  // A stale tab should offer the live version, never replace a session.
+  await page.evaluate(()=>document.getElementById('releaseTag').textContent='v20000101-1');
+  await page.locator('#checkRelease').click();
+  await page.waitForFunction(()=>releaseState==='older');
+  assert.equal(await page.locator('#getRelease').getAttribute('href'),'./?v='+version);
+  await page.evaluate(v=>{document.getElementById('releaseTag').textContent='v'+v},version);
+  await page.locator('#checkRelease').click();
+  await page.waitForFunction(()=>releaseState==='same');
+  console.log(name,'footer, live and stale release checks OK');
   for(const width of [320,375,412,768,1024,1366]){
    await page.setViewportSize({width,height:width===768?375:812});
    for(const lang of ['zh','fr','en']){
@@ -124,6 +201,7 @@ async function check(engine,name){
   console.log(name,'layouts in three languages, controls, interrupted TTS, native audio and user recording OK');
   await ctx.close();
   if(name!=='firefox'){
+   await iphoneSpeech(browser,name,errors);
    const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:3,locale:'zh-CN'});
    const phone=await mobile.newPage();
    phone.on('pageerror',e=>errors.push(e.message));
@@ -156,6 +234,9 @@ async function check(engine,name){
    await other.reload({waitUntil:'domcontentloaded'});
    await other.waitForSelector('html.ready',{timeout:9000});
    assert.equal(await other.evaluate(()=>sections.length),19);
+   await other.locator('#checkRelease').click();
+   await other.waitForFunction(()=>releaseState==='off'||releaseState==='no');
+   assert.equal(await other.locator('#releaseTag').innerText(),'v'+version);
    assert(await other.evaluate(async()=>{await requestSamples();return mediaSamples.length===4}));
    console.log(name,'offline reload and piano cache OK (origin stopped)');
    await ready();

@@ -14,7 +14,7 @@ jobs:
           - os: ubuntu-24.04
             install: chromium firefox webkit
             engine: ""
-          - os: macos-latest
+          - os: macos-15-intel
             install: webkit
             engine: webkit
           - os: windows-2025
