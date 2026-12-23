@@ -7,7 +7,20 @@ permissions:
   contents: read
 jobs:
   browsers:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            install: chromium firefox webkit
+            engine: ""
+          - os: macos-15
+            install: webkit
+            engine: webkit
+          - os: windows-2025
+            install: chromium
+            engine: chromium
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -18,9 +31,18 @@ jobs:
           node pitch-audit.cjs
           node transport-audit.cjs
           node build-reader.cjs --check
+          node tests/offline.cjs
+          node tests/device-piano.cjs
       - name: Install isolated browser tests
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.1
-          npx --no-install playwright install --with-deps chromium firefox webkit
-      - name: Exercise the dashboard in Chromium, Firefox and WebKit
-        run: node tests/browsers.cjs
+          npx --no-install playwright install --with-deps ${{ matrix.install }}
+      - name: Provide a headless Linux audio output
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=rehearsal
+          pactl set-default-sink rehearsal
+      - name: Exercise the dashboard
+        run: node tests/browsers.cjs ${{ matrix.engine }}

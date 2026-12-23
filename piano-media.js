@@ -20,6 +20,7 @@ function requestSamples(){
 }
 function warmMedia(){try{requestSamples().catch(()=>{})}catch(e){}}
 function sampleTrack(timeline,samples){
+ const {floor,round,min,max}=Math;
  const frames=Math.ceil(timeline.total*mediaRate);
  const pcm=new Int16Array(frames);
  for(const span of timeline.spans){
@@ -31,11 +32,11 @@ function sampleTrack(timeline,samples){
   const fade=Math.max(from,to-Math.round(release*mediaRate));
   const end=Math.min(frames,to+Math.round(.035*mediaRate));
   for(let i=from;i<end;i++){
-   const pos=(i-from)*ratio,j=Math.floor(pos);
+   const pos=(i-from)*ratio,j=floor(pos);
    if(j+1>=source.length)break;
    const value=source[j]+(source[j+1]-source[j])*(pos-j);
    const gain=i<=fade ? .65 : .65*(end-i)/(end-fade);
-   pcm[i]=Math.max(-32768,Math.min(32767,Math.round(pcm[i]+gain*value)));
+   pcm[i]=max(-32768,min(32767,round(pcm[i]+gain*value)));
   }
  }
  const header=samples[0].header.slice(0),view=new DataView(header);
@@ -59,14 +60,17 @@ function playThroughMedia(key,gen){
     media.src=URL.createObjectURL(sampleTrack(key.timeline,items));
    }
    const media=key.media;
+   let clock=media.currentTime,advanced=performance.now();
    const tick=()=>{
     if(!valid()||!key.running)return;
+    if(clock!==media.currentTime){clock=media.currentTime;advanced=performance.now()}
+    else if(performance.now()-advanced>3500){fail();return}
     syncMusic(key,musicPosition(key));
     musicTimer=setTimeout(tick,55);
    };
    media.onplaying=()=>{
     if(!valid()||key.running)return;
-    clearTimeout(musicTimer);key.loading=false;key.running=true;
+    clearTimeout(musicTimer);key.loading=false;key.running=true;advanced=performance.now();
     paintMusic();tick();
    };
    media.onerror=fail;

@@ -3,17 +3,29 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit,firefox}=require('playwright');
 const path=require('node:path');
-const {spawn}=require('node:child_process');
-const url='http://127.0.0.1:8157/';
-const server=spawn('python3',['-m','http.server','8157','--bind','127.0.0.1'],{cwd:path.resolve(__dirname,'..'),stdio:'ignore'});
-async function ready(){
- for(let i=0;i<80;i++){
-  try{if((await fetch(url)).ok)return}catch(e){}
-  await new Promise(r=>setTimeout(r,100));
+const http=require('node:http'),fs=require('node:fs');
+const root=path.resolve(__dirname,'..');
+const url='http://127.0.0.1:8157/don-carlos-chorus-study/';
+const mime={'.js':'application/javascript','.html':'text/html','.css':'text/css','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const server=http.createServer((req,res)=>{
+ const loc=new URL(req.url,url);
+ const file=path.resolve(root,loc.pathname.replace(/^\/don-carlos-chorus-study\//,'')||'index.html');
+ if(!file.startsWith(root+path.sep)||!mime[path.extname(file)]||!fs.existsSync(file)){
+  res.writeHead(404);res.end();return;
  }
- throw Error('Local server did not start');
+ res.writeHead(200,{'Content-Type':mime[path.extname(file)],'Cache-Control':'no-store'});
+ fs.createReadStream(file).pipe(res);
+});
+function ready(){
+ if(server.listening)return;
+ return new Promise(resolve=>server.listen(8157,'127.0.0.1',resolve));
+}
+function disconnect(){
+ if(!server.listening)return;
+ return new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
 }
 async function check(engine,name){
+ await ready();
  const browser=await engine.launch();
  const errors=[];
  try{
@@ -55,7 +67,12 @@ async function check(engine,name){
   assert.equal(await page.locator('.lyric-card > .ipa').count(),0);
   const piano=page.locator('[data-music="-1"]');
   await piano.tap();
-  await page.waitForFunction(()=>activeMusic&&musicPosition(activeMusic)>.16);
+  try{
+   await page.waitForFunction(()=>activeMusic&&musicPosition(activeMusic)>.16,null,{timeout:16000});
+  }catch(e){
+   console.error(name,await page.evaluate(()=>({web:ctx&&[ctx.state,ctx.currentTime],active:activeMusic&&[activeMusic.running,activeMusic.loading,activeMusic.position],media:!!(activeMusic&&activeMusic.media),toast:document.querySelector('#toast').textContent})),errors);
+   throw e;
+  }
   await page.locator('#floatingPlay').tap();
   const paused=await page.evaluate(()=>musicPosition(activeMusic));
   await page.locator('#floatingForward').tap();
@@ -85,17 +102,42 @@ async function check(engine,name){
   assert.deepEqual(errors,[]);
   console.log(name,'layouts in three languages, controls, interrupted TTS, native audio and user recording OK');
   await ctx.close();
+  if(name!=='firefox'){
+   const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:3,locale:'zh-CN'});
+   const phone=await mobile.newPage();
+   phone.on('pageerror',e=>errors.push(e.message));
+   await phone.addInitScript(()=>{
+    for(const name of ['AudioContext','webkitAudioContext','speechSynthesis']){
+     Object.defineProperty(window,name,{value:undefined,configurable:true});
+    }
+   });
+   await phone.goto(url);
+   await phone.waitForFunction(()=>!!mediaSamples);
+   await phone.locator('.line-piano').first().tap();
+   await phone.waitForFunction(()=>activeMusic&&activeMusic.media&&musicPosition(activeMusic)>.1);
+   await phone.setViewportSize({width:844,height:390});
+   await phone.locator('#floatingPlay').tap();
+   assert(await phone.evaluate(()=>!activeMusic.running&&document.body.scrollWidth<=innerWidth+1));
+   await phone.locator('#floatingClose').click();
+   await mobile.close();
+   console.log(name,'mobile portrait, landscape, automatic player fallback OK');
+  }
   const online=await browser.newContext();
   const other=await online.newPage();other.on('pageerror',e=>errors.push(e.message));
   await other.goto(url);
   if(await other.evaluate(()=>!!navigator.serviceWorker)){
    await other.waitForFunction(()=>!!navigator.serviceWorker.controller&&offlineReady,null,{timeout:20000});
-   await online.setOffline(true);
+   // Disconnect the origin itself. WebKit's protocol offline override can
+   // abort navigation before the request reaches the worker.
+   await disconnect();
+   assert.equal(await fetch(url).then(()=>true,()=>false),false);
+   if(name==='chromium')await online.setOffline(true);
    await other.reload({waitUntil:'domcontentloaded'});
    await other.waitForSelector('html.ready',{timeout:9000});
    assert.equal(await other.evaluate(()=>sections.length),19);
    assert(await other.evaluate(async()=>{await requestSamples();return mediaSamples.length===4}));
-   console.log(name,'offline reload and piano cache OK');
+   console.log(name,'offline reload and piano cache OK (origin stopped)');
+   await ready();
   }
   assert.deepEqual(errors,[]);
   await online.close();
@@ -113,4 +155,4 @@ async function check(engine,name){
   if(process.argv[2]&&process.argv[2]!==name)continue;
   try{await check(engine,name)}catch(e){console.error(name,e);process.exitCode=1}
  }
-})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(disconnect);

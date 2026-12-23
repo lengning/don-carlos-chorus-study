@@ -38,6 +38,9 @@ self.addEventListener('message',event=>{
 async function navigate(request){
  // Always ask for current HTML online. Only use a previously complete release offline.
  const cached=caches.match(index,{cacheName}).catch(()=>null);
+ if(self.navigator&&self.navigator.onLine===false){
+  const saved=await cached;if(saved)return saved;
+ }
  const live=fetch(request,{cache:'no-cache'}).catch(()=>null);
  let timer;
  const first=await Promise.race([live,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),4000)})]);

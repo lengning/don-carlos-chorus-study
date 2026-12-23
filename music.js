@@ -201,9 +201,17 @@ function schedule(key,samples,position=key.position){
   noteOn(samples,span.pitch,key.startedAt+beginning-key.position,span.end-beginning);
  }
  paintMusic();
+ let lastClock=ctx.currentTime,advanced=performance.now();
  const tick=()=>{
   if(activeMusic!==key||key.generation!==gen||!key.running)return;
-  const now=musicPosition(key);syncMusic(key,now);
+  const now=musicPosition(key);
+  // A running context can have a frozen clock after output changes.
+  if(ctx.currentTime!==lastClock){lastClock=ctx.currentTime;advanced=performance.now()}
+  else if(performance.now()-advanced>2100){
+   key.position=now;key.running=false;key.loading=true;
+   cancelMusicSchedule();useDevicePlayer(key);return;
+  }
+  syncMusic(key,now);
   if(now>=key.timeline.total-1e-5){
    if(musicLoop&&key.timeline.total>0)schedule(key,samples,0);
    else{key.position=key.timeline.total;key.running=false;cancelMusicSchedule();updateMusicCursor(key,key.position);paintMusic()}
@@ -217,6 +225,11 @@ function pauseMusic(key=activeMusic){
  if(key.media)key.media.pause();
  cancelMusicSchedule();updateMusicCursor(key,key.position);paintMusic();
 }
+function useDevicePlayer(key){
+ preferMedia=true;
+ const check=$('devicePiano');if(check)check.checked=true;
+ playThroughMedia(key,++key.generation);
+}
 async function resumeMusic(key=activeMusic){
  if(!key||activeMusic!==key||!key.timeline.total||key.running||key.loading)return;
  if(key.position>=key.timeline.total-.001)key.position=0;
@@ -224,9 +237,7 @@ async function resumeMusic(key=activeMusic){
  const valid=()=>activeMusic===key&&key.generation===gen&&key.loading;
  const fallback=()=>{
   if(!valid())return;
-  cancelMusicSchedule();preferMedia=true;
-  const check=$('devicePiano');if(check)check.checked=true;
-  playThroughMedia(key,++key.generation);
+  cancelMusicSchedule();useDevicePlayer(key);
  };
  if(preferMedia||key.media){fallback();return}
  try{
@@ -235,11 +246,16 @@ async function resumeMusic(key=activeMusic){
   if(!ctx||ctx.state==='closed'){
    ctx=new Audio();bufferPromise=null;
    ctx.onstatechange=()=>{
-    if(activeMusic&&activeMusic.running&&!activeMusic.media&&['interrupted','suspended','closed'].includes(ctx.state))pauseMusic();
+    if(activeMusic&&activeMusic.running&&!activeMusic.media&&['interrupted','suspended','closed'].includes(ctx.state)){
+     const key=activeMusic;
+     if(ctx.state==='suspended'&&musicPosition(key)===0&&!document.hidden){
+      key.running=false;key.loading=true;cancelMusicSchedule();useDevicePlayer(key);
+     }else pauseMusic(key);
+    }
    };
   }
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  musicTimer=setTimeout(fallback,8000);
+  musicTimer=setTimeout(fallback,5000);
   const resumed=ctx.resume?ctx.resume():Promise.resolve();
   const results=await Promise.all([resumed,loadSamples()]);
   if(!valid())return;
@@ -248,7 +264,7 @@ async function resumeMusic(key=activeMusic){
  }catch(e){
   if(activeMusic===key&&key.running&&!key.media&&key.generation===gen+1){
    cancelMusicSchedule();key.running=false;key.loading=true;
-   playThroughMedia(key,++key.generation);
+   useDevicePlayer(key);
   }else fallback();
  }
 }
