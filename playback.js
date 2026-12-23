@@ -5,6 +5,10 @@ const deviceCopy={
   blocked:'这里无法启动法语朗读。请用系统浏览器打开，或为设备添加法语语音。歌词、音标和钢琴仍可使用。',
   missing:'设备未列出法语语音。可在系统语音设置中添加法语，然后点“重新检测”。',
   broken:'朗读没有启动或中途停止。请重新选择法语语音，再点播放。也可在系统浏览器中打开。',
+  remote:'这里只列出了可能需联网的法语语音。请检查网络，或在系统里下载本机法语语音后点“重新检测”。',
+  single:'这个法语语音未能播放。请检查系统的法语语音设置，再点“重新检测”。',
+  denied:'浏览器不允许朗读。请在系统浏览器中打开此页，允许声音后再次点播放。',
+  recordHelp:'整段朗读也可在“播放设置”中选择自己的录音。',
   unknown:'浏览器未列出语音。播放时将请求法语。',off:'已离线',available:'可离线查看歌词和练习钢琴',offline:'已离线。朗读需要本机法语语音。',restart:'请再点一次播放。',
   recording:'使用本段录音',remove:'移除',privacy:'可选用自己的 MP3、M4A 或 WAV 做整段朗读。录音只在当前标签页使用，刷新后清除。单句和单词仍用系统语音。',
   track:'本段录音',invalid:'此录音无法播放。请改用设备支持的 MP3、M4A 或 WAV。',reading:'正在读取录音…',choose:'选取文件',
@@ -15,6 +19,10 @@ const deviceCopy={
   blocked:'Speech is unavailable here. Open in your regular browser or add a French voice on your device. Lyrics, IPA and piano are still available.',
   missing:'No French voice listed. Add French in your device’s speech settings, then select Check again.',
   broken:'Speech could not start or stopped early. Choose a French voice and press play again, or open in your regular browser.',
+  remote:'Only French voices that may need internet are listed. Check your connection or download a local French voice in system settings, then select Check again.',
+  single:'The French voice could not play. Check your device’s French speech settings, then select Check again.',
+  denied:'Speech was blocked. Open this page in your regular browser, allow audio and press play.',
+  recordHelp:'For the whole passage, you can also choose your own recording in Playback settings.',
   unknown:'No voices listed yet. Playback will request French.',off:'Offline',available:'Lyrics and piano saved for offline use',offline:'Offline. Speech needs a French voice on this device.',restart:'Tap play again.',
   recording:'Use a passage recording',remove:'Remove',privacy:'Optional MP3, M4A or WAV for whole-passage speech. The file stays in this tab until reload. Lines and words still use device speech.',
   track:'Passage recording',invalid:'This recording could not play. Choose an MP3, M4A or WAV supported by your device.',reading:'Loading recording…',choose:'Choose file',
@@ -25,6 +33,10 @@ const deviceCopy={
   blocked:'Lecture vocale indisponible. Ouvrez la page dans votre navigateur habituel ou ajoutez une voix française. Le texte, l’API et le piano restent disponibles.',
   missing:'Aucune voix française trouvée. Ajoutez une voix française sur votre appareil, puis touchez Vérifier.',
   broken:'La lecture a échoué ou s’est interrompue. Sélectionnez une voix française, puis relancez la lecture ou ouvrez votre navigateur habituel.',
+  remote:'Les voix françaises proposées peuvent nécessiter une connexion. Vérifiez le réseau ou installez une voix locale, puis touchez Vérifier.',
+  single:'La voix française ne fonctionne pas. Vérifiez les réglages vocaux de votre appareil, puis touchez Vérifier.',
+  denied:'Lecture bloquée. Ouvrez la page dans votre navigateur habituel, autorisez le son et relancez la lecture.',
+  recordHelp:'Pour le passage entier, vous pouvez aussi choisir votre enregistrement dans Réglages audio.',
   unknown:'Aucune voix répertoriée pour le moment. La lecture demandera une voix française.',off:'Hors ligne',available:'Textes et piano disponibles hors ligne',offline:'Hors ligne. La lecture requiert une voix française locale.',restart:'Relancez la lecture.',
   recording:'Utiliser un enregistrement',remove:'Retirer',privacy:'Fichier MP3, M4A ou WAV facultatif pour le passage entier. Il reste dans cet onglet jusqu’au rechargement. Les vers et les mots utilisent la voix de l’appareil.',
   track:'Enregistrement',invalid:'Lecture impossible. Choisissez un fichier MP3, M4A ou WAV compatible.',reading:'Chargement…',choose:'Choisir un fichier',
@@ -66,20 +78,27 @@ function makeUtterance(text,speed,voice){
  return u;
 }
 function refreshVoiceList(){loadVoices();updateVoiceControls()}
+function speechProblem(c,list){
+ if(!speechAvailable())return c.blocked;
+ if(voices.length&&!list.length)return c.missing;
+ if(voiceIssue==='not-allowed')return c.denied;
+ if(!voiceIssue)return '';
+ if((voiceIssue==='network'||list.length===1)&&list.length&&!list.some(v=>v.localService))return c.remote;
+ return list.length>1?c.broken:c.single;
+}
 function updateVoiceControls(){
  const box=$('speechStatus'),picker=$('frenchVoice');if(!box||!picker)return;
  const c=deviceCopy[lang],list=frenchVoices();
  picker.innerHTML='<option value="">'+safe(c.auto)+'</option>'+list.map(v=>'<option value="'+safe(voiceKey(v))+'">'+safe((v.name||v.lang)+' · '+(v.localService?c.local:c.online))+'</option>').join('');
  picker.value=list.some(v=>voiceKey(v)===voicePreference)?voicePreference:'';
  picker.disabled=!list.length;
- const msg=!speechAvailable()?c.blocked:voices.length&&!list.length?c.missing:voiceIssue?c.broken:'';
- box.textContent=msg;box.hidden=!msg;
+ const msg=speechProblem(c,list);
+ box.textContent=msg+(msg&&$('devicePiano')&&!currentRecording()?' '+c.recordHelp:'');box.hidden=!msg;
  $('voiceHint').textContent=list.length?(picker.value?'':list[0].name||list[0].lang):msg?'':c.unknown;
 }
-function showSpeechHelp(){
- voiceIssue=true;updateVoiceControls();
- const status=$('speechStatus');
- notify(status&&status.textContent||t().voiceError);
+function showSpeechHelp(reason){
+ voiceIssue=reason||true;updateVoiceControls();
+ notify($('speechStatus')?speechProblem(deviceCopy[lang],frenchVoices()):t().voiceError);
 }
 function clearSpeechIssue(){if(voiceIssue){voiceIssue=false;updateVoiceControls()}}
 function audioTools(study){
@@ -94,7 +113,7 @@ function audioTools(study){
  '</div></details></div>';
 }
 function wireAudioTools(){
- updateVoiceControls();
+ if(!$('devicePiano'))updateVoiceControls();
  $('refreshVoice').onclick=()=>{voiceIssue=false;refreshVoiceList();notify($('speechStatus').textContent||$('voiceHint').textContent||$('frenchVoice').selectedOptions[0].textContent)};
  $('frenchVoice').onchange=e=>{
   if(playing||wholeSpeech)halt();
@@ -115,6 +134,7 @@ function wireAudioTools(){
 }
 function paintRecording(){
  if(!$('recordName'))return;
+ updateVoiceControls();
  const entry=currentRecording();
  $('recordName').textContent=entry?entry.name:'';
  $('removeRecord').hidden=!entry;
