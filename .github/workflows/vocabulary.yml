@@ -1,0 +1,22 @@
+name: Check French dictionary recordings
+on:
+  push:
+    branches: [french-dictionary-audio]
+permissions:
+  contents: read
+jobs:
+  vocabulary:
+    timeout-minutes: 14
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the original recordings and their licenses
+        run: python3 -u tools/vocabulary.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vocabulary
+          path: vocabulary/
+          if-no-files-found: error
+          retention-days: 3
