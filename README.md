@@ -46,3 +46,11 @@ The whole-passage piano and spoken-French controls now have seekable progress ba
 
 - On p. 133, the second Soprano I l’accompagne begins F-sharp, E-sharp, F-sharp, unlike the first occurrence.
 - Whole-passage speech now queues short utterances together from the initial click to avoid mobile speech-engine stalls and unnecessary cancellation. Progress waits for speech to start; a silent or stalled engine shows a retryable error. Spoken timing and seeks remain approximate.
+
+### Phones and offline rehearsal
+
+- Open the dashboard online once. When the offline message appears above the footer, this browser has cached the study pages, translations and piano samples. Reload the same URL to practice without a connection. Offline use requires service workers and storage. Private tabs and devices that clear storage may need another online visit.
+- In **Playback settings**, choose an installed French voice or check for new voices. Speech depends on the device. Some voices need a connection. A device with no French speech engine can still display the text and IPA and play the piano. To play a personal recording, choose an audio file for that passage. The file stays in memory in that tab until reload. It supplies the whole passage only. Word and line playback still use the system voice.
+- If the piano is silent, enable **Play piano through the device media player**. This player uses WAV copies of the four existing piano samples with the same timing, selected part and pitches. The player also attempts this path if Web Audio fails. Switching apps pauses playback.
+- The [reading edition](reader.html) works without JavaScript. It includes lyrics, IPA, translations and the glossary. Regenerate it after editing texts with `node build-reader.cjs`. Bump the release string in both `sw.js` and `index.html` when publishing changes to cached resources.
+- `node tests/browsers.cjs` runs the cross-browser tests with Playwright, its Chromium, WebKit and Firefox builds, and Python 3 installed. Test widths are 320, 375, 412, 768, 1024 and 1366 CSS pixels. These tests exercise playback state and the reading interface. Check native speech and sound on physical devices separately.

@@ -13,21 +13,27 @@ const scoreCopy={
 function scoreVersion(section=current){return scoreRehearsal[section]||null}
 function parsePart(part){
  let cue=-1;
- return part.trim().split(/\s+/).map(x=>{const [event,syllable]=x.split('~');const word=syllable?.replace(/_/g,' ');const [pitch,d]=event.split(':');if(word)cue++;return {pitch,duration:beats(d),word,cue:pitch==='r'?-1:cue}});
+ return part.trim().split(/\s+/).map(x=>{const [event,syllable]=x.split('~');const word=syllable&&syllable.replace(/_/g,' ');const [pitch,d]=event.split(':');if(word)cue++;return {pitch,duration:beats(d),word,cue:pitch==='r'?-1:cue}});
 }
 function phrasesFor(section,id,voice=selectedVoice(section)){
  let score=scoreVersion(section);
- if(score)return score.rows.map((r,index)=>({...r,index})).filter(r=>r.parts[voice]&&(id===-1||r.line===id));
- return musicLines[section].map((r,i)=>r?{...r,line:i,index:i}:null).filter(r=>r&&r.parts[voice]&&(id===-1||r.line===id));
+ if(score)return score.rows.map((r,index)=>Object.assign({},r,{index})).filter(r=>r.parts[voice]&&(id===-1||r.line===id));
+ return musicLines[section].map((r,i)=>r?Object.assign({},r,{line:i,index:i}):null).filter(r=>r&&r.parts[voice]&&(id===-1||r.line===id));
 }
 function lineScoreText(section,id){
  const phrases=phrasesFor(section,id);
  if(!scoreVersion(section)||!phrases.length)return sections[section].lines[id].fr;
  return phrases.map(r=>parsePart(r.parts[selectedVoice(section)]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
 }
+const speechTextCache=new Map();
 function wholeScoreText(){
+ const k=current+'|'+selectedVoice();
+ if(!speechTextCache.has(k))speechTextCache.set(k,buildSpeechText());
+ return speechTextCache.get(k);
+}
+function buildSpeechText(){
  const score=scoreVersion();
- if(!score?.complete)return sections[current].lines.map(l=>l.fr).join(' ');
+ if(!score||!score.complete)return sections[current].lines.map(l=>l.fr).join(' ');
  return phrasesFor(current,-1).map(r=>parsePart(r.parts[selectedVoice()]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
 }
 function karaokeLine(i){
@@ -47,7 +53,7 @@ const maleCopy={
  en:{pending:'Male parts for this passage are still awaiting score verification.',t:'Tenor',b:'Bass',unavailable:'Pending'},
  fr:{pending:'Les voix masculines restent à vérifier sur la partition.',t:'Ténor',b:'Basse',unavailable:'À transcrire'}
 };
-function voiceOptions(section=current){return scoreVersion(section)?.voices||[0,1]}
+function voiceOptions(section=current){const score=scoreVersion(section);return score&&score.voices||[0,1]}
 function selectedVoice(section=current){const options=voiceOptions(section);if(options.includes(musicVoice))return musicVoice;if([3,6].includes(musicVoice)&&options.includes(2))return 2;if(musicVoice===5&&options.includes(4))return 4;return 0}
 function voiceLabel(v,section=current){const opts=voiceOptions(section),m=musicCopy[lang],male=maleCopy[lang];const n=opts.includes(6)?3:2;
  if(v===0)return m.one;if(v===1)return m.two;if(v===7)return 'Soprano III';
@@ -65,28 +71,28 @@ let musicLoop=Boolean(read('music-loop',false));
 let activeMusic=null,ctx=null,bufferPromise=null,sources=[],musicTimer=null;
 const anchors=[{midi:60,name:'C4'},{midi:67,name:'G4'},{midi:74,name:'D5'},{midi:81,name:'A5'}];
 function coverage(){const rows=phrasesFor(current,-1),total=sections[current].lines.length;return {available:new Set(rows.map(r=>r.line)).size,total}}
-function wholeLabel(){const c=scoreCopy[lang],n=coverage();return scoreVersion()?.complete?c.full:n.available===n.total?musicCopy[lang].available(n.available,n.total):c.excerpts}
+function wholeLabel(){const c=scoreCopy[lang],n=coverage();return scoreVersion()&&scoreVersion().complete?c.full:n.available===n.total?musicCopy[lang].available(n.available,n.total):c.excerpts}
 function musicPanel(){
  const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];
- return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+[.6,.75,1].map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review?.complete?'music-note':'music-coverage')+'">'+safe(review?.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+'</section>';
+ return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+[.6,.75,1].map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(review&&review.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+audioTools(true)+'</section>';
 }
 function lineMusicButtons(i,l){
- const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review?.complete?'':copy.partialLine;
+ const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review&&review.complete?'':copy.partialLine;
  return '<div class="line-actions"><button class="line-play" data-play="line-'+i+'" data-say="'+safe(lineScoreText(current,i))+'" aria-label="'+safe(t().listenLine(i+1))+'">▶ '+safe(m.speech)+'</button><button class="line-piano" data-music="'+i+'" '+(!rows.length?'disabled':'')+' aria-label="'+safe(m.piano+' '+(i+1))+'" title="'+safe(status||m.piano)+'">♫ '+safe(m.piano)+'</button>'+(status?'<small class="line-status">'+safe(status)+'</small>':'')+'</div>'+karaokeLine(i);
 }
 function paintMusic(){
- const m=musicCopy[lang],copy=transportCopy[lang],key=activeMusic?.section===current?activeMusic:null;
+ const m=musicCopy[lang],copy=transportCopy[lang],key=(activeMusic&&activeMusic.section===current)?activeMusic:null;
  document.querySelectorAll('[data-music]').forEach(btn=>{
-  const id=Number(btn.dataset.music),active=key?.id===id,running=active&&(key.running||key.loading);
+  const id=Number(btn.dataset.music),active=!!(key&&key.id===id),running=active&&(key.running||key.loading);
   const paused=active&&!running&&key.position>0&&key.position<key.timeline.total;
   btn.classList.toggle('is-playing',Boolean(running));
   btn.textContent=running?(key.loading?m.loading:'Ⅱ '+copy.pause):paused?'▶ '+copy.resume:'♫ '+(id===-1?wholeLabel():m.piano);
   btn.setAttribute('aria-pressed',String(Boolean(running)));
-  if(id>=0)btn.closest('.lyric-card')?.classList.toggle('piano-playing',key?.line===id||(active&&key.loading));
+  if(id>=0){const card=btn.closest('.lyric-card');if(card)card.classList.toggle('piano-playing',!!(key&&key.line===id||active&&key.loading))}
  });
- document.querySelectorAll('[data-phrase]').forEach(el=>el.classList.toggle('phrase-playing',key?.phrase===Number(el.dataset.phrase)));
+ document.querySelectorAll('[data-phrase]').forEach(el=>el.classList.toggle('phrase-playing',!!(key&&key.phrase===Number(el.dataset.phrase))));
  document.querySelectorAll('[data-lyric-cue]').forEach(el=>{
-   const active=key?.phrase===Number(el.dataset.lyricPhrase)&&key?.cue===Number(el.dataset.lyricCue);
+   const active=!!(key&&key.phrase===Number(el.dataset.lyricPhrase)&&key.cue===Number(el.dataset.lyricCue));
    el.classList.toggle('syllable-playing',active);
    if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
  });
@@ -94,22 +100,51 @@ function paintMusic(){
 }
 function cancelMusicSchedule(){
  clearTimeout(musicTimer);musicTimer=null;
- for(const s of sources)try{s.stop()}catch{}
+ for(const s of sources)try{s.stop()}catch(e){}
  sources=[];
 }
 function stopMusic(){
- if(activeMusic)activeMusic.generation++;
+ if(activeMusic){
+  activeMusic.generation++;
+  if(activeMusic.media)disposeMedia(activeMusic.media);
+ }
  activeMusic=null;cancelMusicSchedule();paintMusic();
 }
 function midi(note){const m=note.match(/^([A-G])(#{0,2}|b{1,2})(\d)$/);if(!m)throw new Error('Invalid note '+note);return (Number(m[3])+1)*12+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]])+({'#':1,'##':2,b:-1,bb:-2,'':0}[m[2]])}
 function beats(s){return s.endsWith('t')?Number(s.slice(0,-1)||1)/3:Number(s)}
+function readSample(name,ext){
+ const url='audio/piano-'+name+'.'+ext;
+ if(typeof fetch==='function')return fetch(url).then(res=>{
+  if(!res.ok)throw Error('Missing piano sample');
+  return res.arrayBuffer();
+ });
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();xhr.open('GET',url,true);
+  xhr.responseType='arraybuffer';xhr.timeout=9000;xhr.onerror=xhr.ontimeout=reject;
+  xhr.onload=()=>xhr.status===200?resolve(xhr.response):reject(Error('Missing piano sample'));
+  xhr.send();
+ });
+}
+function decodeSample(data){
+ // Some Safari versions expose only the original callback interface.
+ return new Promise((resolve,reject)=>{
+  const pending=ctx.decodeAudioData(data,resolve,reject);
+  if(pending&&pending.then)pending.then(resolve,reject);
+ });
+}
 function loadSamples(){
- if(!bufferPromise)bufferPromise=Promise.all(anchors.map(async a=>{let res=await fetch('audio/piano-'+a.name+'.mp3');if(!res.ok)throw Error('Missing sample');return {...a,buffer:await ctx.decodeAudioData(await res.arrayBuffer())}})).catch(e=>{bufferPromise=null;throw e});
+ if(!bufferPromise)bufferPromise=Promise.all(anchors.map(a=>
+  readSample(a.name,'mp3').then(decodeSample).then(buffer=>({midi:a.midi,buffer}))
+ )).catch(e=>{bufferPromise=null;throw e});
  return bufferPromise;
 }
+function sampleFor(samples,pitch){
+ const n=midi(pitch),anchor=samples.reduce((best,x)=>Math.abs(x.midi-n)<Math.abs(best.midi-n)?x:best);
+ return {anchor,ratio:Math.pow(2,(n-anchor.midi)/12)};
+}
 function noteOn(samples,p,when,len){
- let n=midi(p);const a=samples.reduce((best,x)=>Math.abs(x.midi-n)<Math.abs(best.midi-n)?x:best);
- const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=a.buffer;s.playbackRate.value=2**((n-a.midi)/12);s.connect(g);g.connect(ctx.destination);
+ const clip=sampleFor(samples,p);
+ const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=clip.anchor.buffer;s.playbackRate.value=clip.ratio;s.connect(g);g.connect(ctx.destination);
  const end=when+len,release=Math.min(.16,Math.max(.035,len*.18));g.gain.setValueAtTime(.65,when);g.gain.setValueAtTime(.65,Math.max(when,end-release));g.gain.linearRampToValueAtTime(0,end+.035);
  s.start(when);s.stop(end+.05);sources.push(s);
 }
@@ -124,7 +159,8 @@ function pianoTimeline(section,id,voice,speed){
  for(const phrase of chosen){
   let phraseBeat=0;
   for(const item of parsePart(phrase.parts[voice])){
-   const bpm=(phrase.tempoChanges||[]).filter(c=>c.beat<=phraseBeat+1e-8).at(-1)?.bpm||phrase.bpm;
+   let bpm=phrase.bpm;
+   for(const change of phrase.tempoChanges||[])if(change.beat<=phraseBeat+1e-8)bpm=change.bpm;
    const len=item.duration*60/bpm/speed;
    const start=elapsed;phraseBeat+=item.duration;elapsed+=len;
    spans.push({line:phrase.line,phrase:phrase.index,cue:item.cue,pitch:item.pitch,start,end:elapsed});
@@ -136,11 +172,19 @@ function pianoTimeline(section,id,voice,speed){
 const clampTime=(n,total)=>Math.max(0,Math.min(Number.isFinite(n)?n:0,total));
 function musicPosition(key){
  if(!key)return 0;
+ if(key.media&&key.running)return clampTime(key.media.currentTime,key.timeline.total);
  return clampTime(key.running&&ctx?key.position+Math.max(0,ctx.currentTime-key.startedAt):key.position,key.timeline.total);
 }
 function updateMusicCursor(key,position){
  const span=key.timeline.spans.find(s=>position>=s.start&&position<s.end);
- key.line=span?.line;key.phrase=span?.phrase;key.cue=span?.cue;
+ key.line=span&&span.line;key.phrase=span&&span.phrase;key.cue=span&&span.cue;
+}
+// Only touch the whole lyric grid when the active syllable actually changes.
+function syncMusic(key,position){
+ const line=key.line,phrase=key.phrase,cue=key.cue;
+ updateMusicCursor(key,position);
+ if(line!==key.line||phrase!==key.phrase||cue!==key.cue)paintMusic();
+ else paintTransport();
 }
 function makeMusicKey(id){
  const voice=selectedVoice(),speed=musicRate;
@@ -156,41 +200,68 @@ function schedule(key,samples,position=key.position){
   const beginning=Math.max(span.start,key.position);
   noteOn(samples,span.pitch,key.startedAt+beginning-key.position,span.end-beginning);
  }
+ paintMusic();
  const tick=()=>{
   if(activeMusic!==key||key.generation!==gen||!key.running)return;
-  const now=musicPosition(key);updateMusicCursor(key,now);paintMusic();
+  const now=musicPosition(key);syncMusic(key,now);
   if(now>=key.timeline.total-1e-5){
    if(musicLoop&&key.timeline.total>0)schedule(key,samples,0);
    else{key.position=key.timeline.total;key.running=false;cancelMusicSchedule();updateMusicCursor(key,key.position);paintMusic()}
-  }else musicTimer=setTimeout(tick,35);
+  }else musicTimer=setTimeout(tick,55);
  };
  tick();
 }
 function pauseMusic(key=activeMusic){
  if(!key||activeMusic!==key)return;
  key.position=musicPosition(key);key.running=false;key.loading=false;key.generation++;
+ if(key.media)key.media.pause();
  cancelMusicSchedule();updateMusicCursor(key,key.position);paintMusic();
 }
 async function resumeMusic(key=activeMusic){
  if(!key||activeMusic!==key||!key.timeline.total||key.running||key.loading)return;
  if(key.position>=key.timeline.total-.001)key.position=0;
  key.loading=true;const gen=++key.generation;paintMusic();
+ const valid=()=>activeMusic===key&&key.generation===gen&&key.loading;
+ const fallback=()=>{
+  if(!valid())return;
+  cancelMusicSchedule();preferMedia=true;
+  const check=$('devicePiano');if(check)check.checked=true;
+  playThroughMedia(key,++key.generation);
+ };
+ if(preferMedia||key.media){fallback();return}
  try{
-  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Web Audio unavailable');
-  if(!ctx)ctx=new Audio();await ctx.resume();const samples=await loadSamples();
-  if(activeMusic===key&&key.generation===gen&&key.loading)schedule(key,samples,key.position);
- }catch(e){if(activeMusic===key&&key.generation===gen){stopMusic();notify(musicCopy[lang].error)}}
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio){fallback();return}
+  if(!ctx||ctx.state==='closed'){
+   ctx=new Audio();bufferPromise=null;
+   ctx.onstatechange=()=>{
+    if(activeMusic&&activeMusic.running&&!activeMusic.media&&['interrupted','suspended','closed'].includes(ctx.state))pauseMusic();
+   };
+  }
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  musicTimer=setTimeout(fallback,8000);
+  const resumed=ctx.resume?ctx.resume():Promise.resolve();
+  const results=await Promise.all([resumed,loadSamples()]);
+  if(!valid())return;
+  if(ctx.state&&ctx.state!=='running'){fallback();return}
+  schedule(key,results[1],key.position);
+ }catch(e){
+  if(activeMusic===key&&key.running&&!key.media&&key.generation===gen+1){
+   cancelMusicSchedule();key.running=false;key.loading=true;
+   playThroughMedia(key,++key.generation);
+  }else fallback();
+ }
 }
 function playMusic(i){
  if(!phrasesFor(current,i).length)return;
- if(activeMusic?.section===current&&activeMusic.id===i){
+ if((activeMusic&&activeMusic.section===current)&&activeMusic.id===i){
   if(activeMusic.running||activeMusic.loading)pauseMusic();else resumeMusic();
   return;
  }
  halt();activeMusic=makeMusicKey(i);resumeMusic();
 }
 function getPianoForSeek(floating=false){
- if(activeMusic?.section===current&&(floating||activeMusic.id===-1))return activeMusic;
+ if((activeMusic&&activeMusic.section===current)&&(floating||activeMusic.id===-1))return activeMusic;
  halt();activeMusic=makeMusicKey(-1);return activeMusic;
 }
 function seekPiano(value,keepPlaying=false,floating=false){
@@ -207,9 +278,9 @@ const speechTimelines=new Map();
 function speechTimeline(text,speed){
  const cacheKey=speed+'|'+text;if(speechTimelines.has(cacheKey))return speechTimelines.get(cacheKey);
  let elapsed=0;const words=[];
- for(const m of text.matchAll(/\S+/g)){
-  const letters=m[0].replace(/[^\p{L}]/gu,'').length;
-  const len=(.21+.045*Math.max(1,letters)+(/[.!?;:,]$/.test(m[0])?.16:0))/Math.max(.1,speed);
+ const pattern=/\S+/g;let m;while((m=pattern.exec(text))!==null){
+  const letters=m[0].replace(/[^A-Za-zÀ-ÖØ-öø-ÿŒœŸ]/g,'').length;
+  const len=(.21+.045*Math.max(1,letters)+(/[.!?;:,]$/.test(m[0]) ? .16 : 0))/Math.max(.1,speed);
   words.push({text:m[0],offset:m.index,start:elapsed,end:elapsed+len});elapsed+=len;
  }
  const track={text,words,total:elapsed};speechTimelines.set(cacheKey,track);return track;
@@ -228,11 +299,16 @@ function speechChunks(timeline,start){
  }
  return chunks;
 }
+function passageSpeech(){
+ const recording=currentRecording();
+ return recording?{total:recording.duration}:speechTimeline(wholeScoreText(),rate);
+}
 function newWholeSpeech(){
- return {section:current,timeline:speechTimeline(wholeScoreText(),rate),speed:rate,position:0,running:false,startedMs:null,queue:[],chunk:null,lastSignal:0};
+ return {section:current,recording:currentRecording(),timeline:passageSpeech(),speed:rate,position:0,running:false,startedMs:null,queue:[],chunk:null,lastSignal:0};
 }
 function speechPosition(key){
  if(!key)return 0;
+ if(key.recording&&key.running)return clampTime(key.recording.media.currentTime,key.timeline.total);
  const elapsed=key.running&&key.startedMs!==null?Math.max(0,performance.now()-key.startedMs)/1000:0;
  return clampTime(key.position+elapsed,key.running&&key.chunk?key.chunk.end:key.timeline.total);
 }
@@ -244,51 +320,60 @@ function speechWordIndex(timeline,time){
 // WebKit can cancel the next utterance if cancel() is called needlessly just
 // before speak(). Only cancel a queue that actually exists.
 function cancelBrowserSpeech(){
- if(synth&&(utterance||synth.speaking||synth.pending||synth.paused))synth.cancel();
+ try{if(synth&&(utterance||synth.speaking||synth.pending||synth.paused))synth.cancel()}catch(e){}
  utterance=null;
 }
 function stopWholeSpeech(){
- speechGeneration++;clearTimeout(speechTimer);speechTimer=null;wholeSpeech=null;
+ speechGeneration++;clearTimeout(speechTimer);speechTimer=null;
+ if(wholeSpeech&&wholeSpeech.recording)wholeSpeech.recording.media.pause();
+ wholeSpeech=null;
 }
 function pauseWholeSpeech(){
  const key=wholeSpeech;if(!key||!key.running)return;
  key.position=speechPosition(key);key.running=false;key.startedMs=null;key.chunk=null;
  speechGeneration++;clearTimeout(speechTimer);speechTimer=null;
- cancelBrowserSpeech();key.queue=[];playing=null;paintPlaying();
-}
-function frenchVoice(){
- loadVoices();return voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr'&&x.localService)||voices.find(x=>x.lang.replace('_','-').toLowerCase()==='fr-fr')||voices.find(x=>x.lang.toLowerCase().startsWith('fr'));
+ if(key.recording)key.recording.media.pause();else cancelBrowserSpeech();
+ key.queue=[];playing=null;paintPlaying();
 }
 function startWholeSpeech(key=wholeSpeech){
- if(!key||wholeSpeech!==key||key.running||!key.timeline.words.length)return;
- if(!synth||!window.SpeechSynthesisUtterance){notify(t().noVoice);return}
+ if(!key||wholeSpeech!==key||key.running||!key.timeline.total)return;
  if(key.position>=key.timeline.total-.001)key.position=0;
+ if(key.recording){startRecording(key);return}
+ if(!canSpeak()){showSpeechHelp();return}
  const chunks=speechChunks(key.timeline,speechWordIndex(key.timeline,key.position));
  if(!chunks.length)return;
  key.position=chunks[0].start;key.startedMs=null;key.chunk=chunks[0];key.lastSignal=performance.now();key.running=true;
  const serial=++speechGeneration,v=frenchVoice();
  const valid=()=>wholeSpeech===key&&serial===speechGeneration&&key.running;
- const fail=()=>{if(valid()){pauseWholeSpeech();notify(t().voiceError)}};
- const advanceTo=chunk=>{key.chunk=chunk;key.position=chunk.start;key.startedMs=performance.now();key.lastSignal=key.startedMs;paintTransport()};
+ const fail=()=>{
+  if(!valid())return;
+  // Resume from the last confirmed chunk if the engine never started it.
+  if(key.chunk&&key.startedMs===null)key.position=key.chunk.start;
+  pauseWholeSpeech();showSpeechHelp();
+ };
+ const advanceTo=chunk=>{clearSpeechIssue();key.chunk=chunk;key.position=chunk.start;key.startedMs=performance.now();key.lastSignal=key.startedMs;paintTransport()};
  const finish=()=>{clearTimeout(speechTimer);speechTimer=null;key.position=key.timeline.total;key.running=false;key.startedMs=null;key.chunk=null;key.queue=[];utterance=null;playing=null;paintPlaying()};
+ try{
  key.queue=chunks.map((chunk,i)=>{
-  const u=new SpeechSynthesisUtterance(chunk.text);u.lang='fr-FR';u.rate=key.speed;u.pitch=1;if(v)u.voice=v;
-  u.onstart=()=>{if(valid()){utterance=u;advanceTo(chunk)}};
+  const u=makeUtterance(chunk.text,key.speed,v);
+  const currentChunk=()=>valid()&&key.chunk===chunk;
+  u.onstart=()=>{if(currentChunk()){utterance=u;advanceTo(chunk)}};
   u.onboundary=e=>{
-   if(!valid()||!Number.isFinite(e.charIndex))return;
-   if(key.chunk!==chunk)advanceTo(chunk);
+   if(!currentChunk()||!Number.isFinite(e.charIndex))return;
+   if(key.startedMs===null)advanceTo(chunk);
    const absolute=chunk.offset+e.charIndex;
    let j=chunk.first;while(j<chunk.last&&key.timeline.words[j+1].offset<=absolute)j++;
    key.position=key.timeline.words[j].start;key.startedMs=performance.now();key.lastSignal=key.startedMs;paintTransport();
   };
   u.onend=()=>{
-   if(!valid())return;
+   if(!currentChunk())return;
    if(i===chunks.length-1){finish();return}
    key.position=chunk.end;key.startedMs=null;key.chunk=chunks[i+1];key.lastSignal=performance.now();utterance=key.queue[i+1];paintTransport();
   };
-  u.onerror=()=>fail();
+  u.onerror=()=>{if(valid()&&key.chunk&&chunk.first>=key.chunk.first)fail()};
   return u;
  });
+ }catch(e){fail();return}
  // Queue every short phrase inside the original user gesture. This avoids
  // repeated asynchronous speak() requests being blocked by mobile autoplay.
  playing='all';utterance=key.queue[0];paintPlaying();
@@ -297,7 +382,7 @@ function startWholeSpeech(key=wholeSpeech){
   // Never display an advancing timer for a silent or stalled speech engine.
   // A missing start/end callback leaves a retryable paused position.
   const idle=performance.now()-key.lastSignal;
-  if(key.startedMs===null&&idle>12000||key.startedMs!==null&&idle>Math.max(16000,(key.chunk.end-key.chunk.start)*2500+8000)){fail();return}
+  if(key.startedMs===null&&idle>8000||key.startedMs!==null&&idle>Math.max(16000,(key.chunk.end-key.chunk.start)*2500+8000)){fail();return}
   paintTransport();speechTimer=setTimeout(tick,150);
  };
  try{
@@ -307,9 +392,9 @@ function startWholeSpeech(key=wholeSpeech){
  }catch(e){fail()}
 }
 function toggleWholeSpeech(){
- if(wholeSpeech?.section===current){
+ if((wholeSpeech&&wholeSpeech.section===current)){
   if(wholeSpeech.running)pauseWholeSpeech();else startWholeSpeech();
- }else{halt();wholeSpeech=newWholeSpeech();startWholeSpeech()}
+ }else{halt();if(!currentRecording()&&!canSpeak()){showSpeechHelp();return}wholeSpeech=newWholeSpeech();startWholeSpeech()}
 }
 function seekSpeech(value,keepPlaying=false){
  if(!wholeSpeech||wholeSpeech.section!==current){halt();wholeSpeech=newWholeSpeech()}
@@ -325,20 +410,20 @@ const transportCopy={
  en:{pause:'Pause',resume:'Resume',play:'Play',back:'Back 5 seconds',forward:'Forward 5 seconds',close:'Close player',seek:'Playback position',speech:'French speech',piano:'Piano rehearsal',approx:'Speech timing is estimated; seeking resumes at a word.',floating:'Floating player'},
  fr:{pause:'Pause',resume:'Reprendre',play:'Écouter',back:'Reculer de 5 secondes',forward:'Avancer de 5 secondes',close:'Fermer le lecteur',seek:'Position de lecture',speech:'Lecture en français',piano:'Répétition au piano',approx:'Durée parlée estimée ; déplacement au début d’un mot.',floating:'Lecteur flottant'}
 };
-function timeLabel(n){const s=Math.max(0,Math.floor(n||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function timeLabel(n){const s=Math.max(0,Math.floor(n||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function getTransport(kind,floating=false){
  if(kind==='piano'){
-  const active=activeMusic?.section===current&&(floating||activeMusic.id===-1)?activeMusic:null;
-  return {position:active?musicPosition(active):0,total:active?active.timeline.total:pianoTimeline(current,-1,selectedVoice(),musicRate).total,running:!!(active?.running||active?.loading),line:active?.line,loading:!!active?.loading};
+  const active=(activeMusic&&activeMusic.section===current)&&(floating||activeMusic.id===-1)?activeMusic:null;
+  return {position:active?musicPosition(active):0,total:active?active.timeline.total:pianoTimeline(current,-1,selectedVoice(),musicRate).total,running:!!(active&&(active.running||active.loading)),line:active?active.line:undefined,loading:!!(active&&active.loading)};
  }
- const key=wholeSpeech?.section===current?wholeSpeech:null;
- return {position:key?speechPosition(key):0,total:key?.timeline.total??speechTimeline(wholeScoreText(),rate).total,running:!!key?.running};
+ const key=(wholeSpeech&&wholeSpeech.section===current)?wholeSpeech:null;
+ return {position:key?speechPosition(key):0,total:key?key.timeline.total:passageSpeech().total,running:!!(key&&key.running),recorded:!!currentRecording()};
 }
 function inlineTransport(kind){
  const v=getTransport(kind),c=transportCopy[lang];
- return '<div class="transport-inline" data-transport="'+kind+'"><input class="transport-range" data-seek="'+kind+'" type="range" min="0" max="'+v.total+'" step="any" value="'+v.position+'" aria-label="'+safe(c[kind]+' · '+c.seek)+'" '+(!v.total?'disabled':'')+'><div class="transport-time"><span data-elapsed>'+timeLabel(v.position)+'</span><span data-duration>'+(kind==='speech'?'≈ ':'')+timeLabel(v.total)+'</span></div>'+(kind==='speech'?'<small class="transport-estimate">'+safe(c.approx)+'</small>':'')+'</div>';
+ return '<div class="transport-inline" data-transport="'+kind+'"><input class="transport-range" data-seek="'+kind+'" type="range" min="0" max="'+v.total+'" step="any" value="'+v.position+'" aria-label="'+safe(c[kind]+' · '+c.seek)+'" '+(!v.total?'disabled':'')+'><div class="transport-time"><span data-elapsed>'+timeLabel(v.position)+'</span><span data-duration>'+(kind==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total)+'</span></div>'+(kind==='speech'?'<small class="transport-estimate">'+safe(v.recorded?deviceCopy[lang].track:c.approx)+'</small>':'')+'</div>';
 }
-function floatingKind(){return activeMusic?.section===current?'piano':wholeSpeech?.section===current?'speech':null}
+function floatingKind(){return (activeMusic&&activeMusic.section===current)?'piano':(wholeSpeech&&wholeSpeech.section===current)?'speech':null}
 function paintTransport(){
  // Guards keep this safe even when the study panel is being replaced.
  if(typeof document==='undefined')return;
@@ -348,27 +433,28 @@ function paintTransport(){
   const v=getTransport(type),input=el.querySelector('input');
   if(input){input.max=String(v.total);input.disabled=!v.total;if(input.dataset.dragging!=='true')input.value=String(v.position);input.setAttribute('aria-valuetext',timeLabel(v.position)+' / '+timeLabel(v.total))}
   el.querySelector('[data-elapsed]').textContent=timeLabel(v.position);
-  el.querySelector('[data-duration]').textContent=(type==='speech'?'≈ ':'')+timeLabel(v.total);
+  if(type==='speech')el.querySelector('.transport-estimate').textContent=v.recorded?deviceCopy[lang].track:c.approx;
+  el.querySelector('[data-duration]').textContent=(type==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total);
  });
  const speechButton=document.querySelector('[data-play="all"]');
  if(speechButton){
-  const key=wholeSpeech?.section===current?wholeSpeech:null,paused=key&&!key.running&&key.position>0&&key.position<key.timeline.total;
-  speechButton.textContent=key?.running?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+t().playAll;
-  speechButton.classList.toggle('is-playing',Boolean(key?.running));speechButton.setAttribute('aria-pressed',String(Boolean(key?.running)));
+  const key=(wholeSpeech&&wholeSpeech.section===current)?wholeSpeech:null,paused=key&&!key.running&&key.position>0&&key.position<key.timeline.total;
+  speechButton.textContent=(key&&key.running)?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+(currentRecording()?deviceCopy[lang].track:t().playAll);
+  speechButton.classList.toggle('is-playing',Boolean((key&&key.running)));speechButton.setAttribute('aria-pressed',String(Boolean((key&&key.running))));
  }
  if(!float)return;float.hidden=!kind;
  document.body.classList.toggle('transport-visible',Boolean(kind));
  if(!kind)return;
  const v=getTransport(kind,true),input=$('floatingSeek');
- $('floatingTitle').textContent=sections[current].title+' · '+c[kind];
- $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+sections[current].lines[v.line].fr:''):c.approx;
+ $('floatingTitle').textContent=sections[current].title+' · '+(v.recorded?deviceCopy[lang].track:c[kind]);
+ $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+sections[current].lines[v.line].fr:''):v.recorded?currentRecording().name:c.approx;
  $('floatingPlay').textContent=v.running?'Ⅱ':'▶';$('floatingPlay').setAttribute('aria-label',v.running?c.pause:c.resume);
  $('floatingClose').setAttribute('aria-label',c.close);$('floatingBack').setAttribute('aria-label',c.back);$('floatingForward').setAttribute('aria-label',c.forward);
  float.setAttribute('aria-label',c.floating);
  input.max=String(v.total);input.disabled=!v.total;input.setAttribute('aria-label',c[kind]+' · '+c.seek);
  input.setAttribute('aria-valuetext',timeLabel(v.position)+' / '+timeLabel(v.total));
  if(input.dataset.dragging!=='true')input.value=String(v.position);
- $('floatingElapsed').textContent=timeLabel(v.position);$('floatingDuration').textContent=(kind==='speech'?'≈ ':'')+timeLabel(v.total);
+ $('floatingElapsed').textContent=timeLabel(v.position);$('floatingDuration').textContent=(kind==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total);
 }
 function bindSeek(input,kindResolver,floating=false){
  if(!input)return;
@@ -385,6 +471,7 @@ function bindSeek(input,kindResolver,floating=false){
   paintTransport();
  };
  input.onchange=finish;input.onblur=finish;input.onpointercancel=finish;
+ input.onpointerup=finish;input.ontouchend=finish;input.ontouchcancel=finish;
 }
 function jumpTransport(delta){
  const kind=floatingKind();if(!kind)return;
@@ -398,9 +485,19 @@ function wireFloating(){
  $('floatingClose').onclick=()=>halt();bindSeek($('floatingSeek'),floatingKind,true);
 }
 function wireMusic(){
- $('musicVoice').onchange=()=>{stopMusic();if(wholeSpeech)halt();musicVoice=Number($('musicVoice').value);write('music-voice',musicVoice);renderStudy()};
- $('musicRate').onchange=()=>{stopMusic();musicRate=Number($('musicRate').value);write('music-rate',musicRate);paintTransport()};
- $('musicLoop').onchange=()=>{musicLoop=$('musicLoop').checked;write('music-loop',musicLoop)};
+ $('musicVoice').onchange=()=>{halt();musicVoice=Number($('musicVoice').value);write('music-voice',musicVoice);renderStudy()};
+ $('musicRate').onchange=()=>{
+  const prev=activeMusic,pos=musicPosition(prev);
+  stopMusic();musicRate=Number($('musicRate').value);write('music-rate',musicRate);
+  if(prev){
+   activeMusic=makeMusicKey(prev.id);
+   activeMusic.position=clampTime(pos*prev.speed/musicRate,activeMusic.timeline.total);
+   updateMusicCursor(activeMusic,activeMusic.position);
+   if(prev.running||prev.loading)resumeMusic();
+  }
+  paintMusic();
+ };
+ $('musicLoop').onchange=()=>{musicLoop=$('musicLoop').checked;write('music-loop',musicLoop);if(activeMusic&&activeMusic.media)activeMusic.media.loop=musicLoop};
  document.querySelectorAll('[data-seek]').forEach(input=>bindSeek(input,()=>input.dataset.seek));
  wireFloating();paintMusic();
 }

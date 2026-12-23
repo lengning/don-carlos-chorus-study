@@ -1,0 +1,26 @@
+name: Check rehearsal controls
+on:
+  push:
+    branches: [compatibility-check-20261222]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the data and playback state
+        run: |
+          node pitch-audit.cjs
+          node transport-audit.cjs
+          node build-reader.cjs --check
+      - name: Install isolated browser tests
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Exercise the dashboard in Chromium, Firefox and WebKit
+        run: node tests/browsers.cjs

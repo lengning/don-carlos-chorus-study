@@ -64,7 +64,8 @@ Le Grand Inquisiteur !|lə ɡʁɑ̃ ɛ̃kizitœʁ|大宗教裁判官！`],
 [3,"Seigneur, pardonnez-nous","向主乞求宽恕",259,261,"民众在大宗教裁判官的威势下跪倒求饶，结束第三幕。","主啊，请宽恕我们！请宽恕我们！","pardonnez-nous /paʁdɔne nu/，不要把最后的 s 唱成 /s/（除非有特定连诵）。",`Seigneur, pardonnez-nous !|sɛɲœʁ paʁdɔne nu|主啊，请宽恕我们！
 Pardonnez-nous !|paʁdɔne nu|请宽恕我们！`]
 ].map(([act,title,zh,first,last,context,meaning,hint,raw],i)=>({id:i,act,title,zh,first,last,context,meaning,hint,lines:raw.split('\n').map(s=>{const [fr,ipa,zh]=s.split('|');return {fr,ipa,zh}})}));
-const dict = Object.fromEntries(`sous|su|在……之下
+const dict = Object.create(null);
+`sous|su|在……之下
 ces|se|这些
 bois|bwa|树林；木头
 au|o|在；向（à + le）
@@ -220,6 +221,8 @@ tremblez|tʁɑ̃ble|颤抖吧
 vengeur|vɑ̃ʒœʁ|复仇的；复仇者
 grand|ɡʁɑ̃|大的；伟大的
 inquisiteur|ɛ̃kizitœʁ|宗教裁判官
-pardonnez-nous|paʁdɔne nu|请宽恕我们`.split('\n').map(s=>{let [word,ipa,zh]=s.split('|');return [word,{ipa,zh}]}));
-const words = s => s.match(/[\p{L}]+(?:[’'-][\p{L}]+)*/gu)||[];
+pardonnez-nous|paʁdɔne nu|请宽恕我们`.split('\n').forEach(s=>{let [word,ipa,zh]=s.split('|');dict[word]={ipa,zh}});
+// Match the Latin letters used here without requiring Unicode property escapes.
+const wordPattern = () => /[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]+(?:[’'-][A-Za-zÀ-ÖØ-öø-ÿŒœŸ]+)*/g;
+const words = s => s.match(wordPattern())||[];
 const key = s => s.toLowerCase().replace(/'/g,'’');
