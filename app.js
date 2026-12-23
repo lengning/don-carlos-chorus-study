@@ -42,9 +42,9 @@ function halt(){
 }
 // All text actions use the same guarded engine, including glossary entries.
 let shortSpeechTimeout,shortQueue=[];
-function speak(txt,which){
+function speak(txt,which,restart=false){
  if(which==='all'){toggleWholeSpeech();return}
- if(playing===which){halt();return}
+ if(playing===which&&!restart){halt();return}
  halt();
  if(!canSpeak()){showSpeechHelp();return}
  const n=++token;
@@ -62,13 +62,16 @@ function speak(txt,which){
   const arm=ms=>{clearTimeout(shortSpeechTimeout);shortSpeechTimeout=setTimeout(()=>finish(true),ms)};
   let currentChunk=0;
   shortQueue=chunks.map((chunk,index)=>{
+   let started=null;
    const u=makeUtterance(chunk.text,rate,voice);
    u.onstart=()=>{
     if(n!==token||index!==currentChunk)return;
+    started=performance.now();
     utterance=u;clearSpeechIssue();arm(Math.max(10000,chunk.text.length*260/rate));
    };
    u.onend=()=>{
     if(n!==token||index!==currentChunk)return;
+    if(speechEndedEarly(chunk,started)){finish('early');return}
     if(++currentChunk===chunks.length)finish(false);
     else{utterance=shortQueue[currentChunk];arm(8000)}
    };
@@ -76,13 +79,14 @@ function speak(txt,which){
    return u;
   });
   utterance=shortQueue[0];playing=which;paintPlaying();arm(8000);
-  if(synth.paused)synth.resume();
+  startSpeechOutput();
   for(const u of shortQueue){if(n!==token)break;synth.speak(u)}
  }catch(e){finish(true)}
 }
-function paintPlaying(){document.querySelectorAll('[data-play]').forEach(b=>{const active=b.dataset.play===playing;b.classList.toggle('is-playing',active);if(b.classList.contains('line-play')){b.textContent=(active?'■ '+musicCopy[lang].stop:'▶ '+musicCopy[lang].speech);const card=b.closest('.lyric-card');if(card)card.classList.toggle('playing',active)}else if(b.dataset.play==='all')b.textContent=active?'■ '+t().stopAll:'▶ '+t().playAll;else if(b.dataset.play.startsWith('word-'))b.textContent=active?'■':'▶';else if(b.dataset.play==='selected')b.textContent=active?'■ '+t().stop:'▶ '+t().listen;});paintTransport();}
+function paintPlaying(){paintVoiceTest();document.querySelectorAll('[data-play]').forEach(b=>{const active=b.dataset.play===playing;b.classList.toggle('is-playing',active);if(b.classList.contains('line-play')){b.textContent=(active?'■ '+musicCopy[lang].stop:'▶ '+musicCopy[lang].speech);const card=b.closest('.lyric-card');if(card)card.classList.toggle('playing',active)}else if(b.dataset.play==='all')b.textContent=active?'■ '+t().stopAll:'▶ '+t().playAll;else if(b.dataset.play.startsWith('word-'))b.textContent=active?'■':'▶';else if(b.dataset.play==='selected')b.textContent=active?'■ '+t().stop:'▶ '+t().listen;});paintTransport();}
 function renderShell(){
  paintNetwork();
+ paintRelease();
  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title='Don Carlos · '+t().brand;
  $('brandSub').textContent=t().brand;$('edition').textContent=t().edition;$('directoryTitle').textContent=t().directory;$('search').placeholder=t().search;$('search').setAttribute('aria-label',t().search);$('nav').setAttribute('aria-label',t().directory);$('jumpLabel').textContent=t().jump;$('footer').textContent=t().footer;
  document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang));});buildJump();

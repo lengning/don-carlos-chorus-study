@@ -1,5 +1,5 @@
 // Scope all reads, writes and cleanup to this dashboard on the shared Pages origin.
-const version='20261222-12';
+const version='20261223-13';
 const root=self.registration.scope;
 const prefix='dc-chorus:'+root+':';
 const cacheName=prefix+version;

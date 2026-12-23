@@ -43,6 +43,23 @@ const deviceCopy={
   media:'Utiliser le lecteur de l’appareil pour le piano',hint:'Essayez cette option si le piano reste muet.',ready:'Lecteur prêt. Relancez le piano.'
  }
 };
+// iPhone browsers can enumerate voices before the French voices are ready.
+// WebKit can also resolve the French locale without a SpeechSynthesisVoice ID.
+const appleMobile=typeof navigator!=='undefined'&&(
+ /iPhone|iPad|iPod|CriOS/i.test(navigator.userAgent||'')||
+ (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+);
+const voiceCopy={
+ zh:{system:'系统法语',test:'试听 Bonjour',next:'换声试听',testStop:'停止试听',
+  hint:'听不到？先关掉静音，试听时调高音量，确认声音没有传到耳机。听到 Bonjour 后可直接朗读。',
+  selection:'用 iPhone 朗读选中的文字',select:'选取整段法语',guide:'在 iPhone 设置里搜索“朗读所选”，打开“朗读所选内容”（Speak Selection）。选取下方文字，点菜单中的“朗读”。如未出现菜单，请长按文字后全选。',early:'系统瞬间结束了朗读。请点“换声试听”后重试。'},
+ en:{system:'System French',test:'Test Bonjour',next:'Try next voice',testStop:'Stop test',
+  hint:'No sound? Turn off Silent Mode, raise the volume during the test and check your headphones. When you hear Bonjour, start reading.',
+  selection:'Use Speak Selection on iPhone',select:'Select French passage',guide:'In Settings, search for Speak Selection and turn it on. Select the French text below and tap Speak. If the menu is missing, press and hold the text and choose Select All.',early:'Speech ended immediately. Try the next voice and play again.'},
+ fr:{system:'Français du système',test:'Écouter Bonjour',next:'Autre voix',testStop:'Arrêter le test',
+  hint:'Aucun son ? Désactivez le mode Silence, montez le volume pendant le test et vérifiez vos écouteurs. Dès que vous entendez Bonjour, lancez la lecture.',
+  selection:'Faire lire la sélection par l’iPhone',select:'Sélectionner tout le passage',guide:'Activez « Énoncer la sélection » dans Réglages → Accessibilité → Lire et énoncer. Sélectionnez le texte et touchez « Énoncer ». Si le menu ne s’affiche pas, appuyez longuement sur le texte et sélectionnez tout.',early:'La lecture s’est arrêtée tout de suite. Essayez une autre voix et relancez la lecture.'}
+};
 let voicePreference=read('french-voice',''),voiceIssue=false;
 let preferMedia=read('device-piano',false)===true;
 const recordings=new Map();
@@ -56,10 +73,14 @@ function frenchVoices(){
   return rank(a)-rank(b);
  });
 }
+function resolvedVoice(list){
+ const chosen=list.find(v=>voiceKey(v)===voicePreference&&!(navigatorOffline()&&!v.localService&&list.some(x=>x.localService)));
+ // Let the iOS synthesizer resolve fr-FR rather than forcing the first
+ // downloaded or placeholder voice in an arbitrary enumeration order.
+ return chosen||(appleMobile?undefined:list[0]);
+}
 function frenchVoice(){
- loadVoices();
- const list=frenchVoices();
- return list.find(v=>voiceKey(v)===voicePreference&&!(navigatorOffline()&&!v.localService&&list.some(x=>x.localService)))||list[0];
+ loadVoices();return resolvedVoice(frenchVoices());
 }
 function navigatorOffline(){return typeof navigator!=='undefined'&&navigator.onLine===false}
 function speechAvailable(){
@@ -69,19 +90,29 @@ function canSpeak(){
  loadVoices();
  // An empty list is normal before voiceschanged and on privacy-restricted browsers.
  // Never explicitly select a non-French voice when the locale is unavailable.
- return speechAvailable()&&(!voices.length||frenchVoices().length>0);
+ return speechAvailable()&&(appleMobile||!voices.length||frenchVoices().length>0);
+}
+function startSpeechOutput(){
+ // Request playback in the tap handler, before the first utterance. iOS
+ // may still route system speech independently of the page's media player.
+ if(appleMobile)try{
+  const session=navigator.audioSession;
+  if(session&&(!session.type||session.type==='auto'||session.type==='ambient'))session.type='playback';
+ }catch(e){}
+ if(synth.paused&&typeof synth.resume==='function')synth.resume();
 }
 function makeUtterance(text,speed,voice){
  const u=new window.SpeechSynthesisUtterance(text);
- u.lang=voice?voice.lang.replace(/_/g,'-'):'fr-FR';u.rate=speed;u.pitch=1;
- if(voice)u.voice=voice;
+ u.lang=voice?voice.lang.replace(/_/g,'-'):'fr-FR';u.volume=1;u.rate=speed;u.pitch=1;
+ if(voice)try{u.voice=voice}catch(e){u.lang='fr-FR'}
  return u;
 }
 function refreshVoiceList(){loadVoices();updateVoiceControls()}
 function speechProblem(c,list){
  if(!speechAvailable())return c.blocked;
- if(voices.length&&!list.length)return c.missing;
  if(voiceIssue==='not-allowed')return c.denied;
+ if(voiceIssue==='early'&&voiceChoices(list).length)return voiceCopy[lang].early;
+ if(voices.length&&!list.length&&(!appleMobile||voiceIssue))return c.missing;
  if(!voiceIssue)return '';
  if((voiceIssue==='network'||list.length===1)&&list.length&&!list.some(v=>v.localService))return c.remote;
  return list.length>1?c.broken:c.single;
@@ -89,36 +120,100 @@ function speechProblem(c,list){
 function updateVoiceControls(){
  const box=$('speechStatus'),picker=$('frenchVoice');if(!box||!picker)return;
  const c=deviceCopy[lang],list=frenchVoices();
- picker.innerHTML='<option value="">'+safe(c.auto)+'</option>'+list.map(v=>'<option value="'+safe(voiceKey(v))+'">'+safe((v.name||v.lang)+' · '+(v.localService?c.local:c.online))+'</option>').join('');
- picker.value=list.some(v=>voiceKey(v)===voicePreference)?voicePreference:'';
+ const test=voiceCopy[lang],active=resolvedVoice(list);
+ picker.innerHTML='<option value="">'+safe(appleMobile?test.system+' · fr-FR':c.auto)+'</option>'+list.map(v=>'<option value="'+safe(voiceKey(v))+'">'+safe((v.name||v.lang)+' · '+(v.localService?c.local:c.online))+'</option>').join('');
+ picker.value=active&&voiceKey(active)===voicePreference?voicePreference:'';
  picker.disabled=!list.length;
  const msg=speechProblem(c,list);
  box.textContent=msg+(msg&&$('devicePiano')&&!currentRecording()?' '+c.recordHelp:'');box.hidden=!msg;
- $('voiceHint').textContent=list.length?(picker.value?'':list[0].name||list[0].lang):msg?'':c.unknown;
+ $('voiceHint').textContent=appleMobile?'':list.length?(picker.value?'':list[0].name||list[0].lang):msg?'':c.unknown;
+ const label=$('voiceLabelNow');
+ if(label)label.textContent=active?(active.name||active.lang)+' · '+active.lang:test.system+' · fr-FR';
+ if($('nextVoice'))$('nextVoice').hidden=!speechAvailable()||!voiceChoices(list).length;
+ if($('testVoice'))$('testVoice').disabled=!speechAvailable();
 }
 function showSpeechHelp(reason){
  voiceIssue=reason||true;updateVoiceControls();
  notify($('speechStatus')?speechProblem(deviceCopy[lang],frenchVoices()):t().voiceError);
 }
 function clearSpeechIssue(){if(voiceIssue){voiceIssue=false;updateVoiceControls()}}
+function voiceChoices(list){
+ const active=resolvedVoice(list);
+ const keys=list.filter(v=>!navigatorOffline()||v.localService).map(voiceKey);
+ if(appleMobile)keys.unshift('');
+ const index=keys.indexOf(active?voiceKey(active):'');
+ if(index===-1)return keys;
+ return keys.slice(index+1).concat(keys.slice(0,index));
+}
+function setVoiceChoice(value){
+ voicePreference=value;write('french-voice',value);
+ voiceIssue=false;refreshVoiceList();
+}
+function tryVoice(next){
+ // Reuse the real word/line path and the singer's selected rate. Do not
+ // infer audibility from start/end or persist a claim that a test succeeded.
+ loadVoices();
+ if(next){
+  const choices=voiceChoices(frenchVoices());
+  if(choices.length)setVoiceChoice(choices[0]);
+ }
+ speak('Bonjour. Vous m’entendez ?', 'voice-test',next);
+}
+// A multiword phrase cannot be pronounced within a single display frame.
+// Do not advance through an entire queue of immediate, silent start/end pairs.
+function speechEndedEarly(chunk,started){
+ return appleMobile&&started!==null&&chunk.last>chunk.first&&performance.now()-started<75;
+}
+function paintVoiceTest(){
+ const button=$('testVoice');if(!button)return;
+ const active=playing==='voice-test',v=voiceCopy[lang];
+ button.textContent=active?'■ '+v.testStop:'▶ '+v.test;
+ button.setAttribute('aria-pressed',String(active));
+}
+function voiceTestControls(){
+ const v=voiceCopy[lang];
+ return '<div class="voice-test"><div class="voice-test-actions"><button type="button" class="ghost" id="testVoice">▶ '+safe(v.test)+'</button>'+
+ '<button type="button" class="ghost" id="nextVoice" hidden>'+safe(v.next)+'</button></div>'+
+ '<span class="voice-current" id="voiceLabelNow" role="status"></span>'+
+ (appleMobile?'<span class="device-hint">'+safe(v.hint)+'</span>':'')+'</div>';
+}
+function selectionTools(){
+ const v=voiceCopy[lang];
+ return '<details class="selection-tools"><summary>'+safe(v.selection)+'</summary><p>'+safe(v.guide)+'</p>'+
+ '<button type="button" class="ghost" id="selectPassage">'+safe(v.select)+'</button>'+
+ '<p lang="fr-FR" id="frenchPassage" tabindex="0">'+safe(wholeScoreText())+'</p></details>';
+}
+function selectFrenchPassage(){
+ halt();
+ const target=$('frenchPassage');target.focus();
+ const selection=window.getSelection();
+ if(!selection)return;
+ const range=document.createRange();range.selectNodeContents(target);
+ selection.removeAllRanges();selection.addRange(range);
+}
 function audioTools(study){
  const c=deviceCopy[lang];
  return '<div class="device-tools"><p id="speechStatus" class="device-status" role="status" hidden></p>'+
- '<details id="audioOptions"><summary>'+safe(c.settings)+'</summary><div class="device-options">'+
+ (appleMobile?voiceTestControls()+(study?selectionTools():''):'')+
+ '<details id="audioOptions"><summary>'+safe(c.settings)+'<span class="short-release">'+safe(releaseTag())+'</span></summary><div class="device-options">'+
  '<div class="voice-picker"><label>'+safe(c.voice)+'<select id="frenchVoice"></select></label><button type="button" class="ghost" id="refreshVoice">'+safe(c.refresh)+'</button></div>'+
  '<span id="voiceHint" class="device-hint"></span>'+
+ (appleMobile?'':voiceTestControls())+
  (study?'<div class="device-row"><label class="media-check"><input type="checkbox" id="devicePiano" '+(preferMedia?'checked':'')+'> '+safe(c.media)+'</label><span class="device-hint">'+safe(c.hint)+'</span></div>'+
  '<div class="device-row"><strong>'+safe(c.recording)+'</strong><span class="device-hint">'+safe(c.privacy)+'</span>'+
  '<div class="record-actions"><input type="file" id="recordFile" accept="audio/*,.mp3,.m4a,.wav" hidden><button class="ghost" id="chooseRecord" type="button">'+safe(c.choose)+'</button><span id="recordName" role="status"></span><button type="button" id="removeRecord" class="ghost" hidden>'+safe(c.remove)+'</button></div></div>':'')+
  '</div></details></div>';
 }
 function wireAudioTools(){
+ $('testVoice').onclick=()=>tryVoice(false);
+ $('nextVoice').onclick=()=>tryVoice(true);
+ if($('selectPassage'))$('selectPassage').onclick=selectFrenchPassage;
+ paintVoiceTest();
  if(!$('devicePiano'))updateVoiceControls();
  $('refreshVoice').onclick=()=>{voiceIssue=false;refreshVoiceList();notify($('speechStatus').textContent||$('voiceHint').textContent||$('frenchVoice').selectedOptions[0].textContent)};
  $('frenchVoice').onchange=e=>{
   if(playing||wholeSpeech)halt();
-  voicePreference=e.target.value;write('french-voice',voicePreference);
-  voiceIssue=false;refreshVoiceList();
+  setVoiceChoice(e.target.value);
  };
  if(!$('devicePiano'))return;
  $('devicePiano').onchange=e=>{
@@ -199,6 +294,52 @@ function pauseForInterruption(){
  if(activeMusic&&(activeMusic.running||activeMusic.loading))pauseMusic();
  if(wholeSpeech&&wholeSpeech.running)pauseWholeSpeech();
  else if(playing)halt();
+}
+// The visible version belongs to the HTML currently on screen. A newer
+// worker may already control this tab, even while an old page is open.
+const releaseCopy={
+ zh:{date:'更新于',check:'检查更新',checking:'正在检查…',same:'已是最新版',older:'有新版本',load:'打开新版',no:'暂时无法检查更新。当前版本见上方。',off:'离线中，联网后可检查更新。',record:'打开新版需要重新选择本机录音。'},
+ en:{date:'Updated',check:'Check for updates',checking:'Checking…',same:'Up to date',older:'New version available',load:'Open update',no:'Update check unavailable. Your version is shown above.',off:'Offline. Connect to check for updates.',record:'You’ll need to select your recordings again.'},
+ fr:{date:'Mise à jour du',check:'Vérifier les mises à jour',checking:'Vérification…',same:'Version à jour',older:'Nouvelle version disponible',load:'Ouvrir la nouvelle version',no:'Vérification indisponible. Votre version figure ci-dessus.',off:'Hors ligne. Reconnectez-vous pour vérifier.',record:'Vous devrez sélectionner à nouveau vos enregistrements.'}
+};
+let releaseState='',newRelease='';
+function releaseTag(){
+ const node=$('releaseTag');
+ return node?node.textContent.trim():'';
+}
+function paintRelease(){
+ const check=$('checkRelease'),result=$('releaseResult'),link=$('getRelease');
+ if(!check||!result||!link)return;
+ const c=releaseCopy[lang];
+ $('releaseLabel').textContent=c.date;
+ check.hidden=false;check.disabled=releaseState==='checking';check.textContent=c.check;
+ check.onclick=checkRelease;
+ const available=releaseState==='older';
+ result.hidden=!releaseState;
+ result.textContent=(c[releaseState]||'')+(available?' · v'+newRelease+(recordings.size?' '+c.record:''):'');
+ link.hidden=!available;
+ if(available){link.href='./?v='+newRelease;link.textContent=c.load}
+}
+async function checkRelease(){
+ if(releaseState==='checking')return;
+ if(navigatorOffline()){releaseState='off';paintRelease();return}
+ releaseState='checking';paintRelease();
+ let timer;
+ try{
+  // A normal GET bypasses the worker's navigation fallback. Never report
+  // cached offline HTML as the latest release or navigate during practice.
+  const response=await Promise.race([
+   fetch('./index.html?check='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.text()}),
+   new Promise((_,reject)=>{timer=setTimeout(reject,8000)})
+  ]);
+  const match=response.match(/<meta name="dc-release" content="(\d{8}-\d+)"/);
+  const here=releaseTag().slice(1);
+  if(!match||!/^\d{8}-\d+$/.test(here))throw Error();
+  newRelease=match[1];
+  const parts=s=>s.split('-').map(Number),[d,n]=parts(here),[rd,rn]=parts(newRelease);
+  releaseState=newRelease===here?'same':(rd>d||rd===d&&rn>n)?'older':'no';
+ }catch(e){releaseState=navigatorOffline()?'off':'no'}
+ finally{clearTimeout(timer);paintRelease()}
 }
 let offlineReady=false;
 function paintNetwork(){

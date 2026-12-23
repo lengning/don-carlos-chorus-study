@@ -371,9 +371,10 @@ function startWholeSpeech(key=wholeSpeech){
  const finish=()=>{clearTimeout(speechTimer);speechTimer=null;key.position=key.timeline.total;key.running=false;key.startedMs=null;key.chunk=null;key.queue=[];utterance=null;playing=null;paintPlaying()};
  try{
  key.queue=chunks.map((chunk,i)=>{
+  let started=null;
   const u=makeUtterance(chunk.text,key.speed,v);
   const currentChunk=()=>valid()&&key.chunk===chunk;
-  u.onstart=()=>{if(currentChunk()){utterance=u;advanceTo(chunk)}};
+  u.onstart=()=>{if(currentChunk()){utterance=u;advanceTo(chunk);started=key.startedMs}};
   u.onboundary=e=>{
    if(!currentChunk()||!Number.isFinite(e.charIndex))return;
    if(key.startedMs===null)advanceTo(chunk);
@@ -383,6 +384,7 @@ function startWholeSpeech(key=wholeSpeech){
   };
   u.onend=()=>{
    if(!currentChunk())return;
+   if(speechEndedEarly(chunk,started)){key.startedMs=null;fail('early');return}
    if(i===chunks.length-1){finish();return}
    key.position=chunk.end;key.startedMs=null;key.chunk=chunks[i+1];key.lastSignal=performance.now();utterance=key.queue[i+1];paintTransport();
   };
@@ -402,7 +404,7 @@ function startWholeSpeech(key=wholeSpeech){
   paintTransport();speechTimer=setTimeout(tick,150);
  };
  try{
-  if(synth.paused)synth.resume();
+  startSpeechOutput();
   for(const u of key.queue){if(!valid())break;synth.speak(u)}
   if(valid())tick();
  }catch(e){fail()}

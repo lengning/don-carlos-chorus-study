@@ -44,6 +44,10 @@ function get(url,mode='cors',method='GET',headers={}){
  assert(notified);
  online=false;
  const index=await(await get(root+'?passage=3','navigate')).text();
+ const release=index.match(/name="dc-release" content="(\d{8}-\d+)"/)[1];
+ assert(index.includes('id="releaseTag">v'+release+'<'),'visible release must match cached app');
+ assert(index.includes('<time datetime="'));
+ assert.equal(get(root+'index.html?check=1234'),undefined,'version check requires a live response');
  const scripts=Array.from(index.matchAll(/(?:href|src)="([^"]+\.(?:js|css)\?[^"]*)"/g),m=>m[1]);
  assert(scripts.length>=10);
  for(const resource of [...scripts,'reader.html',...['G4','A5','C4','D5'].flatMap(p=>['wav','mp3'].map(ext=>'audio/piano-'+p+'.'+ext))]){
