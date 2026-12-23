@@ -361,11 +361,11 @@ function startWholeSpeech(key=wholeSpeech){
  key.position=chunks[0].start;key.startedMs=null;key.chunk=chunks[0];key.lastSignal=performance.now();key.running=true;
  const serial=++speechGeneration,v=frenchVoice();
  const valid=()=>wholeSpeech===key&&serial===speechGeneration&&key.running;
- const fail=()=>{
+ const fail=reason=>{
   if(!valid())return;
   // Resume from the last confirmed chunk if the engine never started it.
   if(key.chunk&&key.startedMs===null)key.position=key.chunk.start;
-  pauseWholeSpeech();showSpeechHelp();
+  pauseWholeSpeech();showSpeechHelp(reason);
  };
  const advanceTo=chunk=>{clearSpeechIssue();key.chunk=chunk;key.position=chunk.start;key.startedMs=performance.now();key.lastSignal=key.startedMs;paintTransport()};
  const finish=()=>{clearTimeout(speechTimer);speechTimer=null;key.position=key.timeline.total;key.running=false;key.startedMs=null;key.chunk=null;key.queue=[];utterance=null;playing=null;paintPlaying()};
@@ -386,7 +386,7 @@ function startWholeSpeech(key=wholeSpeech){
    if(i===chunks.length-1){finish();return}
    key.position=chunk.end;key.startedMs=null;key.chunk=chunks[i+1];key.lastSignal=performance.now();utterance=key.queue[i+1];paintTransport();
   };
-  u.onerror=()=>{if(valid()&&key.chunk&&chunk.first>=key.chunk.first)fail()};
+  u.onerror=event=>{if(valid()&&key.chunk&&chunk.first>=key.chunk.first)fail(event&&event.error)};
   return u;
  });
  }catch(e){fail();return}

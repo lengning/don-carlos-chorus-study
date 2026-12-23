@@ -14,14 +14,17 @@ jobs:
           - os: ubuntu-24.04
             install: chromium firefox webkit
             engine: ""
-          - os: macos-15
+          - os: macos-latest
             install: webkit
             engine: webkit
           - os: windows-2025
-            install: chromium
+            install: chromium --only-shell
             engine: chromium
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:

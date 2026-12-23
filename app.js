@@ -53,7 +53,7 @@ function speak(txt,which){
   token++;clearTimeout(shortSpeechTimeout);shortQueue=[];
   if(error)cancelBrowserSpeech();else utterance=null;
   playing=null;paintPlaying();
-  if(error)showSpeechHelp();
+  if(error)showSpeechHelp(error);
  };
  try{
   const voice=frenchVoice(),timeline=speechTimeline(txt,rate);
@@ -72,7 +72,7 @@ function speak(txt,which){
     if(++currentChunk===chunks.length)finish(false);
     else{utterance=shortQueue[currentChunk];arm(8000)}
    };
-   u.onerror=()=>{if(index>=currentChunk)finish(true)};
+   u.onerror=event=>{if(index>=currentChunk)finish(event&&event.error||true)};
    return u;
   });
   utterance=shortQueue[0];playing=which;paintPlaying();arm(8000);

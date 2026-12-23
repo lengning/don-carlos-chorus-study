@@ -84,5 +84,14 @@ const advance=n=>{clock+=n;const tasks=[...timers];timers.clear();for(const[,fn]
  const faulty=speechQueue[0];faulty.onerror({error:'synthesis-failed'});assert(!run('wholeSpeech.running'));assert.equal(speechErrors.pop(),'voice error');
  run('halt()');assert.equal(run('floatingKind()'),null);
  assert.equal(speechErrors.length,0);
+ // A sole network voice must not send users looking for a nonexistent alternative.
+ for(const locale of ['zh','en','fr']){
+  run('lang='+JSON.stringify(locale));
+  assert(run("voiceIssue=true;speechProblem(deviceCopy[lang],[{localService:false}])===deviceCopy[lang].remote"));
+  assert(run("speechProblem(deviceCopy[lang],[{localService:true}])===deviceCopy[lang].single"));
+  assert(run("voiceIssue='not-allowed';speechProblem(deviceCopy[lang],[])===deviceCopy[lang].denied"));
+  assert(run("voiceIssue=false;speechProblem(deviceCopy[lang],[])===''"));
+ }
+
  console.log('PASS: '+count+' voice/tempo timelines; piano pause, seek, resume, replay, line-to-passage switching, lyric cursor, end; speech: '+speechVariants+' passage/voice/speed variants; queue, pause, seek, resume, replay, full completion, silent-engine detection and close.');
 })().catch(e=>{console.error(e);process.exitCode=1});

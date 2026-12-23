@@ -33,6 +33,6 @@ for(const k of Object.keys(dict).sort((a,b)=>a.localeCompare(b,'fr'))){
 }
 html+=back+'</section></body></html>\n';
 const out=path.join(__dirname,'reader.html');
-if(process.argv.includes('--check'))require('node:assert/strict').equal(fs.readFileSync(out,'utf8'),html);
+if(process.argv.includes('--check'))require('node:assert/strict').equal(fs.readFileSync(out,'utf8').replace(/\r\n/g,'\n'),html);
 else fs.writeFileSync(out,html);
 console.log('Static reader:',sections.length,'passages,',Object.keys(dict).length,'words.');

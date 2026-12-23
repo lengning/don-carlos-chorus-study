@@ -61,6 +61,27 @@ async function check(engine,name){
   await page.locator('[data-play="all"]').tap();
   await page.waitForSelector('#speechStatus');
   await page.locator('.line-play').first().tap();
+  // A browser can advertise a network service yet fail to start a single word.
+  await page.evaluate(()=>{
+   speechSynthesis.getVoices=()=>[{name:'French cloud',lang:'fr_FR',localService:false}];
+   speechSynthesis.speak=u=>u.onerror({error:'network'});
+   refreshVoiceList();
+  });
+  await page.locator('.vocab-actions button').first().tap();
+  assert.match(await page.locator('#speechStatus').innerText(),/internet/);
+  assert(await page.evaluate(()=>!playing));
+  await page.evaluate(()=>{
+   speechSynthesis.getVoices=()=>[
+    {name:'French cloud',lang:'fr-FR',localService:false},
+    {name:'French local',lang:'fr-FR',localService:true}
+   ];
+   speechSynthesis.speak=u=>{window.lastTestVoice=u.voice.name;u.onstart();u.onend()};
+   refreshVoiceList();
+  });
+  await page.locator('.vocab-actions button').first().tap();
+  assert.equal(await page.evaluate(()=>window.lastTestVoice),'French local');
+  assert(await page.locator('#speechStatus').isHidden());
+  console.log(name,'simulated network voice error and recovery with an installed voice OK');
   await page.locator('.word').first().tap();
   assert(await page.locator('.word-detail').isVisible());
   await page.locator('#ipaToggle').tap();
