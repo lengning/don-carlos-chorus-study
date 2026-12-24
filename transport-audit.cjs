@@ -23,8 +23,8 @@ function completeSpeech(){const u=speechQueue.shift();if(!u)return;clock+=.25;u.
 const context=vm.createContext({read:(k,d)=>d,current:7,lang:'en',rate:.75,document:fakeDom,$:()=>null,window:{AudioContext:Audio,SpeechSynthesisUtterance:Speech},SpeechSynthesisUtterance:Speech,synth,voices:[],utterance:null,playing:null,loadVoices(){},paintPlaying(){},notify(s){speechErrors.push(s)},t:()=>({playAll:'Speech',noVoice:'no voice',voiceError:'voice error'}),
  performance:{now:()=>clock*1000},setTimeout(fn){const id=++seq;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})});
 const run=s=>vm.runInContext(s,context);
-for(const path of ['data.js','music-data.js','score-repeats.js','playback.js','music.js'])run(fs.readFileSync(__dirname+'/'+path,'utf8'));
-run('function halt(){stopWholeSpeech();stopMusic();playing=null;cancelBrowserSpeech()}');
+for(const path of ['data.js','music-data.js','score-repeats.js','playback.js','word-index.js','word-player.js','music.js'])run(fs.readFileSync(__dirname+'/'+path,'utf8'));
+run('wordMode=false;function halt(){stopWholeSpeech();stopMusic();playing=null;cancelBrowserSpeech()}');
 const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve()};
 const advance=n=>{clock+=n;const tasks=[...timers];timers.clear();for(const[,fn]of tasks)fn()};
 (async()=>{
