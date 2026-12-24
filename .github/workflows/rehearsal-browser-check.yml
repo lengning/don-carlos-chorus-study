@@ -38,14 +38,15 @@ jobs:
           node tests/device-piano.cjs
       - name: Install isolated browser tests
         run: |
-          npm install --no-save --ignore-scripts playwright@1.56.1
+          npm install --no-save --ignore-scripts playwright@1.66.1 || npm install --no-save --ignore-scripts playwright@1.56.1
           npx --no-install playwright install --with-deps ${{ matrix.install }}
       - name: Provide a headless Linux audio output
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y pulseaudio pulseaudio-utils
+          sudo apt-get install -y pulseaudio pulseaudio-utils gstreamer1.0-pulseaudio gstreamer1.0-plugins-ugly gstreamer1.0-tools
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=rehearsal
           pactl set-default-sink rehearsal
+          gst-launch-1.0 -q filesrc location=audio/bonjour.mp3 ! decodebin ! audioconvert ! audioresample ! pulsesink
       - name: Exercise the dashboard
         run: node tests/browsers.cjs ${{ matrix.engine }}

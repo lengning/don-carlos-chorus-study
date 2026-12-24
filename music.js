@@ -316,11 +316,11 @@ function speechChunks(timeline,start){
  return chunks;
 }
 function passageSpeech(){
- const recording=currentRecording();
+ const recording=readingSource();
  return recording?{total:recording.duration}:speechTimeline(wholeScoreText(),rate);
 }
 function newWholeSpeech(){
- return {section:current,recording:currentRecording(),timeline:passageSpeech(),speed:rate,position:0,running:false,startedMs:null,queue:[],chunk:null,lastSignal:0};
+ return {section:current,recording:readingSource(),timeline:passageSpeech(),speed:rate,position:0,running:false,startedMs:null,queue:[],chunk:null,lastSignal:0};
 }
 function speechPosition(key){
  if(!key)return 0;
@@ -341,7 +341,11 @@ function cancelBrowserSpeech(){
 }
 function stopWholeSpeech(){
  speechGeneration++;clearTimeout(speechTimer);speechTimer=null;
- if(wholeSpeech&&wholeSpeech.recording)wholeSpeech.recording.media.pause();
+ if(wholeSpeech&&wholeSpeech.recording&&wholeSpeech.recording.media){
+  const source=wholeSpeech.recording;
+  if(source.clips){releaseClipAudio(source.media);source.media=null}
+  else source.media.pause();
+ }
  wholeSpeech=null;
 }
 function pauseWholeSpeech(){
@@ -412,7 +416,7 @@ function startWholeSpeech(key=wholeSpeech){
 function toggleWholeSpeech(){
  if((wholeSpeech&&wholeSpeech.section===current)){
   if(wholeSpeech.running)pauseWholeSpeech();else startWholeSpeech();
- }else{halt();if(!currentRecording()&&!canSpeak()){showSpeechHelp();return}wholeSpeech=newWholeSpeech();startWholeSpeech()}
+ }else{halt();if(!readingSource()&&!canSpeak()){showSpeechHelp();return}wholeSpeech=newWholeSpeech();startWholeSpeech()}
 }
 function seekSpeech(value,keepPlaying=false){
  if(!wholeSpeech||wholeSpeech.section!==current){halt();wholeSpeech=newWholeSpeech()}
@@ -435,11 +439,11 @@ function getTransport(kind,floating=false){
   return {position:active?musicPosition(active):0,total:active?active.timeline.total:pianoTimeline(current,-1,selectedVoice(),musicRate).total,running:!!(active&&(active.running||active.loading)),line:active?active.line:undefined,loading:!!(active&&active.loading)};
  }
  const key=(wholeSpeech&&wholeSpeech.section===current)?wholeSpeech:null;
- return {position:key?speechPosition(key):0,total:key?key.timeline.total:passageSpeech().total,running:!!(key&&key.running),recorded:!!currentRecording()};
+ return {position:key?speechPosition(key):0,total:key?key.timeline.total:passageSpeech().total,running:!!(key&&key.running),recorded:!!readingSource(),words:!!(wordMode&&!currentRecording())};
 }
 function inlineTransport(kind){
  const v=getTransport(kind),c=transportCopy[lang];
- return '<div class="transport-inline" data-transport="'+kind+'"><input class="transport-range" data-seek="'+kind+'" type="range" min="0" max="'+v.total+'" step="any" value="'+v.position+'" aria-label="'+safe(c[kind]+' · '+c.seek)+'" '+(!v.total?'disabled':'')+'><div class="transport-time"><span data-elapsed>'+timeLabel(v.position)+'</span><span data-duration>'+(kind==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total)+'</span></div>'+(kind==='speech'?'<small class="transport-estimate">'+safe(v.recorded?deviceCopy[lang].track:c.approx)+'</small>':'')+'</div>';
+ return '<div class="transport-inline" data-transport="'+kind+'"><input class="transport-range" data-seek="'+kind+'" type="range" min="0" max="'+v.total+'" step="any" value="'+v.position+'" aria-label="'+safe(c[kind]+' · '+c.seek)+'" '+(!v.total?'disabled':'')+'><div class="transport-time"><span data-elapsed>'+timeLabel(v.position)+'</span><span data-duration>'+(kind==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total)+'</span></div>'+(kind==='speech'?'<small class="transport-estimate">'+safe(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c.approx)+'</small>':'')+'</div>';
 }
 function floatingKind(){return (activeMusic&&activeMusic.section===current)?'piano':(wholeSpeech&&wholeSpeech.section===current)?'speech':null}
 function paintTransport(){
@@ -451,21 +455,21 @@ function paintTransport(){
   const v=getTransport(type),input=el.querySelector('input');
   if(input){input.max=String(v.total);input.disabled=!v.total;if(input.dataset.dragging!=='true')input.value=String(v.position);input.setAttribute('aria-valuetext',timeLabel(v.position)+' / '+timeLabel(v.total))}
   el.querySelector('[data-elapsed]').textContent=timeLabel(v.position);
-  if(type==='speech')el.querySelector('.transport-estimate').textContent=v.recorded?deviceCopy[lang].track:c.approx;
+  if(type==='speech')el.querySelector('.transport-estimate').textContent=v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c.approx;
   el.querySelector('[data-duration]').textContent=(type==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total);
  });
  const speechButton=document.querySelector('[data-play="all"]');
  if(speechButton){
   const key=(wholeSpeech&&wholeSpeech.section===current)?wholeSpeech:null,paused=key&&!key.running&&key.position>0&&key.position<key.timeline.total;
-  speechButton.textContent=(key&&key.running)?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+(currentRecording()?deviceCopy[lang].track:t().playAll);
+  speechButton.textContent=(key&&key.running)?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+(currentRecording()?deviceCopy[lang].track:wordMode?formatText(wordCopy[lang].whole):t().playAll);
   speechButton.classList.toggle('is-playing',Boolean((key&&key.running)));speechButton.setAttribute('aria-pressed',String(Boolean((key&&key.running))));
  }
  if(!float)return;float.hidden=!kind;
  document.body.classList.toggle('transport-visible',Boolean(kind));
  if(!kind)return;
  const v=getTransport(kind,true),input=$('floatingSeek');
- $('floatingTitle').textContent=sections[current].title+' · '+(v.recorded?deviceCopy[lang].track:c[kind]);
- $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+sections[current].lines[v.line].fr:''):v.recorded?currentRecording().name:c.approx;
+ $('floatingTitle').textContent=sections[current].title+' · '+(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c[kind]);
+ $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+sections[current].lines[v.line].fr:''):v.words?detailFor(wholeSpeech.recording,v.position):v.recorded?currentRecording().name:c.approx;
  $('floatingPlay').textContent=v.running?'Ⅱ':'▶';$('floatingPlay').setAttribute('aria-label',v.running?c.pause:c.resume);
  $('floatingClose').setAttribute('aria-label',c.close);$('floatingBack').setAttribute('aria-label',c.back);$('floatingForward').setAttribute('aria-label',c.forward);
  float.setAttribute('aria-label',c.floating);

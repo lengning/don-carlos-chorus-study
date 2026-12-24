@@ -10,7 +10,7 @@ const deviceCopy={
   denied:'浏览器不允许朗读。请在系统浏览器中打开此页，允许声音后再次点播放。',
   recordHelp:'整段朗读也可在“播放设置”中选择自己的录音。',
   unknown:'浏览器未列出语音。播放时将请求法语。',off:'已离线',available:'可离线查看歌词和练习钢琴',offline:'已离线。朗读需要本机法语语音。',restart:'请再点一次播放。',
-  recording:'使用本段录音',remove:'移除',privacy:'可选用自己的 MP3、M4A 或 WAV 做整段朗读。录音只在当前标签页使用，刷新后清除。单句和单词仍用系统语音。',
+  recording:'使用本段录音',remove:'移除',privacy:'可选用自己的 MP3、M4A 或 WAV 做整段朗读。录音只在当前标签页使用，刷新后清除。单句和单词使用上方选择的发音方式。',
   track:'本段录音',invalid:'此录音无法播放。请改用设备支持的 MP3、M4A 或 WAV。',reading:'正在读取录音…',choose:'选取文件',
   media:'用系统播放器播放钢琴',hint:'如果钢琴没有声音，试试此选项。',ready:'已启用系统播放器。请再点一次钢琴。'
  },
@@ -24,7 +24,7 @@ const deviceCopy={
   denied:'Speech was blocked. Open this page in your regular browser, allow audio and press play.',
   recordHelp:'For the whole passage, you can also choose your own recording in Playback settings.',
   unknown:'No voices listed yet. Playback will request French.',off:'Offline',available:'Lyrics and piano saved for offline use',offline:'Offline. Speech needs a French voice on this device.',restart:'Tap play again.',
-  recording:'Use a passage recording',remove:'Remove',privacy:'Optional MP3, M4A or WAV for whole-passage speech. The file stays in this tab until reload. Lines and words still use device speech.',
+  recording:'Use a passage recording',remove:'Remove',privacy:'Optional MP3, M4A or WAV for whole-passage speech. The file stays in this tab until reload. Lines and words follow your pronunciation setting.',
   track:'Passage recording',invalid:'This recording could not play. Choose an MP3, M4A or WAV supported by your device.',reading:'Loading recording…',choose:'Choose file',
   media:'Play piano through the device media player',hint:'Try this if the piano is silent.',ready:'Device player ready. Tap piano again.'
  },
@@ -38,7 +38,7 @@ const deviceCopy={
   denied:'Lecture bloquée. Ouvrez la page dans votre navigateur habituel, autorisez le son et relancez la lecture.',
   recordHelp:'Pour le passage entier, vous pouvez aussi choisir votre enregistrement dans Réglages audio.',
   unknown:'Aucune voix répertoriée pour le moment. La lecture demandera une voix française.',off:'Hors ligne',available:'Textes et piano disponibles hors ligne',offline:'Hors ligne. La lecture requiert une voix française locale.',restart:'Relancez la lecture.',
-  recording:'Utiliser un enregistrement',remove:'Retirer',privacy:'Fichier MP3, M4A ou WAV facultatif pour le passage entier. Il reste dans cet onglet jusqu’au rechargement. Les vers et les mots utilisent la voix de l’appareil.',
+  recording:'Utiliser un enregistrement',remove:'Retirer',privacy:'Fichier MP3, M4A ou WAV facultatif pour le passage entier. Il reste dans cet onglet jusqu’au rechargement. Les vers et les mots suivent le mode choisi.',
   track:'Enregistrement',invalid:'Lecture impossible. Choisissez un fichier MP3, M4A ou WAV compatible.',reading:'Chargement…',choose:'Choisir un fichier',
   media:'Utiliser le lecteur de l’appareil pour le piano',hint:'Essayez cette option si le piano reste muet.',ready:'Lecteur prêt. Relancez le piano.'
  }
@@ -125,7 +125,7 @@ function updateVoiceControls(){
  picker.value=active&&voiceKey(active)===voicePreference?voicePreference:'';
  picker.disabled=!list.length;
  const msg=speechProblem(c,list);
- box.textContent=msg+(msg&&$('devicePiano')&&!currentRecording()?' '+c.recordHelp:'');box.hidden=!msg;
+ box.textContent=msg+(msg&&$('devicePiano')&&!currentRecording()?' '+c.recordHelp:'');box.hidden=wordMode||!msg;
  $('voiceHint').textContent=appleMobile?'':list.length?(picker.value?'':list[0].name||list[0].lang):msg?'':c.unknown;
  const label=$('voiceLabelNow');
  if(label)label.textContent=active?(active.name||active.lang)+' · '+active.lang:test.system+' · fr-FR';
@@ -193,18 +193,19 @@ function selectFrenchPassage(){
 }
 function audioTools(study){
  const c=deviceCopy[lang];
- return '<div class="device-tools"><p id="speechStatus" class="device-status" role="status" hidden></p>'+
- (appleMobile?voiceTestControls()+(study?selectionTools():''):'')+
+ return '<div class="device-tools">'+pronunciationControls(study)+'<p id="speechStatus" class="device-status" role="status" hidden></p>'+
+ (appleMobile?'<div '+(wordMode?'hidden':'')+'>'+voiceTestControls()+(study?selectionTools():'')+'</div>':'')+
  '<details id="audioOptions"><summary>'+safe(c.settings)+'<span class="short-release">'+safe(releaseTag())+'</span></summary><div class="device-options">'+
- '<div class="voice-picker"><label>'+safe(c.voice)+'<select id="frenchVoice"></select></label><button type="button" class="ghost" id="refreshVoice">'+safe(c.refresh)+'</button></div>'+
+ '<div '+(wordMode?'hidden':'')+'><div class="voice-picker"><label>'+safe(c.voice)+'<select id="frenchVoice"></select></label><button type="button" class="ghost" id="refreshVoice">'+safe(c.refresh)+'</button></div>'+
  '<span id="voiceHint" class="device-hint"></span>'+
- (appleMobile?'':voiceTestControls())+
+ (appleMobile?'':voiceTestControls())+'</div>'+
  (study?'<div class="device-row"><label class="media-check"><input type="checkbox" id="devicePiano" '+(preferMedia?'checked':'')+'> '+safe(c.media)+'</label><span class="device-hint">'+safe(c.hint)+'</span></div>'+
  '<div class="device-row"><strong>'+safe(c.recording)+'</strong><span class="device-hint">'+safe(c.privacy)+'</span>'+
  '<div class="record-actions"><input type="file" id="recordFile" accept="audio/*,.mp3,.m4a,.wav" hidden><button class="ghost" id="chooseRecord" type="button">'+safe(c.choose)+'</button><span id="recordName" role="status"></span><button type="button" id="removeRecord" class="ghost" hidden>'+safe(c.remove)+'</button></div></div>':'')+
  '</div></details></div>';
 }
 function wireAudioTools(){
+ wireWordAudio();
  $('testVoice').onclick=()=>tryVoice(false);
  $('nextVoice').onclick=()=>tryVoice(true);
  if($('selectPassage'))$('selectPassage').onclick=selectFrenchPassage;
@@ -271,22 +272,34 @@ function attachRecording(file){
  }catch(e){finish(false)}
 }
 function startRecording(key){
+ if(key.recording.clips&&!key.recording.media){
+  if(!clipsReady())return;
+  try{key.recording.media=newClipAudio(key.recording)}
+  catch(e){notify(wordCopy[lang].error);return}
+ }
  const media=key.recording.media,serial=++speechGeneration;
  const valid=()=>key===wholeSpeech&&key.running&&serial===speechGeneration;
  key.running=true;playing='all';paintPlaying();
  const fail=err=>{
   if(!valid())return;
-  pauseWholeSpeech();notify(err&&err.name==='NotAllowedError'?deviceCopy[lang].restart:deviceCopy[lang].invalid);
+  pauseWholeSpeech();
+  if(key.recording.clips){releaseClipAudio(media);key.recording.media=null}
+  notify(err&&err.name==='NotAllowedError'?deviceCopy[lang].restart:key.recording.clips?wordCopy[lang].error:deviceCopy[lang].invalid);
  };
  media.onerror=fail;
  media.ontimeupdate=()=>{if(valid())paintTransport()};
+ media.onplaying=()=>{if(valid()){clearTimeout(speechTimer);paintTransport()}};
+ speechTimer=setTimeout(()=>{if(valid()&&(media.paused||media.readyState<2))fail(new Error('Media stalled'))},8000);
  media.onended=()=>{
   if(!valid())return;
   key.running=false;playing=null;key.position=key.timeline.total;paintPlaying();
  };
  media.onpause=()=>{if(valid()&&media.paused&&!media.ended)pauseWholeSpeech()};
  try{
-  media.currentTime=key.position;media.playbackRate=rate;
+  const position=key.position;
+  if(media.readyState>0)media.currentTime=position;
+  else media.onloadedmetadata=()=>{if(valid()&&position>0)media.currentTime=position};
+  if(media.playbackRate!==rate)media.playbackRate=rate;
   const result=media.play();if(result&&result.catch)result.catch(fail);
  }catch(e){fail(e)}
 }
@@ -346,7 +359,7 @@ function paintNetwork(){
  const badge=$('offlineStatus');if(!badge)return;
  const c=deviceCopy[lang];
  badge.hidden=!navigatorOffline()&&!offlineReady;
- badge.textContent=navigatorOffline()?c.offline:c.available;
+ badge.textContent=wordMode&&offlineReady?(navigatorOffline()?formatText(wordCopy[lang].offline):formatText(wordCopy[lang].ready)):navigatorOffline()?c.offline:c.available;
 }
 function enableOffline(){
  paintNetwork();

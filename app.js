@@ -37,7 +37,7 @@ function watchVoices(){
 }
 function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4500)}
 function halt(){
- token++;clearTimeout(shortSpeechTimeout);shortQueue=[];stopWholeSpeech();stopMusic();
+ token++;releaseWordPlayer();clearTimeout(shortSpeechTimeout);shortQueue=[];stopWholeSpeech();stopMusic();
  cancelBrowserSpeech();playing=null;paintPlaying();
 }
 // All text actions use the same guarded engine, including glossary entries.
@@ -46,6 +46,7 @@ function speak(txt,which,restart=false){
  if(which==='all'){toggleWholeSpeech();return}
  if(playing===which&&!restart){halt();return}
  halt();
+ if(wordMode&&which!=='voice-test'){playClips(txt,which);return}
  if(!canSpeak()){showSpeechHelp();return}
  const n=++token;
  const finish=error=>{
@@ -83,7 +84,7 @@ function speak(txt,which,restart=false){
   for(const u of shortQueue){if(n!==token)break;synth.speak(u)}
  }catch(e){finish(true)}
 }
-function paintPlaying(){paintVoiceTest();document.querySelectorAll('[data-play]').forEach(b=>{const active=b.dataset.play===playing;b.classList.toggle('is-playing',active);if(b.classList.contains('line-play')){b.textContent=(active?'■ '+musicCopy[lang].stop:'▶ '+musicCopy[lang].speech);const card=b.closest('.lyric-card');if(card)card.classList.toggle('playing',active)}else if(b.dataset.play==='all')b.textContent=active?'■ '+t().stopAll:'▶ '+t().playAll;else if(b.dataset.play.startsWith('word-'))b.textContent=active?'■':'▶';else if(b.dataset.play==='selected')b.textContent=active?'■ '+t().stop:'▶ '+t().listen;});paintTransport();}
+function paintPlaying(){paintVoiceTest();document.querySelectorAll('[data-play]').forEach(b=>{const active=b.dataset.play===playing;b.classList.toggle('is-playing',active);if(b.classList.contains('line-play')){b.textContent=(active?'■ '+musicCopy[lang].stop:'▶ '+(wordMode?formatText(wordCopy[lang].line):musicCopy[lang].speech));const card=b.closest('.lyric-card');if(card)card.classList.toggle('playing',active)}else if(b.dataset.play==='mp3-test')b.textContent=active?'■ '+t().stop:'▶ '+wordCopy[lang].test;else if(b.dataset.play==='all')b.textContent=active?'■ '+t().stopAll:'▶ '+t().playAll;else if(b.dataset.play.startsWith('word-'))b.textContent=active?'■':'▶';else if(b.dataset.play==='selected')b.textContent=active?'■ '+t().stop:'▶ '+t().listen;});markWordAvailability();paintTransport();}
 function renderShell(){
  paintNetwork();
  paintRelease();

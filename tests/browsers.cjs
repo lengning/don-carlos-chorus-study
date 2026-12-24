@@ -26,6 +26,70 @@ function disconnect(){
 }
 // Test the iOS code path, including a start event without audible output.
 // Emulation verifies user actions and voice selection, never a physical speaker.
+async function recordedFrench(page,name,gesture='tap'){
+ let step='';
+ const press=selector=>{step=selector;return page.locator(selector).first()[gesture]()};
+ // Only inspect the dedicated, isolated CI null sink. Never capture a microphone.
+ let meter=null,peak=0,loud=0;
+ if(process.env.GITHUB_ACTIONS==='true'&&process.platform==='linux'){
+  meter=require('node:child_process').spawn('parec',['--raw','-d','rehearsal.monitor','--rate=24000','--format=s16le','--channels=1','--latency-msec=40']);
+  meter.stdout.on('data',block=>{
+   for(let i=0;i<block.length-1;i+=2){
+    const sample=Math.abs(block.readInt16LE(i));
+    peak=Math.max(peak,sample);if(sample>300)loud++;
+   }
+  });
+  meter.stderr.on('data',data=>console.error('Output meter',String(data)));
+ }
+ const playingAudio=()=>page.waitForFunction(()=>shortPlayer&&shortPlayer.media&&shortPlayer.media.currentTime>.045&&!shortPlayer.media.muted,null,{timeout:8500});
+ try{
+  await page.waitForFunction(()=>!!wordBank,null,{timeout:9000});
+  const format='mp3';
+  assert.equal(await page.inputValue('#pronunciation'),format);
+  console.log(name,'MP3 support',await page.evaluate(()=>new Audio().canPlayType('audio/mpeg')));
+  await press('#wordTest');await playingAudio();
+  await press('[data-play="all"]');
+  await page.waitForFunction(()=>wholeSpeech&&wholeSpeech.recording&&wholeSpeech.recording.clips&&speechPosition(wholeSpeech)>.16);
+  assert(await page.evaluate(()=>!shortPlayer&&wholeSpeech.recording.media.src.startsWith('blob:')&&!wholeSpeech.recording.media.muted&&wholeSpeech.recording.media.volume>0));
+  if(meter){
+   await page.waitForFunction(()=>speechPosition(wholeSpeech)>.45);
+   peak=loud=0;
+   await page.waitForFunction(()=>speechPosition(wholeSpeech)>1.65);
+   console.log(name,format,'output on virtual speaker, peak',peak,'active samples',loud);
+   assert(peak>1000&&loud>250,'MP3 speaker signal was silent');
+  }
+  await press('#floatingPlay');
+  const at=await page.evaluate(()=>speechPosition(wholeSpeech));
+  assert(await page.evaluate(()=>!wholeSpeech.running&&wholeSpeech.recording.media.paused));
+  await press('#floatingForward');
+  assert(Math.abs(await page.evaluate(()=>speechPosition(wholeSpeech))-at-5)<.05);
+  await press('#floatingPlay');
+  await page.waitForFunction(t=>wholeSpeech&&speechPosition(wholeSpeech)>t+5.1,at);
+  await press('#floatingBack');
+  await page.waitForFunction(t=>wholeSpeech&&speechPosition(wholeSpeech)<t+3&&wholeSpeech.running,at);
+  await press('#floatingClose');
+  await press('.line-play');await playingAudio();
+  assert(await page.evaluate(()=>!!document.querySelector('#lineCue').textContent&&!wholeSpeech));
+  await press('.vocab-actions button');await playingAudio();
+  await page.waitForFunction(()=>!shortPlayer&&playing===null,null,{timeout:7000});
+  await page.selectOption('#jump','glossary');
+  assert.equal(await page.locator('#glossaryRows .only-ipa').count(),2);
+  assert.equal(await page.locator('#glossaryRows .base-form').count(),2);
+  await press('[data-say="immense"]');await playingAudio();
+  await page.selectOption('#jump','0');
+  console.log(name,'PASS: default',format,'native playback, pause, seek +/- 5s, resume, line, vocabulary, glossary');
+  if(format==='mp3'){
+   await page.selectOption('#pronunciation','wav');
+   await page.waitForFunction(()=>!!wordBank);
+   await press('.line-play');await playingAudio();
+   await page.selectOption('#pronunciation','mp3');
+   await page.waitForFunction(()=>!!wordBank);
+   console.log(name,'PASS: optional WAV fallback and return to MP3');
+  }
+ }catch(e){
+  console.error(name,'MP3 issue at',step,await page.evaluate(()=>({wordMode,loaded:!!wordBank,wordFailed,playing,whole:!!wholeSpeech,toast:document.querySelector('#toast').textContent})).catch(()=>'<closed>'));throw e;
+ }finally{if(meter)meter.kill()}
+}
 async function iphoneSpeech(browser,name,errors){
  const ctx=await browser.newContext({
   viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'zh-CN',
@@ -54,6 +118,9 @@ async function iphoneSpeech(browser,name,errors){
  });
  await page.goto(url);
  await page.waitForSelector('html.ready');
+ await recordedFrench(page,name+' iOS Chrome');
+ assert(await page.evaluate(()=>!spoken.length));
+ await page.selectOption('#pronunciation','system');
  await page.locator('#testVoice').tap();
  assert.deepEqual(await page.evaluate(()=>spoken[0]),['Bonjour. Vous m’entendez ?','fr-FR',null,1,'playback']);
  await addFrench();
@@ -89,7 +156,7 @@ async function iphoneSpeech(browser,name,errors){
 }
 async function check(engine,name){
  await ready();
- const browser=await engine.launch();
+ const browser=await engine.launch(name==='chromium'?{ignoreDefaultArgs:['--mute-audio']}:{});
  const errors=[];
  try{
   const ctx=await browser.newContext({viewport:{width:375,height:667},hasTouch:true,locale:'en-US'});
@@ -135,6 +202,11 @@ async function check(engine,name){
    }
   }
   await page.setViewportSize({width:375,height:667});
+  console.log(name,'layout stress complete');
+  await page.reload();await page.waitForSelector('html.ready');
+  await recordedFrench(page,name);
+  await page.locator('[data-lang="en"]').click();
+  await page.selectOption('#pronunciation','system');
   await page.locator('[data-play="all"]').tap();
   await page.waitForSelector('#speechStatus');
   await page.locator('.line-play').first().tap();
@@ -202,7 +274,7 @@ async function check(engine,name){
   await ctx.close();
   if(name!=='firefox'){
    await iphoneSpeech(browser,name,errors);
-   const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:3,locale:'zh-CN'});
+   const mobile=await browser.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true,deviceScaleFactor:3,locale:'zh-CN'});
    const phone=await mobile.newPage();
    phone.on('pageerror',e=>errors.push(e.message));
    await phone.addInitScript(()=>{
@@ -211,6 +283,7 @@ async function check(engine,name){
     }
    });
    await phone.goto(url);
+   await recordedFrench(phone,name+' iOS Safari without WebAudio or TTS');
    await phone.waitForFunction(()=>!!mediaSamples);
    await phone.locator('.line-piano').first().tap();
    await phone.waitForFunction(()=>activeMusic&&activeMusic.media&&musicPosition(activeMusic)>.1);
@@ -238,7 +311,11 @@ async function check(engine,name){
    await other.waitForFunction(()=>releaseState==='off'||releaseState==='no');
    assert.equal(await other.locator('#releaseTag').innerText(),'v'+version);
    assert(await other.evaluate(async()=>{await requestSamples();return mediaSamples.length===4}));
-   console.log(name,'offline reload and piano cache OK (origin stopped)');
+   await other.waitForFunction(()=>!!wordBank,null,{timeout:6500});
+   await other.locator('[data-play="all"]').click();
+   await other.waitForFunction(()=>wholeSpeech&&wholeSpeech.recording&&speechPosition(wholeSpeech)>.1,null,{timeout:7500});
+   await other.locator('#floatingClose').click();
+   console.log(name,'offline reload, MP3 and piano cache OK (origin stopped)');
    await ready();
   }
   assert.deepEqual(errors,[]);
@@ -253,7 +330,7 @@ async function check(engine,name){
 }
 (async()=>{
  await ready();
- for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
+ for(const [name,engine] of Object.entries({webkit,chromium,firefox})){
   if(process.argv[2]&&process.argv[2]!==name)continue;
   try{await check(engine,name)}catch(e){console.error(name,e);process.exitCode=1}
  }

@@ -263,3 +263,17 @@ body.transport-visible #main{padding-bottom:210px;padding-bottom:calc(210px + en
 #releaseResult{flex-basis:100%;overflow-wrap:anywhere}
 #getRelease{color:var(--accent);font-weight:600;padding:9px 0}
 .release-bar+footer{margin-top:12px}
+
+/* Recorded vocabulary and device speech share the existing playback panel. */
+.word-audio,.mp3-links{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.word-audio{padding-top:12px;border-top:1px solid #e6dcd2}
+.word-audio label{font-weight:650}
+.word-audio select{padding:9px 10px;border:1px solid #dccfc3;border-radius:9px;font:inherit;background:#fff;color:#342c27;max-width:100%;min-height:44px}
+.mp3-tools{padding:4px 0 12px}
+.mp3-links a{color:#7b3225;text-underline-offset:3px;padding:10px 0}
+.mp3-links .ghost{font-size:13px}
+.clip-detail{font-size:13px;line-height:1.55;color:#74372a;margin:5px 0 8px;overflow-wrap:anywhere}
+#lineCue{font-size:16px;background:#f7ede2;padding:6px 12px;border-radius:8px}
+.base-form{display:block;color:#734831;overflow-wrap:anywhere;font-size:12px}
+.only-ipa:disabled{font-size:11px;color:#76513a;opacity:1;cursor:default}
+@media(max-width:600px){.word-audio select{font-size:16px}.floating-text #floatingDetail{font-size:14px}}
