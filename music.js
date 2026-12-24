@@ -443,7 +443,7 @@ function getTransport(kind,floating=false){
 }
 function inlineTransport(kind){
  const v=getTransport(kind),c=transportCopy[lang];
- return '<div class="transport-inline" data-transport="'+kind+'"><input class="transport-range" data-seek="'+kind+'" type="range" min="0" max="'+v.total+'" step="any" value="'+v.position+'" aria-label="'+safe(c[kind]+' · '+c.seek)+'" '+(!v.total?'disabled':'')+'><div class="transport-time"><span data-elapsed>'+timeLabel(v.position)+'</span><span data-duration>'+(kind==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total)+'</span></div>'+(kind==='speech'?'<small class="transport-estimate">'+safe(v.words?wordCopy[lang].mp3:v.recorded?deviceCopy[lang].track:c.approx)+'</small>':'')+'</div>';
+ return '<div class="transport-inline" data-transport="'+kind+'"><input class="transport-range" data-seek="'+kind+'" type="range" min="0" max="'+v.total+'" step="any" value="'+v.position+'" aria-label="'+safe(c[kind]+' · '+c.seek)+'" '+(!v.total?'disabled':'')+'><div class="transport-time"><span data-elapsed>'+timeLabel(v.position)+'</span><span data-duration>'+(kind==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total)+'</span></div>'+(kind==='speech'?'<small class="transport-estimate">'+safe(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c.approx)+'</small>':'')+'</div>';
 }
 function floatingKind(){return (activeMusic&&activeMusic.section===current)?'piano':(wholeSpeech&&wholeSpeech.section===current)?'speech':null}
 function paintTransport(){
@@ -455,20 +455,20 @@ function paintTransport(){
   const v=getTransport(type),input=el.querySelector('input');
   if(input){input.max=String(v.total);input.disabled=!v.total;if(input.dataset.dragging!=='true')input.value=String(v.position);input.setAttribute('aria-valuetext',timeLabel(v.position)+' / '+timeLabel(v.total))}
   el.querySelector('[data-elapsed]').textContent=timeLabel(v.position);
-  if(type==='speech')el.querySelector('.transport-estimate').textContent=v.words?wordCopy[lang].mp3:v.recorded?deviceCopy[lang].track:c.approx;
+  if(type==='speech')el.querySelector('.transport-estimate').textContent=v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c.approx;
   el.querySelector('[data-duration]').textContent=(type==='speech'&&!v.recorded?'≈ ':'')+timeLabel(v.total);
  });
  const speechButton=document.querySelector('[data-play="all"]');
  if(speechButton){
   const key=(wholeSpeech&&wholeSpeech.section===current)?wholeSpeech:null,paused=key&&!key.running&&key.position>0&&key.position<key.timeline.total;
-  speechButton.textContent=(key&&key.running)?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+(currentRecording()?deviceCopy[lang].track:wordMode?wordCopy[lang].whole:t().playAll);
+  speechButton.textContent=(key&&key.running)?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+(currentRecording()?deviceCopy[lang].track:wordMode?formatText(wordCopy[lang].whole):t().playAll);
   speechButton.classList.toggle('is-playing',Boolean((key&&key.running)));speechButton.setAttribute('aria-pressed',String(Boolean((key&&key.running))));
  }
  if(!float)return;float.hidden=!kind;
  document.body.classList.toggle('transport-visible',Boolean(kind));
  if(!kind)return;
  const v=getTransport(kind,true),input=$('floatingSeek');
- $('floatingTitle').textContent=sections[current].title+' · '+(v.words?wordCopy[lang].mp3:v.recorded?deviceCopy[lang].track:c[kind]);
+ $('floatingTitle').textContent=sections[current].title+' · '+(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c[kind]);
  $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+sections[current].lines[v.line].fr:''):v.words?detailFor(wholeSpeech.recording,v.position):v.recorded?currentRecording().name:c.approx;
  $('floatingPlay').textContent=v.running?'Ⅱ':'▶';$('floatingPlay').setAttribute('aria-label',v.running?c.pause:c.resume);
  $('floatingClose').setAttribute('aria-label',c.close);$('floatingBack').setAttribute('aria-label',c.back);$('floatingForward').setAttribute('aria-label',c.forward);

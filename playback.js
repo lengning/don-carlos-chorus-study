@@ -359,7 +359,7 @@ function paintNetwork(){
  const badge=$('offlineStatus');if(!badge)return;
  const c=deviceCopy[lang];
  badge.hidden=!navigatorOffline()&&!offlineReady;
- badge.textContent=wordMode&&offlineReady?(navigatorOffline()?wordCopy[lang].offline:wordCopy[lang].ready):navigatorOffline()?c.offline:c.available;
+ badge.textContent=wordMode&&offlineReady?(navigatorOffline()?formatText(wordCopy[lang].offline):formatText(wordCopy[lang].ready)):navigatorOffline()?c.offline:c.available;
 }
 function enableOffline(){
  paintNetwork();

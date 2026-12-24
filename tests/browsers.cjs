@@ -44,7 +44,8 @@ async function recordedFrench(page,name,gesture='tap'){
  const playingAudio=()=>page.waitForFunction(()=>shortPlayer&&shortPlayer.media&&shortPlayer.media.currentTime>.045&&!shortPlayer.media.muted,null,{timeout:8500});
  try{
   await page.waitForFunction(()=>!!wordBank,null,{timeout:9000});
-  assert.equal(await page.inputValue('#pronunciation'),'mp3');
+  const format=name.startsWith('webkit')&&process.platform==='linux'?'wav':'mp3';
+  assert.equal(await page.inputValue('#pronunciation'),format);
   console.log(name,'MP3 support',await page.evaluate(()=>new Audio().canPlayType('audio/mpeg')));
   await press('#wordTest');await playingAudio();
   await press('[data-play="all"]');
@@ -54,7 +55,7 @@ async function recordedFrench(page,name,gesture='tap'){
    await page.waitForFunction(()=>speechPosition(wholeSpeech)>.45);
    peak=loud=0;
    await page.waitForFunction(()=>speechPosition(wholeSpeech)>1.65);
-   console.log(name,'MP3 output on virtual speaker, peak',peak,'active samples',loud);
+   console.log(name,format,'output on virtual speaker, peak',peak,'active samples',loud);
    assert(peak>1000&&loud>250,'MP3 speaker signal was silent');
   }
   await press('#floatingPlay');
@@ -76,7 +77,15 @@ async function recordedFrench(page,name,gesture='tap'){
   assert.equal(await page.locator('#glossaryRows .base-form').count(),2);
   await press('[data-say="immense"]');await playingAudio();
   await page.selectOption('#jump','0');
-  console.log(name,'PASS: default MP3, native playback, pause, seek +/- 5s, resume, line, vocabulary, glossary');
+  console.log(name,'PASS: default',format,'native playback, pause, seek +/- 5s, resume, line, vocabulary, glossary');
+  if(format==='mp3'){
+   await page.selectOption('#pronunciation','wav');
+   await page.waitForFunction(()=>!!wordBank);
+   await press('.line-play');await playingAudio();
+   await page.selectOption('#pronunciation','mp3');
+   await page.waitForFunction(()=>!!wordBank);
+   console.log(name,'PASS: optional WAV fallback and return to MP3');
+  }
  }catch(e){
   console.error(name,'MP3 issue at',step,await page.evaluate(()=>({wordMode,loaded:!!wordBank,wordFailed,playing,whole:!!wholeSpeech,toast:document.querySelector('#toast').textContent})).catch(()=>'<closed>'));throw e;
  }finally{if(meter)meter.kill()}
