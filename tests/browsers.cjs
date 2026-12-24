@@ -321,7 +321,7 @@ async function check(engine,name){
 }
 (async()=>{
  await ready();
- for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
+ for(const [name,engine] of Object.entries({webkit,chromium,firefox})){
   if(process.argv[2]&&process.argv[2]!==name)continue;
   try{await check(engine,name)}catch(e){console.error(name,e);process.exitCode=1}
  }

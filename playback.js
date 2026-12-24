@@ -283,7 +283,7 @@ function startRecording(key){
  const fail=err=>{
   if(!valid())return;
   pauseWholeSpeech();
-  if(key.recording.clips){disposeMedia(media);key.recording.media=null}
+  if(key.recording.clips){releaseClipAudio(media);key.recording.media=null}
   notify(err&&err.name==='NotAllowedError'?deviceCopy[lang].restart:key.recording.clips?wordCopy[lang].error:deviceCopy[lang].invalid);
  };
  media.onerror=fail;

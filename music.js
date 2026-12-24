@@ -343,7 +343,7 @@ function stopWholeSpeech(){
  speechGeneration++;clearTimeout(speechTimer);speechTimer=null;
  if(wholeSpeech&&wholeSpeech.recording&&wholeSpeech.recording.media){
   const source=wholeSpeech.recording;
-  if(source.clips){disposeMedia(source.media);source.media=null}
+  if(source.clips){releaseClipAudio(source.media);source.media=null}
   else source.media.pause();
  }
  wholeSpeech=null;

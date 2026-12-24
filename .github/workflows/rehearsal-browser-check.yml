@@ -14,7 +14,7 @@ jobs:
           - os: ubuntu-24.04
             install: chromium firefox webkit
             engine: ""
-          - os: macos-15-intel
+          - os: macos-15
             install: webkit
             engine: webkit
           - os: windows-2025
@@ -49,4 +49,6 @@ jobs:
           pactl set-default-sink rehearsal
           gst-launch-1.0 -q filesrc location=audio/bonjour.mp3 ! decodebin ! audioconvert ! audioresample ! pulsesink
       - name: Exercise the dashboard
+        env:
+          GST_PLUGIN_FEATURE_RANK: "mpg123audiodec:MAX,avdec_mp3float:NONE,avdec_mp3:NONE"
         run: node tests/browsers.cjs ${{ matrix.engine }}

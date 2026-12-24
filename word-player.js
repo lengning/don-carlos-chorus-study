@@ -105,9 +105,20 @@ function clipsReady(){
  wordJob.then(()=>{if(seq===token)notify(wordBank?wordCopy[lang].again:wordCopy[lang].failed)});
  return false;
 }
+// Keep a single native player for all word lists. A new play() is always called
+// directly from a tap. Release the previous URL only after detaching its source.
+let dictionaryPlayer=null;
+function releaseClipAudio(media){
+ if(!media)return;
+ media.onended=media.onpause=media.onerror=media.onplaying=media.ontimeupdate=media.onloadedmetadata=null;
+ media.pause();
+ const old=media.src;
+ media.removeAttribute('src');
+ if(old.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(old),1500);
+}
 function newClipAudio(list){
  if(appleMobile)try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- const media=new Audio();
+ const media=dictionaryPlayer||(dictionaryPlayer=new Audio());
  media.preload='auto';media.setAttribute('playsinline','');
  media.muted=false;media.preservesPitch=true;
  media.src=URL.createObjectURL(clipFile(list));
@@ -117,7 +128,7 @@ function newClipAudio(list){
 function releaseWordPlayer(){
  if(!shortPlayer)return;
  const s=shortPlayer;shortPlayer=null;
- clearTimeout(s.timer);disposeMedia(s.media);
+ clearTimeout(s.timer);releaseClipAudio(s.media);
  if($('lineCue'))$('lineCue').remove();
 }
 function playClips(txt,which){
