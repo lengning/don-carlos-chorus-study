@@ -45,6 +45,7 @@ async function recordedFrench(page,name,gesture='tap'){
  try{
   await page.waitForFunction(()=>!!wordBank,null,{timeout:9000});
   assert.equal(await page.inputValue('#pronunciation'),'mp3');
+  console.log(name,'MP3 support',await page.evaluate(()=>new Audio().canPlayType('audio/mpeg')));
   await press('#wordTest');await playingAudio();
   await press('[data-play="all"]');
   await page.waitForFunction(()=>wholeSpeech&&wholeSpeech.recording&&wholeSpeech.recording.clips&&speechPosition(wholeSpeech)>.16);
@@ -146,7 +147,7 @@ async function iphoneSpeech(browser,name,errors){
 }
 async function check(engine,name){
  await ready();
- const browser=await engine.launch();
+ const browser=await engine.launch(name==='chromium'?{ignoreDefaultArgs:['--mute-audio']}:{});
  const errors=[];
  try{
   const ctx=await browser.newContext({viewport:{width:375,height:667},hasTouch:true,locale:'en-US'});
