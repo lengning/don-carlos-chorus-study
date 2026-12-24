@@ -11,15 +11,15 @@ def fetch(name,partial=False):
 def check(item):
  name,want=item
  data,status,mime=fetch(name)
- print('Found',name,status,len(data),mime)
+ print(f'Found {name} {status} {len(data)} {mime}')
  assert status==200 and data
  if want:
   assert hashlib.sha256(data).hexdigest()==want
-  assert mime in ('audio/mpeg','audio/wav','audio/x-wav','audio/wave')
+  assert mime in (('audio/mpeg','audio/mp3') if '.mp3' in name else ('audio/wav','audio/x-wav','audio/wave','audio/vnd.wave'))
  elif name=='sw.js':assert release.encode() in data
  elif name.startswith('word-player.js'):assert b'wordPassage' in data
  elif name.startswith('word-index.js'):assert b'wordBankSize=1057728' in data
-for n in range(7):
+for n in range(2):
  try:
   data,status,mime=fetch('?v='+release)
   assert status==200 and mime=='text/html' and ('id="releaseTag">v'+release+'<').encode() in data
@@ -33,6 +33,6 @@ for n in range(7):
   print('PASS: public Pages release',release,'HTML, scripts, MP3 checksums and byte range')
   break
  except Exception as e:
-  if n==6:raise
-  print('Check again in 20 s',type(e).__name__)
-  time.sleep(20)
+  if n==1:raise
+  print('Check again in 5 s',type(e).__name__)
+  time.sleep(5)
