@@ -1,0 +1,1442 @@
+{
+ "dieu": {
+  "file": "Fr-dieu.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Fr-dieu.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-dieu.ogg",
+  "sha1": "887fc959c982dba65d02b1ad56592508c2732256"
+ },
+ "espagne": {
+  "file": "Fr-Espagne.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Fr-Espagne.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-Espagne.ogg",
+  "sha1": "b01008bf13a736a5341b31dd132d441d5587f993"
+ },
+ "philippe": {
+  "file": "LL-Q150 (fra)-Sartus85-Philippe.wav",
+  "speaker": "Speaker:  Sartus85  \n Recorder:  Sartus85",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/LL-Q150_%28fra%29-Sartus85-Philippe.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Sartus85-Philippe.wav",
+  "sha1": "e513caad24a7c2cb38d20514a15972b1ee4caa51"
+ },
+ "abri": {
+  "file": "Fr-abri.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Fr-abri.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-abri.ogg",
+  "sha1": "a51daa5a0cc61177842a024a96dd6c8e4a54a228"
+ },
+ "accompagne": {
+  "file": "LL-Q150 (fra)-Sartus85-accompagne.wav",
+  "speaker": "Speaker:  Sartus85  \n Recorder:  Sartus85",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/LL-Q150_%28fra%29-Sartus85-accompagne.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Sartus85-accompagne.wav",
+  "sha1": "cf7f02aa2b2ed43d59a4451d69008c11da187932"
+ },
+ "adresse": {
+  "file": "LL-Q150 (fra)-LoquaxFR-adresse.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/LL-Q150_%28fra%29-LoquaxFR-adresse.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-adresse.wav",
+  "sha1": "20f9bd8d3aec3f746fa9c5e7449d0e8169bdb7f0"
+ },
+ "ah": {
+  "file": "LL-Q150 (fra)-LoquaxFR-ah.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/LL-Q150_%28fra%29-LoquaxFR-ah.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-ah.wav",
+  "sha1": "74ab4cc7c25b505d62f97480f52eca1c7a4aa1ba"
+ },
+ "allégresse": {
+  "file": "Fr-allégresse.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Fr-all%C3%A9gresse.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-all%C3%A9gresse.ogg",
+  "sha1": "efad69663dd1f3ecb1e0980de0fc3c7d22f49247"
+ },
+ "amour": {
+  "file": "Fr-amour.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Fr-amour.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-amour.ogg",
+  "sha1": "05f2b5f0bcf3270bc0e1f067f8c0ff19db8bccfb"
+ },
+ "arbre": {
+  "file": "Fr-arbre.ogg",
+  "speaker": "Joriola",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0",
+  "name": "CC BY-SA 3.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Fr-arbre.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-arbre.ogg",
+  "sha1": "6bcab15398e7f3a73bb8b1c7c5fd284848b77b6f"
+ },
+ "ardente": {
+  "file": "LL-Q150 (fra)-Lyokoï-ardente.wav",
+  "speaker": "Speaker:  Lyokoï  \n Recorder:  Lyokoï",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/LL-Q150_%28fra%29-Lyoko%C3%AF-ardente.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lyoko%C3%AF-ardente.wav",
+  "sha1": "8cd937b704963ad3d5cdef46ee8246ce305670ea"
+ },
+ "assis": {
+  "file": "Fr-assis.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Fr-assis.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-assis.ogg",
+  "sha1": "062ec18be7fc418e748e1d4d05d1fb0e794613f3"
+ },
+ "au": {
+  "file": "Fr-au.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Fr-au.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-au.ogg",
+  "sha1": "af87043c13683b18f97906c5bbf95ffac048ed77"
+ },
+ "aux": {
+  "file": "Fr-aux.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Fr-aux.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-aux.ogg",
+  "sha1": "64fdbd99e8659a966bcf795a6848125ffe596fec"
+ },
+ "bois": {
+  "file": "Fr-bois.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Fr-bois.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-bois.ogg",
+  "sha1": "c905256430bb1e1bf509dfc601e60ce179f6c783"
+ },
+ "bon": {
+  "file": "Fr-bon.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Fr-bon.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-bon.ogg",
+  "sha1": "94b8a5edbae839399f1c1ee168870d13c1ff77b6"
+ },
+ "bonjour": {
+  "file": "Fr-bonjour.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Fr-bonjour.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-bonjour.ogg",
+  "sha1": "242bf620d6120b3fcfd82a62196e529d8c79afd7"
+ },
+ "brille": {
+  "file": "LL-Q150 (fra)-Sartus85-brille.wav",
+  "speaker": "Speaker:  Sartus85  \n Recorder:  Sartus85",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/LL-Q150_%28fra%29-Sartus85-brille.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Sartus85-brille.wav",
+  "sha1": "08f042d3062b249e5cb40148c8bfae3addc542fb"
+ },
+ "bruire": {
+  "file": "LL-Q150 (fra)-LoquaxFR-bruire.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/LL-Q150_%28fra%29-LoquaxFR-bruire.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-bruire.wav",
+  "sha1": "a2fe7cab65ddc44a49bbf00f42b00818e7ac4de5"
+ },
+ "brûlante": {
+  "file": "LL-Q150 (fra)-Poslovitch-brûlante.wav",
+  "speaker": "Speaker:  Poslovitch  \n Recorder:  Poslovitch",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/LL-Q150_%28fra%29-Poslovitch-br%C3%BBlante.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Poslovitch-br%C3%BBlante.wav",
+  "sha1": "02f9dc7dcebec7e198f0b7c3edc41110110f475b"
+ },
+ "caprice": {
+  "file": "Fr-caprice.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Fr-caprice.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-caprice.ogg",
+  "sha1": "cfadfbfcec8f54e8d3a4d9a573e914d548a199a9"
+ },
+ "ce": {
+  "file": "Fr-ce.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Fr-ce.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-ce.ogg",
+  "sha1": "9c61ec3ea567e98a63c7805b568f9863b5bbedf5"
+ },
+ "ces": {
+  "file": "Fr-ces.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Fr-ces.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-ces.ogg",
+  "sha1": "0baed2a371daf1ec70964c50496525db576c1e5b"
+ },
+ "chaleur": {
+  "file": "Fr-chaleur.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Fr-chaleur.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-chaleur.ogg",
+  "sha1": "218838164339b411e46444a5f7150716b0ff3290"
+ },
+ "chanson": {
+  "file": "Fr-chanson.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Fr-chanson.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-chanson.ogg",
+  "sha1": "727673e9978bcf088695762018793e69016bfcd3"
+ },
+ "chantons": {
+  "file": "LL-Q150 (fra)-Lepticed7-chantons.wav",
+  "speaker": "Speaker:  Lepticed7  \n Recorder:  Lepticed7",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/LL-Q150_%28fra%29-Lepticed7-chantons.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lepticed7-chantons.wav",
+  "sha1": "c631dc235b60f1a20adc8cc393a37c29cc1268ef"
+ },
+ "charmante": {
+  "file": "LL-Q150 (fra)-Guilhelma-charmante.wav",
+  "speaker": "Speaker:  Guilhelma  \n Recorder:  Guilhelma",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/LL-Q150_%28fra%29-Guilhelma-charmante.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Guilhelma-charmante.wav",
+  "sha1": "f6ba663363daa87e22e7b738d5c2e15b04fdbefd"
+ },
+ "charmer": {
+  "file": "Fr-charmer.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Fr-charmer.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-charmer.ogg",
+  "sha1": "e6aed9073215b70dc23a51ecdeb9c6a716b6c234"
+ },
+ "chaîne": {
+  "file": "Fr-chaîne.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Fr-cha%C3%AEne.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-cha%C3%AEne.ogg",
+  "sha1": "e2f6491238972cab4b0de95b65ad888c43d2ff23"
+ },
+ "chers": {
+  "file": "LL-Q150 (fra)-Roptat-chers.wav",
+  "speaker": "Speaker:  Roptat  \n Recorder:  Roptat",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/LL-Q150_%28fra%29-Roptat-chers.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Roptat-chers.wav",
+  "sha1": "f998f60aaf3af404ea82f92bd774b2dd030970d6"
+ },
+ "ciel": {
+  "file": "Fr-ciel.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Fr-ciel.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-ciel.ogg",
+  "sha1": "cee3f5310f4682f34e45eba105a02d3b94bcf92e"
+ },
+ "condamné": {
+  "file": "LL-Q150 (fra)-LoquaxFR-condamné.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/LL-Q150_%28fra%29-LoquaxFR-condamn%C3%A9.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-condamn%C3%A9.wav",
+  "sha1": "83fc6dd7dc3b4ad28fabc99c61e8fa64b270a483"
+ },
+ "courbé": {
+  "file": "LL-Q150 (fra)-VictorDtmtc-courbé.wav",
+  "speaker": "Speaker:  VictorDtmtc  \n Recorder:  VictorDtmtc",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/LL-Q150_%28fra%29-VictorDtmtc-courb%C3%A9.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-VictorDtmtc-courb%C3%A9.wav",
+  "sha1": "e902125e2f3e17ed274182957f389f4c4305b719"
+ },
+ "c’est": {
+  "file": "Fr-c’est.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Fr-c%E2%80%99est.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-c%E2%80%99est.ogg",
+  "sha1": "1e8e40bab0ce15114de416371cdfe1daba988587"
+ },
+ "dans": {
+  "file": "Fr-dans.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Fr-dans.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-dans.ogg",
+  "sha1": "84c9689acd087e028a8489909ed38fc8b5126e60"
+ },
+ "de": {
+  "file": "Fr-de.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Fr-de.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-de.ogg",
+  "sha1": "4106bc52062dd2a5f5f0d60408485e89278c493c"
+ },
+ "des": {
+  "file": "Fr-des.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Fr-des.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-des.ogg",
+  "sha1": "3f4f3e7e3a82d092d3a5a9c5823114c6f5559689"
+ },
+ "devant": {
+  "file": "Fr-devant.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Fr-devant.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-devant.ogg",
+  "sha1": "bf5f0f75ee9c1eb4e765ad8a4c8a9a1351503ed9"
+ },
+ "dont": {
+  "file": "Fr-dont.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Fr-dont.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-dont.ogg",
+  "sha1": "72921d2f649bd1cdc2957c21b599f649f923ff16"
+ },
+ "du": {
+  "file": "Fr-du.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Fr-du.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-du.ogg",
+  "sha1": "f68f46c2c86c19cf6cf940f8746560a8ede2eea1"
+ },
+ "délire": {
+  "file": "LL-Q150 (fra)-LoquaxFR-délire.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/LL-Q150_%28fra%29-LoquaxFR-d%C3%A9lire.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-d%C3%A9lire.wav",
+  "sha1": "f53e7d901f56e2cdd5ab3229f904df679c615189"
+ },
+ "désespoir": {
+  "file": "Fr-désespoir.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Fr-d%C3%A9sespoir.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-d%C3%A9sespoir.ogg",
+  "sha1": "600f157f7124259915a09e9a295d089fe288112d"
+ },
+ "en": {
+  "file": "Fr-en.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Fr-en.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-en.ogg",
+  "sha1": "4c01237867c47d1ddbba01d5d981b35f8462c61b"
+ },
+ "enfant": {
+  "file": "Fr-enfant.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Fr-enfant.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-enfant.ogg",
+  "sha1": "1ea924c492824023fa80a2d8654342e63ddead0e"
+ },
+ "est": {
+  "file": "Fr-est.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Fr-est.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-est.ogg",
+  "sha1": "b766c5c51f93fe179a7827a91ddebe48557a89fb"
+ },
+ "et": {
+  "file": "Fr-et.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Fr-et.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-et.ogg",
+  "sha1": "32a5d0cbbda065d4970ceb17d362a290f7216fdf"
+ },
+ "fait": {
+  "file": "LL-Q150 (fra)-LoquaxFR-fait.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/LL-Q150_%28fra%29-LoquaxFR-fait.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-fait.wav",
+  "sha1": "35b766ead770c72f11f388554dc00de55c350586"
+ },
+ "fer": {
+  "file": "Fr-fer.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Fr-fer.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-fer.ogg",
+  "sha1": "43042e6873fd436d16db3a1a21bcea57fc0b3d46"
+ },
+ "feu": {
+  "file": "Fr-feu.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Fr-feu.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-feu.ogg",
+  "sha1": "085a4df8dc7dff8aac1022b926b45c7bed823c51"
+ },
+ "feuillage": {
+  "file": "Fr-feuillage.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Fr-feuillage.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-feuillage.ogg",
+  "sha1": "9be383481858223d383ced1784465deaf8d470ad"
+ },
+ "feux": {
+  "file": "LL-Q150 (fra)-Roptat-feux.wav",
+  "speaker": "Speaker:  Roptat  \n Recorder:  Roptat",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/LL-Q150_%28fra%29-Roptat-feux.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Roptat-feux.wav",
+  "sha1": "267d7b18d127adfcdd9d7c6928b6042962fa96de"
+ },
+ "filles": {
+  "file": "LL-Q150 (fra)-0x010C-filles.wav",
+  "speaker": "Speaker:  0x010C  \n Recorder:  0x010C",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/LL-Q150_%28fra%29-0x010C-filles.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-0x010C-filles.wav",
+  "sha1": "658abda9a7582c6ab6f6a1a258962ef26f2de1a3"
+ },
+ "fleur": {
+  "file": "LL-Q150 (fra)-LoquaxFR-fleur.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/LL-Q150_%28fra%29-LoquaxFR-fleur.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-fleur.wav",
+  "sha1": "db8e08e76c3d915983cd1e9e89d9d056bcd06a85"
+ },
+ "frappons": {
+  "file": "LL-Q150 (fra)-Lyokoï-frappons.wav",
+  "speaker": "Speaker:  Lyokoï  \n Recorder:  Lyokoï",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/LL-Q150_%28fra%29-Lyoko%C3%AF-frappons.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lyoko%C3%AF-frappons.wav",
+  "sha1": "b6526eec55dfaeb04837a942d99aef59d17368ab"
+ },
+ "fronts": {
+  "file": "LL-Q150 (fra)-Roptat-fronts.wav",
+  "speaker": "Speaker:  Roptat  \n Recorder:  Roptat",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/LL-Q150_%28fra%29-Roptat-fronts.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Roptat-fronts.wav",
+  "sha1": "df12235aa966467497ba9f2d024b209590fcad1e"
+ },
+ "fuir": {
+  "file": "Fr-fuir.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Fr-fuir.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-fuir.ogg",
+  "sha1": "35cc9a38b4ebc99d2a7249384ce817eb13c8b69d"
+ },
+ "gloire": {
+  "file": "Fr-gloire.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Fr-gloire.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-gloire.ogg",
+  "sha1": "961cc201420e9c5248db48dab0cc0ab311885f37"
+ },
+ "grand": {
+  "file": "Fr-grand.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Fr-grand.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-grand.ogg",
+  "sha1": "28ac1f5b1350a01520a46a213770d405cebb74a5"
+ },
+ "heure": {
+  "file": "Fr-heure.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Fr-heure.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-heure.ogg",
+  "sha1": "074effd142cb91e836f353f0cb0b7f6034268804"
+ },
+ "heureux": {
+  "file": "Fr-heureux.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Fr-heureux.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-heureux.ogg",
+  "sha1": "669adc25b60d1017e2ad7f1562a82ee6d40f4a96"
+ },
+ "honneur": {
+  "file": "Fr-honneur.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Fr-honneur.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-honneur.ogg",
+  "sha1": "f979c1c6632935606aad51867c95c7b35e1ddc10"
+ },
+ "il": {
+  "file": "Fr-il.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Fr-il.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-il.ogg",
+  "sha1": "b670bb35c0d52e4216e1200517bbba6e71299b52"
+ },
+ "immense": {
+  "file": "Fr-immense.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Fr-immense.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-immense.ogg",
+  "sha1": "f6d16caadfa4ddaa5ce8c239f69b6ce960bab29d"
+ },
+ "infant": {
+  "file": "LL-Q150 (fra)-VictorDtmtc-infant.wav",
+  "speaker": "Speaker:  VictorDtmtc  \n Recorder:  VictorDtmtc",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/LL-Q150_%28fra%29-VictorDtmtc-infant.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-VictorDtmtc-infant.wav",
+  "sha1": "4c294b3fd6d3fa3c8da4f794ea311dfb55f0174d"
+ },
+ "infortuné": {
+  "file": "LL-Q150 (fra)-LoquaxFR-infortuné.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/LL-Q150_%28fra%29-LoquaxFR-infortun%C3%A9.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-infortun%C3%A9.wav",
+  "sha1": "9520a377f912bf20a189140f7e4f83f06dc9f929"
+ },
+ "innocence": {
+  "file": "LL-Q150 (fra)-VictorDtmtc-innocence.wav",
+  "speaker": "Speaker:  VictorDtmtc  \n Recorder:  VictorDtmtc",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/LL-Q150_%28fra%29-VictorDtmtc-innocence.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-VictorDtmtc-innocence.wav",
+  "sha1": "20f81e02fdb94c913db4e821a0af7a8de4949f75"
+ },
+ "inquisiteur": {
+  "file": "LL-Q150 (fra)-VictorDtmtc-inquisiteur.wav",
+  "speaker": "Speaker:  VictorDtmtc  \n Recorder:  VictorDtmtc",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/LL-Q150_%28fra%29-VictorDtmtc-inquisiteur.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-VictorDtmtc-inquisiteur.wav",
+  "sha1": "0c999cd6ff25c0973978932b2f5305a1058ca6f6"
+ },
+ "jamais": {
+  "file": "Fr-jamais.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Fr-jamais.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-jamais.ogg",
+  "sha1": "8995bf16a4756d904475ca21d5c10084ae9eaf2e"
+ },
+ "jeunes": {
+  "file": "LL-Q150 (fra)-Yug-jeunes.wav",
+  "speaker": "Speaker:  Yug  \n Recorder:  Yug",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/LL-Q150_%28fra%29-Yug-jeunes.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Yug-jeunes.wav",
+  "sha1": "bb3862364f6f237d776a1e260eb6b3d25ebca597"
+ },
+ "jour": {
+  "file": "Fr-jour.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Fr-jour.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-jour.ogg",
+  "sha1": "582fcf4643357eb956ca4308d6178f85e4797475"
+ },
+ "kil": {
+  "file": "LL-Q150 (fra)-LoquaxFR-kil.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/LL-Q150_%28fra%29-LoquaxFR-kil.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-kil.wav",
+  "sha1": "8ea87f7341e6ada43c5b376cffcffc782e710eda"
+ },
+ "la": {
+  "file": "Fr-la.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Fr-la.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-la.ogg",
+  "sha1": "076de972e3d341d5f1456d1c3b678e015b17999f"
+ },
+ "le": {
+  "file": "Fr-le.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Fr-le.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-le.ogg",
+  "sha1": "1df259c1b097a59d41ead5e85aab79dfd8926452"
+ },
+ "lente": {
+  "file": "LL-Q150 (fra)-Sartus85-lente.wav",
+  "speaker": "Speaker:  Sartus85  \n Recorder:  Sartus85",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/LL-Q150_%28fra%29-Sartus85-lente.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Sartus85-lente.wav",
+  "sha1": "29993d539997e21c8799937037e7fdc0b8b1f34f"
+ },
+ "les": {
+  "file": "Fr-les.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Fr-les.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-les.ogg",
+  "sha1": "a3509318f1b6ecd700cc3f31048e793bbeb0c0ff"
+ },
+ "leurs": {
+  "file": "LL-Q150 (fra)-Pamputt-leurs.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/LL-Q150_%28fra%29-Pamputt-leurs.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-leurs.wav",
+  "sha1": "6e528d5f7db4312e8f46422b363f144a52772002"
+ },
+ "lois": {
+  "file": "LL-Q150 (fra)-Eihel-lois.wav",
+  "speaker": "Speaker:  Eihel  \n Recorder:  Eihel",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0",
+  "name": "CC BY-SA 3.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/LL-Q150_%28fra%29-Eihel-lois.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Eihel-lois.wav",
+  "sha1": "273e3995930402f9ac68dffa8665b1c69fed4b54"
+ },
+ "lueurs": {
+  "file": "LL-Q150 (fra)-Eihel-lueurs.wav",
+  "speaker": "Speaker:  Eihel  \n Recorder:  Eihel",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0",
+  "name": "CC BY-SA 3.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/LL-Q150_%28fra%29-Eihel-lueurs.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Eihel-lueurs.wav",
+  "sha1": "500febc23a6d1c3ba70c3a80c5deeb0c41442b1f"
+ },
+ "lui": {
+  "file": "Fr-lui.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Fr-lui.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-lui.ogg",
+  "sha1": "a4ba0d9e26df607ebd18cf004249058b3219bdc4"
+ },
+ "main": {
+  "file": "Fr-main.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Fr-main.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-main.ogg",
+  "sha1": "1b8bee65f466c9491f447ba708683086d6d8d816"
+ },
+ "maison": {
+  "file": "LL-Q150 (fra)-LoquaxFR-maison.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/LL-Q150_%28fra%29-LoquaxFR-maison.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-maison.wav",
+  "sha1": "b4d3a650aefb44bec1fd2bae86de83dce9b26ea8"
+ },
+ "marbres": {
+  "file": "LL-Q150 (fra)-Lyokoï-marbres.wav",
+  "speaker": "Speaker:  Lyokoï  \n Recorder:  Lyokoï",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/LL-Q150_%28fra%29-Lyoko%C3%AF-marbres.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lyoko%C3%AF-marbres.wav",
+  "sha1": "07dc425939548053be49512f48424ca363c3f24f"
+ },
+ "marche": {
+  "file": "Fr-marche.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Fr-marche.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-marche.ogg",
+  "sha1": "6bc4bde596347f95a7327e3bbb3e7534ebee75de"
+ },
+ "monde": {
+  "file": "Fr-monde.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Fr-monde.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-monde.ogg",
+  "sha1": "f75fadc0ea018ea70dd0af6aac7de33116c4c37a"
+ },
+ "mort": {
+  "file": "Fr-mort.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Fr-mort.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-mort.ogg",
+  "sha1": "9ac8be27694fad916ef8d413df92dcc46d745023"
+ },
+ "mériter": {
+  "file": "Fr-mériter.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Fr-m%C3%A9riter.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-m%C3%A9riter.ogg",
+  "sha1": "cd4f01c2de0be49bd5c5e3598a8046d35ee5d221"
+ },
+ "nom": {
+  "file": "Fr-nom.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Fr-nom.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-nom.ogg",
+  "sha1": "a94e670051145b7def28049ed5aa83070f76660f"
+ },
+ "notre": {
+  "file": "Fr-notre.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Fr-notre.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-notre.ogg",
+  "sha1": "372c779b735bcd9231701ec25db65a42a9944eff"
+ },
+ "nous": {
+  "file": "Fr-nous.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Fr-nous.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-nous.ogg",
+  "sha1": "f743a143ab20b0f69f3237a8d0db38b5155fd37f"
+ },
+ "offense": {
+  "file": "LL-Q150 (fra)-Harmonide-offense.wav",
+  "speaker": "Speaker:  Harmonide  \n Recorder:  Harmonide",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/LL-Q150_%28fra%29-Harmonide-offense.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Harmonide-offense.wav",
+  "sha1": "3ae49705a95063db765a14d84fec6543e1c99b1a"
+ },
+ "ombre": {
+  "file": "Fr-ombre.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Fr-ombre.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-ombre.ogg",
+  "sha1": "35cf935703424dab66ac99a266b33e8120fde342"
+ },
+ "on": {
+  "file": "Fr-on.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Fr-on.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-on.ogg",
+  "sha1": "51aafc52a5634584f123df05dec19e4fb2d1d7d3"
+ },
+ "orgueil": {
+  "file": "Fr-orgueil.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Fr-orgueil.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-orgueil.ogg",
+  "sha1": "fc7eaac94fbfba477c5319767f466aaf3aa2e184"
+ },
+ "ouvre": {
+  "file": "LL-Q150 (fra)-Pamputt-ouvre.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/LL-Q150_%28fra%29-Pamputt-ouvre.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-ouvre.wav",
+  "sha1": "2eb0da9634493e4d5a102863113d50e3e9f16cdd"
+ },
+ "ouvrez": {
+  "file": "LL-Q150 (fra)-Pamputt-ouvrez.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/LL-Q150_%28fra%29-Pamputt-ouvrez.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-ouvrez.wav",
+  "sha1": "0c86fdf1275aa9e65ccc94bd3f1035d977508ea1"
+ },
+ "pardonner": {
+  "file": "Fr-pardonner.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Fr-pardonner.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-pardonner.ogg",
+  "sha1": "6a4eb02944b13eaec80194a7fe4f42b07fc6e43e"
+ },
+ "parmi": {
+  "file": "Fr-parmi.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Fr-parmi.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-parmi.ogg",
+  "sha1": "8f5261810bd21ce6c3cbcf5bc05727f4aea20e0d"
+ },
+ "partout": {
+  "file": "Fr-partout.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Fr-partout.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-partout.ogg",
+  "sha1": "a391fddbb0272db73b54f22b82f9d9f6be5ac525"
+ },
+ "peuple": {
+  "file": "Fr-peuple.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Fr-peuple.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-peuple.ogg",
+  "sha1": "030cfabba4fc0cc452906c6488bd88c64fb3798c"
+ },
+ "peut": {
+  "file": "LL-Q150 (fra)-LoquaxFR-peut.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/LL-Q150_%28fra%29-LoquaxFR-peut.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-peut.wav",
+  "sha1": "9d1d638f1e4a11bb37a190fec42f4f6afc4db685"
+ },
+ "pin": {
+  "file": "Fr-pin.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Fr-pin.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-pin.ogg",
+  "sha1": "207fc38659027c32f8abd9486e16d1fa234e52ca"
+ },
+ "pins": {
+  "file": "LL-Q150 (fra)-Lyokoï-pins.wav",
+  "speaker": "Speaker:  Lyokoï  \n Recorder:  Lyokoï",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/LL-Q150_%28fra%29-Lyoko%C3%AF-pins.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lyoko%C3%AF-pins.wav",
+  "sha1": "017d2e430a65b34a251db74400b18d6c7e513e41"
+ },
+ "pitié": {
+  "file": "Fr-pitié.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Fr-piti%C3%A9.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-piti%C3%A9.ogg",
+  "sha1": "a1bb4b13bdd466f03cf61b3601318eeae45a0598"
+ },
+ "plein": {
+  "file": "Fr-plein.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Fr-plein.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-plein.ogg",
+  "sha1": "6e1ee94f5c3df561f6871ac166ea3ba10cf059c1"
+ },
+ "pleurs": {
+  "file": "LL-Q150 (fra)-0x010C-pleurs.wav",
+  "speaker": "Speaker:  0x010C  \n Recorder:  0x010C",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/LL-Q150_%28fra%29-0x010C-pleurs.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-0x010C-pleurs.wav",
+  "sha1": "69b2adc171ebc6f48cdbb32fad301daae87c6444"
+ },
+ "plu": {
+  "file": "LL-Q150 (fra)-WikiLucas00-plu.wav",
+  "speaker": "Speaker:  WikiLucas00  \n Recorder:  WikiLucas00",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/LL-Q150_%28fra%29-WikiLucas00-plu.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-WikiLucas00-plu.wav",
+  "sha1": "174accef972a298fb7e6db4b035886c722451684"
+ },
+ "plus": {
+  "file": "LL-Q150 (fra)-LoquaxFR-plus.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/LL-Q150_%28fra%29-LoquaxFR-plus.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-plus.wav",
+  "sha1": "a45c4d052a46505da04fbc602ca74f558494514b"
+ },
+ "portes": {
+  "file": "LL-Q150 (fra)-Pamputt-portes.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/LL-Q150_%28fra%29-Pamputt-portes.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-portes.wav",
+  "sha1": "21f3c9632541daec2c04674fe0a254d2ec2140d8"
+ },
+ "posa": {
+  "file": "LL-Q150 (fra)-Lyokoï-posa.wav",
+  "speaker": "Speaker:  Lyokoï  \n Recorder:  Lyokoï",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/LL-Q150_%28fra%29-Lyoko%C3%AF-posa.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lyoko%C3%AF-posa.wav",
+  "sha1": "45535d8a10d6542ddd03f0c493d27b6fc0bac6b3"
+ },
+ "pour": {
+  "file": "Fr-pour.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Fr-pour.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-pour.ogg",
+  "sha1": "7e403ea2bd02c40bdb300b5ae4a47c61630f857b"
+ },
+ "prenez": {
+  "file": "Fr-Paris--prenez.ogg",
+  "speaker": "Jjackoti",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0",
+  "name": "CC BY-SA 3.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Fr-Paris--prenez.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-Paris--prenez.ogg",
+  "sha1": "732b8253ed6bf9e79a4e578277eea1f1563680aa"
+ },
+ "princesse": {
+  "file": "Fr-princesse.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Fr-princesse.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-princesse.ogg",
+  "sha1": "101b81cbc3599f6777324d839b0a46c8720c8cd8"
+ },
+ "puissant": {
+  "file": "Fr-puissant.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Fr-puissant.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-puissant.ogg",
+  "sha1": "97b36a28f013c5f3322a0ac00d4e1401d7967966"
+ },
+ "quand": {
+  "file": "Fr-quand.ogg",
+  "speaker": "Xic667",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Fr-quand.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-quand.ogg",
+  "sha1": "aee0204738b1d00635e52df34cfadd4f512c5a48"
+ },
+ "quelle": {
+  "file": "Fr-quelle.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Fr-quelle.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-quelle.ogg",
+  "sha1": "02cbea1a70440f3430ce86c4d6f670eb1e2aec88"
+ },
+ "qui": {
+  "file": "LL-Q150 (fra)-LoquaxFR-qui.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/LL-Q150_%28fra%29-LoquaxFR-qui.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-qui.wav",
+  "sha1": "0910f54ca44d032bafeb83c19ecdc7d92305cd5b"
+ },
+ "reine": {
+  "file": "Fr-reine.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Fr-reine.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-reine.ogg",
+  "sha1": "41545e43351f3cbff23dcc5ee1be0dc1c8440bdb"
+ },
+ "rempart": {
+  "file": "LL-Q150 (fra)-DSwissK-rempart.wav",
+  "speaker": "Speaker:  DSwissK  \n Recorder:  DSwissK",
+  "license": "https://creativecommons.org/licenses/by/4.0",
+  "name": "CC BY 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/LL-Q150_%28fra%29-DSwissK-rempart.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-DSwissK-rempart.wav",
+  "sha1": "3e4adee85fbd11ad1accea2e686efea76079989c"
+ },
+ "rendez": {
+  "file": "LL-Q150 (fra)-Pamputt-rendez.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/LL-Q150_%28fra%29-Pamputt-rendez.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-rendez.wav",
+  "sha1": "de29deab8492cfff779a1fc8c8b1290891b4319a"
+ },
+ "roi": {
+  "file": "Fr-roi.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Fr-roi.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-roi.ogg",
+  "sha1": "574115d6f0fec1406c99a76b68d1f3d07b271b8c"
+ },
+ "rois": {
+  "file": "LL-Q150 (fra)-0x010C-rois.wav",
+  "speaker": "Speaker:  0x010C  \n Recorder:  0x010C",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/LL-Q150_%28fra%29-0x010C-rois.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-0x010C-rois.wav",
+  "sha1": "510036179b47010b88b14f4a578d8b1e10ca4e7e"
+ },
+ "sa": {
+  "file": "Fr-sa.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Fr-sa.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-sa.ogg",
+  "sha1": "50d8049218a0eef295ff6179fa2ccfac0c8a6146"
+ },
+ "sacrées": {
+  "file": "LL-Q150 (fra)-Le Commissaire-sacrées.wav",
+  "speaker": "Speaker:  Le Commissaire  \n Recorder:  Le Commissaire",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/LL-Q150_%28fra%29-Le_Commissaire-sacr%C3%A9es.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Le_Commissaire-sacr%C3%A9es.wav",
+  "sha1": "3e1483e3b790e4f4120cb96e75bbe502466dabe0"
+ },
+ "sait": {
+  "file": "LL-Q150 (fra)-Pamputt-sait.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/LL-Q150_%28fra%29-Pamputt-sait.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-sait.wav",
+  "sha1": "31f1504555c0b866c55488539a7ab155912c76b4"
+ },
+ "seigneur": {
+  "file": "Fr-seigneur.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Fr-seigneur.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-seigneur.ogg",
+  "sha1": "241b4f6f6907d27a7fda96e7f58641ea0c674d9b"
+ },
+ "ses": {
+  "file": "LL-Q150 (fra)-0x010C-ses.wav",
+  "speaker": "Speaker:  0x010C  \n Recorder:  0x010C",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/LL-Q150_%28fra%29-0x010C-ses.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-0x010C-ses.wav",
+  "sha1": "ea34bec48957f7a3e9d896f536629372c64befd5"
+ },
+ "silence": {
+  "file": "Fr-silence.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Fr-silence.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-silence.ogg",
+  "sha1": "35258b21b22aaf62a12f55ef998ea24eab9d592a"
+ },
+ "sire": {
+  "file": "LL-Q150 (fra)-Roptat-sire.wav",
+  "speaker": "Speaker:  Roptat  \n Recorder:  Roptat",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/LL-Q150_%28fra%29-Roptat-sire.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Roptat-sire.wav",
+  "sha1": "7efa6e23d89470897400bd9695395f0bd338d5ad"
+ },
+ "son": {
+  "file": "Fr-son.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Fr-son.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-son.ogg",
+  "sha1": "271b84b9a6a61918fb5fba26670e2948b1b74cc3"
+ },
+ "sont": {
+  "file": "LL-Q150 (fra)-Lyokoï-sont.wav",
+  "speaker": "Speaker:  Lyokoï  \n Recorder:  Lyokoï",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/LL-Q150_%28fra%29-Lyoko%C3%AF-sont.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lyoko%C3%AF-sont.wav",
+  "sha1": "74f1cf716f097750460a15d9b6c5e797596b5de6"
+ },
+ "source": {
+  "file": "Fr-source.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Fr-source.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-source.ogg",
+  "sha1": "712d4761ad162afb1ac68a92245301e8958bf7fd"
+ },
+ "sous": {
+  "file": "Fr-sous.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Fr-sous.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-sous.ogg",
+  "sha1": "052cb12c5dd2cd0e14412829a1346747cf3e5e98"
+ },
+ "souveraine": {
+  "file": "LL-Q150 (fra)-Bananax47-souveraine.wav",
+  "speaker": "Speaker:  Bananax47  \n Recorder:  Bananax47",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/LL-Q150_%28fra%29-Bananax47-souveraine.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Bananax47-souveraine.wav",
+  "sha1": "4f9be65e5abb99603360e4a53b088e82f3712a2c"
+ },
+ "suivrons": {
+  "file": "LL-Q150 (fra)-Pamputt-suivrons.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/LL-Q150_%28fra%29-Pamputt-suivrons.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-suivrons.wav",
+  "sha1": "c26be175136bdfed1c0c2939278d68a5a54e9c74"
+ },
+ "sur": {
+  "file": "LL-Q150 (fra)-LoquaxFR-sur.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/LL-Q150_%28fra%29-LoquaxFR-sur.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-sur.wav",
+  "sha1": "58e2735014ae023dd4b5288ddcfac6e0bb369a4b"
+ },
+ "tente": {
+  "file": "Fr-tente.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Fr-tente.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-tente.ogg",
+  "sha1": "07a5cc4ebc93596bfcf5ac22d5ea4f7e0e6f6550"
+ },
+ "tisser": {
+  "file": "Fr-tisser.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Fr-tisser.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-tisser.ogg",
+  "sha1": "0ce4e2136537c96d1e235428de07e87b90b1cf46"
+ },
+ "toi": {
+  "file": "Fr-toi.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Fr-toi.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-toi.ogg",
+  "sha1": "48d34cede5e4c099cdb97bbcc0f8252c07e9581b"
+ },
+ "tous": {
+  "file": "Fr-tous.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Fr-tous.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-tous.ogg",
+  "sha1": "ff7b100e7e3fce4bad6f20a6db8dc3522d0886ad"
+ },
+ "traînant": {
+  "file": "LL-Q150 (fra)-VictorDtmtc-traînant.wav",
+  "speaker": "Speaker:  VictorDtmtc  \n Recorder:  VictorDtmtc",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/LL-Q150_%28fra%29-VictorDtmtc-tra%C3%AEnant.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-VictorDtmtc-tra%C3%AEnant.wav",
+  "sha1": "8d2c8716e3e49d4b4f56419daf7f84126d020ff7"
+ },
+ "trembler": {
+  "file": "Fr-trembler.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Fr-trembler.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-trembler.ogg",
+  "sha1": "c9ec498cd09d4867569e01f8cdbc6595ad147857"
+ },
+ "un": {
+  "file": "Fr-un.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Fr-un.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-un.ogg",
+  "sha1": "633c40d0f5475bd1a0041c35e09fad295faa01bc"
+ },
+ "va": {
+  "file": "Fr-Paris--va.ogg",
+  "speaker": "Jjackoti",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0",
+  "name": "CC BY-SA 3.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Fr-Paris--va.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-Paris--va.ogg",
+  "sha1": "c9568aeb74f83ec869a1912b638df0631a9f08fe"
+ },
+ "vengeur": {
+  "file": "LL-Q150 (fra)-Lyokoï-vengeur.wav",
+  "speaker": "Speaker:  Lyokoï  \n Recorder:  Lyokoï",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/LL-Q150_%28fra%29-Lyoko%C3%AF-vengeur.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Lyoko%C3%AF-vengeur.wav",
+  "sha1": "b75ac31057e7b99179d0f69a414a9be7a5bb1e2a"
+ },
+ "vivra": {
+  "file": "LL-Q150 (fra)-Pamputt-vivra.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/LL-Q150_%28fra%29-Pamputt-vivra.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-vivra.wav",
+  "sha1": "b972eab066c0d4de961eec6bcd466250ad6f098a"
+ },
+ "voiles": {
+  "file": "LL-Q150 (fra)-Poslovitch-voiles.wav",
+  "speaker": "Speaker:  Poslovitch  \n Recorder:  Poslovitch",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/LL-Q150_%28fra%29-Poslovitch-voiles.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Poslovitch-voiles.wav",
+  "sha1": "fa5d501846981ee1a7f1b94b72de87b5eb1e32ea"
+ },
+ "votre": {
+  "file": "LL-Q150 (fra)-0x010C-votre.wav",
+  "speaker": "Speaker:  0x010C  \n Recorder:  0x010C",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/LL-Q150_%28fra%29-0x010C-votre.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-0x010C-votre.wav",
+  "sha1": "c568b189daa8986a09926fd68b8c5af774cfd924"
+ },
+ "vous": {
+  "file": "Fr-vous.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Fr-vous.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-vous.ogg",
+  "sha1": "f354ea92c9fd89e0c1cd4333ce7281f8a40b7cf5"
+ },
+ "voûte": {
+  "file": "Fr-voûte.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Fr-vo%C3%BBte.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-vo%C3%BBte.ogg",
+  "sha1": "5b05d5e4233e13637865ac16d5df5c735fecacec"
+ },
+ "vénérer": {
+  "file": "Fr-vénérer.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Fr-v%C3%A9n%C3%A9rer.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-v%C3%A9n%C3%A9rer.ogg",
+  "sha1": "87e411ed02e2456963e23f40711fa201c0b5889c"
+ },
+ "vœu": {
+  "file": "Fr-vœu.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Fr-v%C5%93u.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-v%C5%93u.ogg",
+  "sha1": "2e97b97768cea521cbcde418c924903c6bc4312f"
+ },
+ "yeux": {
+  "file": "Fr-yeux.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Fr-yeux.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-yeux.ogg",
+  "sha1": "58542e0d08e4756e9e22bb86f2212d638d6ff2be"
+ },
+ "à": {
+  "file": "Fr-à.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Fr-%C3%A0.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-%C3%A0.ogg",
+  "sha1": "7badda2856e7cf277704683c4302b29fb80cad5a"
+ },
+ "éclat": {
+  "file": "Fr-éclat.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Fr-%C3%A9clat.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-%C3%A9clat.ogg",
+  "sha1": "31f6520af4028d5cb6398d16f5cc0c4618cd5b80"
+ },
+ "écouter": {
+  "file": "Fr-écouter.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Fr-%C3%A9couter.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-%C3%A9couter.ogg",
+  "sha1": "eb828f4086d19982268cd300a98537f03b6856c5"
+ },
+ "écoutez": {
+  "file": "LL-Q150 (fra)-LoquaxFR-écoutez.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/LL-Q150_%28fra%29-LoquaxFR-%C3%A9coutez.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-%C3%A9coutez.wav",
+  "sha1": "7aea91b35834677432cc0d79b4d159ad351ed3aa"
+ },
+ "étendez": {
+  "file": "LL-Q150 (fra)-DenisdeShawi-étendez.wav",
+  "speaker": "Speaker:  DenisdeShawi  \n Recorder:  DenisdeShawi",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/LL-Q150_%28fra%29-DenisdeShawi-%C3%A9tendez.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-DenisdeShawi-%C3%A9tendez.wav",
+  "sha1": "1f97337b767056f46993584aa36319596a79a9cd"
+ },
+ "éternité": {
+  "file": "Fr-éternité.ogg",
+  "speaker": "Vion Nicolas",
+  "license": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+  "name": "CC BY 2.0 fr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Fr-%C3%A9ternit%C3%A9.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fr-%C3%A9ternit%C3%A9.ogg",
+  "sha1": "424c5ef75462020a117bc3c4401eb74e272803ba"
+ },
+ "étoiles": {
+  "file": "LL-Q150 (fra)-Pamputt-étoiles.wav",
+  "speaker": "Speaker:  Pamputt  \n Recorder:  Pamputt",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "name": "CC0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/LL-Q150_%28fra%29-Pamputt-%C3%A9toiles.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Pamputt-%C3%A9toiles.wav",
+  "sha1": "f0fa69220988d5112d9120a935ea9c226f3578ef"
+ },
+ "ô": {
+  "file": "LL-Q150 (fra)-LoquaxFR-ô.wav",
+  "speaker": "Speaker:  LoquaxFR  \n Recorder:  LoquaxFR",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0",
+  "name": "CC BY-SA 4.0",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/LL-Q150_%28fra%29-LoquaxFR-%C3%B4.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-%C3%B4.wav",
+  "sha1": "e70dee50137d43b1a8f6afeb767c550830141eda"
+ }
+}
