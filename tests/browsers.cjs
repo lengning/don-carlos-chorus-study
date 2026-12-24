@@ -27,7 +27,20 @@ function disconnect(){
 // Test the iOS code path, including a start event without audible output.
 // Emulation verifies user actions and voice selection, never a physical speaker.
 async function recordedFrench(page,name,gesture='tap'){
- const press=selector=>page.locator(selector).first()[gesture]();
+ let step='';
+ const press=selector=>{step=selector;return page.locator(selector).first()[gesture]()};
+ // Only inspect the dedicated, isolated CI null sink. Never capture a microphone.
+ let meter=null,peak=0,loud=0;
+ if(process.env.GITHUB_ACTIONS==='true'&&process.platform==='linux'){
+  meter=require('node:child_process').spawn('parec',['--raw','-d','rehearsal.monitor','--rate=24000','--format=s16le','--channels=1','--latency-msec=40']);
+  meter.stdout.on('data',block=>{
+   for(let i=0;i<block.length-1;i+=2){
+    const sample=Math.abs(block.readInt16LE(i));
+    peak=Math.max(peak,sample);if(sample>300)loud++;
+   }
+  });
+  meter.stderr.on('data',data=>console.error('Output meter',String(data)));
+ }
  const playingAudio=()=>page.waitForFunction(()=>shortPlayer&&shortPlayer.media&&shortPlayer.media.currentTime>.045&&!shortPlayer.media.muted,null,{timeout:8500});
  try{
   await page.waitForFunction(()=>!!wordBank,null,{timeout:9000});
@@ -36,6 +49,13 @@ async function recordedFrench(page,name,gesture='tap'){
   await press('[data-play="all"]');
   await page.waitForFunction(()=>wholeSpeech&&wholeSpeech.recording&&wholeSpeech.recording.clips&&speechPosition(wholeSpeech)>.16);
   assert(await page.evaluate(()=>!shortPlayer&&wholeSpeech.recording.media.src.startsWith('blob:')&&!wholeSpeech.recording.media.muted&&wholeSpeech.recording.media.volume>0));
+  if(meter){
+   await page.waitForFunction(()=>speechPosition(wholeSpeech)>.45);
+   peak=loud=0;
+   await page.waitForFunction(()=>speechPosition(wholeSpeech)>1.65);
+   console.log(name,'MP3 output on virtual speaker, peak',peak,'active samples',loud);
+   assert(peak>1000&&loud>250,'MP3 speaker signal was silent');
+  }
   await press('#floatingPlay');
   const at=await page.evaluate(()=>speechPosition(wholeSpeech));
   assert(await page.evaluate(()=>!wholeSpeech.running&&wholeSpeech.recording.media.paused));
@@ -57,8 +77,8 @@ async function recordedFrench(page,name,gesture='tap'){
   await page.selectOption('#jump','0');
   console.log(name,'PASS: default MP3, native playback, pause, seek +/- 5s, resume, line, vocabulary, glossary');
  }catch(e){
-  console.error(name,'MP3 issue',await page.evaluate(()=>({wordMode,loaded:!!wordBank,wordFailed,playing,whole:!!wholeSpeech,toast:document.querySelector('#toast').textContent})));throw e;
- }
+  console.error(name,'MP3 issue at',step,await page.evaluate(()=>({wordMode,loaded:!!wordBank,wordFailed,playing,whole:!!wholeSpeech,toast:document.querySelector('#toast').textContent})).catch(()=>'<closed>'));throw e;
+ }finally{if(meter)meter.kill()}
 }
 async function iphoneSpeech(browser,name,errors){
  const ctx=await browser.newContext({
@@ -172,7 +192,10 @@ async function check(engine,name){
    }
   }
   await page.setViewportSize({width:375,height:667});
+  console.log(name,'layout stress complete');
+  await page.reload();await page.waitForSelector('html.ready');
   await recordedFrench(page,name);
+  await page.locator('[data-lang="en"]').click();
   await page.selectOption('#pronunciation','system');
   await page.locator('[data-play="all"]').tap();
   await page.waitForSelector('#speechStatus');

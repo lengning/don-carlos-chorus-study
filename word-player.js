@@ -65,7 +65,14 @@ function clipNotice(list){
 }
 function clipFile(list){
  if(!wordBank||!list.clips.length)throw Error('Missing MP3');
- return new Blob(list.clips.map(([start,size])=>wordBank.subarray(start,start+size)),{type:'audio/mpeg'});
+ // Use a single backing store, including on devices that seek with range reads.
+ const packed=new Uint8Array(list.clips.reduce((n,clip)=>n+clip[1],0));
+ let cursor=0;
+ for(const [start,size] of list.clips){
+  packed.set(wordBank.subarray(start,start+size),cursor);
+  cursor+=size;
+ }
+ return new Blob([packed.buffer],{type:'audio/mpeg'});
 }
 function wordStatus(){
  const status=$('wordStatus'),retry=$('wordRetry');
