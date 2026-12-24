@@ -44,7 +44,7 @@ async function recordedFrench(page,name,gesture='tap'){
  const playingAudio=()=>page.waitForFunction(()=>shortPlayer&&shortPlayer.media&&shortPlayer.media.currentTime>.045&&!shortPlayer.media.muted,null,{timeout:8500});
  try{
   await page.waitForFunction(()=>!!wordBank,null,{timeout:9000});
-  const format=name.startsWith('webkit')&&process.platform==='linux'?'wav':'mp3';
+  const format='mp3';
   assert.equal(await page.inputValue('#pronunciation'),format);
   console.log(name,'MP3 support',await page.evaluate(()=>new Audio().canPlayType('audio/mpeg')));
   await press('#wordTest');await playingAudio();

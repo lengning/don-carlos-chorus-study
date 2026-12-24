@@ -38,7 +38,7 @@ jobs:
           node tests/device-piano.cjs
       - name: Install isolated browser tests
         run: |
-          npm install --no-save --ignore-scripts playwright@1.56.1
+          npm install --no-save --ignore-scripts playwright@1.66.1 || npm install --no-save --ignore-scripts playwright@1.56.1
           npx --no-install playwright install --with-deps ${{ matrix.install }}
       - name: Provide a headless Linux audio output
         if: runner.os == 'Linux'
@@ -49,6 +49,4 @@ jobs:
           pactl set-default-sink rehearsal
           gst-launch-1.0 -q filesrc location=audio/bonjour.mp3 ! decodebin ! audioconvert ! audioresample ! pulsesink
       - name: Exercise the dashboard
-        env:
-          GST_PLUGIN_FEATURE_RANK: "mpg123audiodec:MAX,avdec_mp3float:NONE,avdec_mp3:NONE"
         run: node tests/browsers.cjs ${{ matrix.engine }}

@@ -25,11 +25,7 @@ const wordParts={'ouvrezvous':'ouvrez-vous','ouvretoi':'ouvre-toi','rendeznous':
 const headwords={'l’accompagne':'accompagne','d’allégresse':'allégresse'};
 const mp3Version='20261224-14';
 function defaultContainer(){
- try{
-  // WebKitGTK on Linux can stall in its compressed-audio decoder. Apple
-  // devices use native MP3 by default. Allow an explicit choice on any OS.
-  if((/^Linux/.test(navigator.platform)&&/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent))||!new Audio().canPlayType('audio/mpeg'))return 'wav';
- }catch(e){}
+ try{if(!new Audio().canPlayType('audio/mpeg'))return 'wav'}catch(e){}
  return 'mp3';
 }
 let pronunciation=read('pronunciation',defaultContainer());
@@ -136,7 +132,7 @@ function releaseClipAudio(media){
  media.onended=media.onpause=media.onerror=media.onplaying=media.ontimeupdate=media.onloadedmetadata=null;
  media.pause();
  const old=media.src;
- media.removeAttribute('src');
+ media.removeAttribute('src');media.load();
  if(old.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(old),1500);
 }
 function newClipAudio(list){
@@ -144,8 +140,9 @@ function newClipAudio(list){
  const media=dictionaryPlayer||(dictionaryPlayer=new Audio());
  media.preload='auto';media.setAttribute('playsinline','');
  media.muted=false;media.preservesPitch=true;
+ media.defaultPlaybackRate=rate;
  media.src=URL.createObjectURL(clipFile(list));
- media.defaultPlaybackRate=rate;media.playbackRate=rate;
+ if(media.playbackRate!==rate)media.playbackRate=rate;
  return media;
 }
 function releaseWordPlayer(){

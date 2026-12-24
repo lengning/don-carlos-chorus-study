@@ -299,7 +299,7 @@ function startRecording(key){
   const position=key.position;
   if(media.readyState>0)media.currentTime=position;
   else media.onloadedmetadata=()=>{if(valid()&&position>0)media.currentTime=position};
-  media.defaultPlaybackRate=rate;media.playbackRate=rate;
+  if(media.playbackRate!==rate)media.playbackRate=rate;
   const result=media.play();if(result&&result.catch)result.catch(fail);
  }catch(e){fail(e)}
 }
