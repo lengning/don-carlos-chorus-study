@@ -1,13 +1,13 @@
 // Scope all reads, writes and cleanup to this dashboard on the shared Pages origin.
-const version='20261224-14';
+const version='20261225-15';
 const root=self.registration.scope;
 const prefix='dc-chorus:'+root+':';
 const cacheName=prefix+version;
 const absolute=path=>new URL(path,root).href;
 const index=absolute('index.html');
-const assets=['style.css','data.js','localized-data.js','ui.js','music-data.js','score-repeats.js','app.js','playback.js','word-index.js','word-player.js','audio/words.mp3','audio/words.wav','piano-media.js','music.js']
+const assets=['style.css','data.js','localized-data.js','ui.js','music-data.js','score-repeats.js','app.js','playback.js','word-index.js','word-player.js','audio/words.mp3','audio/words.wav','audio/single.mp3','audio/single.wav','audio/credits.html','audio/bonjour.mp3','piano-media.js','music.js']
  .map(path=>absolute(path+'?v='+version));
-assets.push(absolute('reader.html'),absolute('audio/bonjour.mp3'),absolute('audio/credits.html'));
+assets.push(absolute('reader.html'));
 for(const note of ['C4','G4','D5','A5']){
  for(const ext of ['mp3','wav'])assets.push(absolute('audio/piano-'+note+'.'+ext));
 }

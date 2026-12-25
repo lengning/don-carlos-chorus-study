@@ -46,6 +46,8 @@ async function recordedFrench(page,name,gesture='tap'){
   await page.waitForFunction(()=>!!wordBank,null,{timeout:9000});
   const format='mp3';
   assert.equal(await page.inputValue('#pronunciation'),format);
+  assert.equal(await page.locator('#soloVoice').getAttribute('aria-pressed'),'true');
+  assert(await page.evaluate(()=>oneSpeaker&&wordBank.byteLength===soloSize));
   console.log(name,'MP3 support',await page.evaluate(()=>new Audio().canPlayType('audio/mpeg')));
   await press('#wordTest');await playingAudio();
   await press('[data-play="all"]');
@@ -73,14 +75,27 @@ async function recordedFrench(page,name,gesture='tap'){
   await press('.vocab-actions button');await playingAudio();
   await page.waitForFunction(()=>!shortPlayer&&playing===null,null,{timeout:7000});
   await page.selectOption('#jump','glossary');
+  assert.equal(await page.locator('#glossaryRows .only-ipa').count(),51);
+  assert.equal(await page.locator('#glossaryRows button:enabled').count(),106);
+  assert.equal(await page.locator('#glossaryRows .base-form').count(),0);
+  await page.locator('#glossarySearch').fill('maison');
+  assert(await page.locator('[data-say="maison"]').isDisabled());
+  await press('#mixVoice');
+  await page.waitForFunction(()=>!oneSpeaker&&wordBank&&wordBank.byteLength===wordBankSize);
+  assert.equal(await page.inputValue('#glossarySearch'),'maison');
+  await press('[data-say="maison"]');await playingAudio();
+  await page.locator('#glossarySearch').fill('');
   assert.equal(await page.locator('#glossaryRows .only-ipa').count(),2);
   assert.equal(await page.locator('#glossaryRows .base-form').count(),2);
+  await press('#soloVoice');
+  await page.waitForFunction(()=>oneSpeaker&&wordBank&&wordBank.byteLength===soloSize);
+  assert(await page.evaluate(()=>!shortPlayer&&!playing&&clipList('maison').cues[0].gap));
   await press('[data-say="immense"]');await playingAudio();
   await page.selectOption('#jump','0');
   console.log(name,'PASS: default',format,'native playback, pause, seek +/- 5s, resume, line, vocabulary, glossary');
   if(format==='mp3'){
    await page.selectOption('#pronunciation','wav');
-   await page.waitForFunction(()=>!!wordBank);
+   await page.waitForFunction(()=>oneSpeaker&&wordBank&&wordBank.byteLength===44+6*soloSize);
    await press('.line-play');await playingAudio();
    await page.selectOption('#pronunciation','mp3');
    await page.waitForFunction(()=>!!wordBank);
@@ -315,7 +330,13 @@ async function check(engine,name){
    await other.locator('[data-play="all"]').click();
    await other.waitForFunction(()=>wholeSpeech&&wholeSpeech.recording&&speechPosition(wholeSpeech)>.1,null,{timeout:7500});
    await other.locator('#floatingClose').click();
-   console.log(name,'offline reload, MP3 and piano cache OK (origin stopped)');
+   await other.locator('#mixVoice').click();
+   await other.waitForFunction(()=>!oneSpeaker&&wordBank&&wordBank.byteLength===wordBankSize);
+   await other.reload({waitUntil:'domcontentloaded'});
+   await other.waitForFunction(()=>!oneSpeaker&&wordBank&&wordBank.byteLength===wordBankSize);
+   await other.locator('#soloVoice').click();
+   await other.waitForFunction(()=>oneSpeaker&&wordBank&&wordBank.byteLength===soloSize);
+   console.log(name,'offline reload, both voice sets, saved preference and piano cache OK (origin stopped)');
    await ready();
   }
   assert.deepEqual(errors,[]);

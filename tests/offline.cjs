@@ -50,7 +50,7 @@ function get(url,mode='cors',method='GET',headers={}){
  assert.equal(get(root+'index.html?check=1234'),undefined,'version check requires a live response');
  const scripts=Array.from(index.matchAll(/(?:href|src)="([^"]+\.(?:js|css)\?[^"]*)"/g),m=>m[1]);
  assert(scripts.length>=10);
- for(const resource of [...scripts,'reader.html','audio/words.mp3?v='+release,'audio/words.wav?v='+release,'audio/credits.html','audio/bonjour.mp3',...['G4','A5','C4','D5'].flatMap(p=>['wav','mp3'].map(ext=>'audio/piano-'+p+'.'+ext))]){
+ for(const resource of [...scripts,'reader.html','audio/words.mp3?v='+release,'audio/words.wav?v='+release,'audio/single.mp3?v='+release,'audio/single.wav?v='+release,'audio/credits.html?v='+release,'audio/bonjour.mp3?v='+release,...['G4','A5','C4','D5'].flatMap(p=>['wav','mp3'].map(ext=>'audio/piano-'+p+'.'+ext))]){
   const res=await get(root+resource);
   assert(res&&res.ok,resource+' must be available offline');
   assert.deepEqual(Buffer.from(await res.arrayBuffer()),fs.readFileSync(path.join(base,resource.split('?')[0])));
