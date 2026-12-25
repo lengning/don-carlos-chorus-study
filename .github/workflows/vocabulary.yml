@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check availability of CC BY French words in the transcript index
-        run: python3 -u tools/dictionary-examples.py
+        run: python3 -u tools/dictionary-reader.py
       - name: Save matching references for review
         uses: actions/upload-artifact@v4
         with:
