@@ -6,11 +6,17 @@ permissions:
   contents: read
 jobs:
   vocabulary:
-    timeout-minutes: 14
+    timeout-minutes: 12
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check the live dashboard and both sets of recordings
-        run: python3 -u tools/check-live.py
+      - name: Locate open recordings and check permissions
+        run: python3 -u tools/check-dictionary.py
+      - name: Save credited dictionary recordings for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: pronunciation
+          path: vocabulary/
+          retention-days: 1
