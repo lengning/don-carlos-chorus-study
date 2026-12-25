@@ -6,17 +6,11 @@ permissions:
   contents: read
 jobs:
   vocabulary:
-    timeout-minutes: 12
+    timeout-minutes: 14
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check open French recordings for the remaining proper name
-        run: python3 -u tools/name-check.py
-      - name: Save matching references for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: pronunciation
-          path: vocabulary/
-          retention-days: 1
+      - name: Check the live dashboard and both speakers in all three modes
+        run: python3 -u tools/check-live.py
