@@ -1,5 +1,5 @@
 """Find existing, freely licensed recordings of individual French dictionary words."""
-import json, os, re, html, time, urllib.request, urllib.parse, urllib.error
+import pathlib, json, os, re, html, time, urllib.request, urllib.parse, urllib.error
 from pathlib import Path
 from collections import defaultdict
 target=Path('vocabulary')
@@ -97,9 +97,50 @@ print('license',' '.join(lic)[:350])
 assert any('4.0' in t for t in lic)
 
 examples=[]
+readings={}
+need={"toi","vous","ouvre toi","ouvrez vous","rendez nous","étendez","qu'il","d'un","arbres","suivrons","brille","l'ombre","va","chantons","votre","infortuné"}
 for part in ['train','test','dev']:
  for row in fetch(part+'/transcripts.txt'):
+  if row.startswith('1840_'):
+   key,txt=row.lower().replace("’","'").replace("-"," ").split(maxsplit=1)
+   for w in need:
+    if txt.endswith(" "+w) or txt.startswith(w+" ") or (" " in w and " "+w+" " in txt) or (w in ['étendez','infortuné','suivrons','chantons','brille','arbres'] and ' '+w+' ' in txt):
+     readings.setdefault(w,{})[key]=txt
   if re.search(r'[eéè]bol[iy](?:e|s)?(?:$|[^a-zà-ÿ])',row,re.I):
    examples.append((part,row))
 print('Found possible names',len(examples),[i[1].split()[0] for i in examples][:20])
-(out/'examples.json').write_text(json.dumps(examples,ensure_ascii=False))
+
+timings={row.split()[0]:row for row in fetch('train/segments.txt')}
+selected=[]
+skip=['1840_974_001564', '1840_7340_005656', '1840_7340_000706', '1840_6193_004405', '1840_3417_000775', '1840_2830_002179', '1840_3660_001329', '1840_1905_000579', '1840_3417_000881', '1840_3660_002762', '1840_3417_000894', '1840_8323_003152', '1840_8843_003772', '1840_4141_003437', '1840_4878_005738', '1840_8843_001735', '1840_974_002634', '1840_2830_004503', '1840_6193_004789', '1840_6193_003795', '1840_2513_000460', '1840_7340_003858', '1840_7340_001978', '1840_8843_004172', '1840_4878_003208', '1840_1565_000304', '1840_6193_000894', '1840_8323_003068', '1840_4141_000625', '1840_1870_000140', '1840_2513_000313', '1840_974_000981', '1840_6610_000643', '1840_6193_004003', '1840_4141_004653', '1840_4141_004836', '1840_8323_000664', '1840_1870_000745', '1840_1870_000707', '1840_6610_001807', '1840_4141_000920', '1840_2830_004170', '1840_2830_002767', '1840_4141_000018', '1840_4878_005946', '1840_5824_000774', '1840_10379_000945', '1840_6610_000425', '1840_4878_000826', '1840_6610_003882', '1840_4878_005254', '1840_2830_003675', '1840_10379_000293', '1840_7340_002786', '1840_4878_000925', '1840_7340_004513', '1840_4141_002372', '1840_2830_004983', '1840_2513_000261', '1840_4878_002792', '1840_2830_004139', '1840_4141_002739', '1840_8323_001315', '1840_974_000283', '1840_4141_001639', '1840_4878_000508', '1840_5824_001124', '1840_10379_002174', '1840_8323_000421']
+for k,vs in sorted(readings.items()):
+ print('Word',k,len(vs))
+ n=0
+ for key,txt in sorted(vs.items(), key=lambda it: (0 if it[1].endswith(" "+k) else 1 if it[1].startswith(k+" ") else 2,abs(len(it[1])-150))):
+  if key in skip or key not in timings:continue
+  if k in ["d'un","qu'il"] and not txt.startswith(k+' '):continue
+  if k=='arbres' and "des arbres" not in txt and 'les arbres' not in txt:continue
+  selected.append(dict(word=k,txt=txt,id=key,segment=timings[key]))
+  n+=1
+  if n>=(3 if k in ['vous','toi','arbres','chantons'] else 2):break
+(out/'examples.json').write_text(json.dumps([examples,selected],ensure_ascii=False))
+from urllib.error import HTTPError,URLError
+def sample(item,label):
+ key,source,a,b=item['segment'].split()
+ url=source.replace('http://www.archive.org/','https://archive.org/')
+ if not re.fullmatch('https://archive[.]org/download/[a-zA-Z0-9._%-]+/[a-zA-Z0-9._%+-]+_64kb[.]mp3',url):return
+ start=max(0,int((float(a)-.6)*8000))
+ end=int((float(b)+1.4)*8000)
+ q=urllib.request.Request(url,headers={"Range":f"bytes={start}-{end}","User-Agent":"ChorusVocabulary/1.0 (https://github.com/lengning/don-carlos-chorus-study)"})
+ with urllib.request.urlopen(q,timeout=16) as response:
+  assert response.status==206
+  b=response.read(260000)
+  if b[:5]==b'<html':return False
+  (out/label).write_bytes(b)
+ return True
+
+
+for n,item in enumerate(selected):
+ try:sample(item,'sample'+str(200+n)+'.mp3')
+ except OSError as e:print('Not available',n)
+ time.sleep(.65)
