@@ -12,10 +12,5 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Verify the selected existing Commons dictionary recordings
-        run: python3 -u tools/single-dict.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vocabulary
-          path: vocabulary/
-          retention-days: 2
+      - name: Check the live dashboard and both sets of recordings
+        run: python3 -u tools/check-live.py
