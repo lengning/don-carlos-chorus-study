@@ -279,6 +279,6 @@ body.transport-visible #main{padding-bottom:210px;padding-bottom:calc(210px + en
 @media(max-width:600px){.word-audio select{font-size:16px}.floating-text #floatingDetail{font-size:14px}}
 
 .voice-bank{display:flex;gap:3px;margin:6px 0 9px;padding:3px;background:#efe5da;border-radius:11px;max-width:23rem}
-.voice-bank button{flex:1;min-width:0;border:0;padding:7px;min-height:44px;background:transparent;color:#694d40;border-radius:8px;font:inherit;font-weight:600;line-height:1.25}
+.voice-bank button{flex:1;min-width:0;overflow-wrap:anywhere;border:0;padding:7px 3px;min-height:44px;background:transparent;color:#694d40;border-radius:8px;font:inherit;font-weight:600;line-height:1.25}
 .voice-bank button[aria-pressed="true"]{background:#803e32;color:#fff}
 .voice-bank button:focus-visible{outline:2px solid #397161;outline-offset:2px}

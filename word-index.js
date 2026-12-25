@@ -163,7 +163,11 @@ const wordIndex={"à":[0,4992],
 "_pause":[1050048,7680]};
 const wordBankSize=1057728;
 
-// Vion Nicolas only. Each entry points to the same recording in both formats.
+// Positions are offsets into single.mp3 followed by additions.mp3. The WAV
+// files have six PCM bytes per MP3 byte, excluding the two WAV headers.
+const primarySize=652032;
+const maleSize=950400;
+// Vion Nicolas
 const soloIndex={"ah":[0,4608],
 "amour":[4608,5760],
 "assis":[10368,5568],
@@ -275,5 +279,56 @@ const soloIndex={"ah":[0,4608],
 "vœu":[624384,3648],
 "yeux":[628032,3456],
 "pardonnez-nous":[631488,12864],
-"_pause":[644352,7680]};
-const soloSize=652032;
+"_pause":[644352,7680],
+"condamné":[652032,6720],
+"courbé":[658752,6144],
+"peut":[664896,4608],
+"quand":[669504,4608],
+"sire":[674112,5184],
+"sur":[679296,6144]};
+// Bernard, from public-domain readings indexed by Multilingual LibriSpeech.
+const readerIndex={"arbres":[685440,5184],
+"ardente":[690624,7104],
+"brille":[697728,5952],
+"bruire":[703680,5952],
+"brûlante":[709632,7872],
+"chantons":[717504,6528],
+"charmante":[724032,7680],
+"délire":[731712,5184],
+"d’allégresse":[736896,6720],
+"d’ombre":[743616,6528],
+"d’un":[750144,4416],
+"entourant":[754560,6144],
+"fait":[760704,4224],
+"frappons":[764928,6144],
+"infortuné":[771072,6336],
+"innocence":[777408,8064],
+"inquisiteur":[785472,8256],
+"lente":[793728,6144],
+"l’abri":[799872,6144],
+"l’accompagne":[806016,6144],
+"l’infant":[812160,5376],
+"l’ombre":[817536,6528],
+"l’éternité":[824064,7680],
+"maison":[831744,4800],
+"offense":[836544,6144],
+"ouvre-toi":[842688,7296],
+"ouvrez-vous":[849984,8832],
+"philippe":[858816,6336],
+"plus":[865152,4224],
+"posa":[869376,5184],
+"prenez":[874560,5184],
+"qui":[879744,4032],
+"qu’il":[883776,4224],
+"rempart":[888000,6144],
+"rendez-nous":[894144,6336],
+"souveraine":[900480,7104],
+"suivrons":[907584,5760],
+"s’adresse":[913344,5760],
+"traînant":[919104,4608],
+"va":[923712,4800],
+"vengeur":[928512,5760],
+"vivra":[934272,5184],
+"votre":[939456,4800],
+"étendez":[944256,6144]};
+const maleIndex=Object.assign({},soloIndex,readerIndex);
