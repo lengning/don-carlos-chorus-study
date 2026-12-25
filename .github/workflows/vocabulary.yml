@@ -12,9 +12,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Locate open recordings and check permissions
-        run: python3 -u tools/check-dictionary.py
-      - name: Save credited dictionary recordings for review
+      - name: Check availability of CC BY French words in the transcript index
+        run: python3 -u tools/dictionary-examples.py
+      - name: Save matching references for review
         uses: actions/upload-artifact@v4
         with:
           name: pronunciation
