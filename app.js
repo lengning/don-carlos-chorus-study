@@ -98,15 +98,40 @@ function buildJump(){$('jump').innerHTML=[1,2,3].map(a=>'<optgroup label="'+safe
 function tokenize(fr,idx){let result='',pos=0;const re=wordPattern();let m;while((m=re.exec(fr))!==null){result+=safe(fr.slice(pos,m.index));const k=key(m[0]);result+='<button class="word '+(selected&&selected.line===idx&&selected.key===k?'selected':'')+'" data-word="'+safe(k)+'" data-line="'+idx+'" title="'+safe(wordMeaning(k))+'">'+safe(m[0])+'</button>';pos=m.index+m[0].length}return result+safe(fr.slice(pos))}
 function wordDetail(k){let d=dict[k];return '<div class="word-detail"><div><strong lang="fr">'+safe(k)+'</strong><p class="ipa">/'+safe(d.ipa)+'/</p><p>'+safe(wordMeaning(k))+'</p></div><div class="word-actions"><button data-play="selected" data-say="'+safe(k)+'">▶ '+safe(t().listen)+'</button></div></div>'}
 function vocabCard(k){let d=dict[k];return '<div class="vocab-card"><div class="wordname" lang="fr">'+safe(k)+'</div><div class="ipa">/'+safe(d.ipa)+'/</div><div class="zh">'+safe(wordMeaning(k))+'</div><div class="vocab-actions"><button data-play="word-'+safe(k)+'" data-say="'+safe(k)+'" aria-label="'+safe(t().listen)+' '+safe(k)+'">▶</button></div></div>'}
-function speedControl(){return '<label class="speed">'+safe(t().speed)+' <select id="rate"><option value="0.6">0.6× '+safe(t().slow)+'</option><option value="0.75">0.75×</option><option value="1">1× '+safe(t().normal)+'</option></select></label>'}
-function speedHandler(){$('rate').value=String(rate);$('rate').onchange=()=>{rate=Number($('rate').value);write('rate',rate);if(wholeSpeech){
- const previous=wholeSpeech,running=previous.running,position=speechPosition(previous);
- halt();wholeSpeech=newWholeSpeech();
- wholeSpeech.position=clampTime(previous.recording?position:position*previous.speed/rate,wholeSpeech.timeline.total);
- if(running)startWholeSpeech();
- }else if(playing)halt();paintTransport()}}
-function renderStudy(){const s=sections[current],ui=t();const vocab=[...new Set(lineWords(s.lines))];$('jump').value=current;
-$('content').innerHTML='<div class="crumb">'+safe(ui.acts[s.act])+'<span>'+safe(ui.score)+' p. '+s.first+(s.last===s.first?'':'–'+s.last)+'</span></div><div class="heading"><div><h1 lang="fr">'+safe(s.title)+'</h1><p>'+safe(sectionTitle(s))+'</p></div></div><p class="context">'+safe(sectionContext(s))+'</p><div class="meaning"><h2>'+safe(ui.passage)+'</h2><p>'+safe(sectionMeaning(s))+'</p></div>'+musicPanel()+'<div class="toolbox"><div class="toolbox-right"><button id="ipaToggle" class="ghost '+(showIPA?'active-toggle':'')+'" aria-pressed="'+showIPA+'">IPA '+safe(showIPA?ui.shown:ui.hidden)+'</button></div></div><p class="audio-note">'+safe(ui.audioNote)+'</p><div class="subhead"><h2>'+safe(ui.lineStudy)+'</h2><span>'+safe(ui.lineCount(s.lines.length))+'</span></div><div id="lines">'+s.lines.map((l,i)=>'<article class="lyric-card"><div class="line-top"><p class="french" lang="fr">'+tokenize(l.fr,i)+'</p></div>'+lineMusicButtons(i,l)+(showIPA?'<div class="ipa">/'+safe(l.ipa)+'/</div>':'')+'<p class="translation">'+safe(lineMeaning(l))+'</p>'+(selected&&selected.line===i?wordDetail(selected.key):'')+'</article>').join('')+'</div><div class="hint"><strong>'+safe(ui.hint)+'</strong>'+safe(sectionHint(s))+'</div><div class="subhead"><h2>'+safe(ui.vocab)+'</h2><span>'+safe(ui.vocabCount(vocab.length))+'</span></div><div class="vocab-grid">'+vocab.map(vocabCard).join('')+'</div><div class="bottom-nav"><button class="ghost" id="prev" '+(current===0?'disabled':'')+'>'+safe(ui.prev)+'</button><button class="primary" id="next">'+safe(current===sections.length-1?glossaryCopy[lang].title:ui.next)+'</button></div>';
+function speedControl(){
+ const choices=wordMode?practiceRates:[.6,.75,1];
+ return '<label class="speed">'+safe(t().speed)+' <select id="rate">'+choices.map(speed=>
+  '<option value="'+speed+'">'+speed+'×'+(speed===1?' '+safe(t().normal):speed===choices[0]?' '+safe(t().slow):'')+'</option>'
+ ).join('')+'</select></label>';
+}
+function speedHandler(){
+ const control=$('rate');
+ control.value=String(wordMode?practiceRate:rate);
+ control.onchange=()=>{
+  const next=Number(control.value);
+  if(wordMode){practiceRate=next;write('practice-rate',next)}
+  else{rate=next;write('rate',rate)}
+  if(wholeSpeech&&wholeSpeech.recording){
+   // Retain the media element, the current word and the paused/playing state.
+   const source=wholeSpeech.recording;
+   wholeSpeech.speed=recordingRate(source);
+   if(source.media)setRecordingRate(source.media,wholeSpeech.speed);
+  }else if(shortPlayer&&shortPlayer.media){
+   setRecordingRate(shortPlayer.media,recordingRate(shortPlayer.list));
+  }else if(wholeSpeech){
+   const previous=wholeSpeech,running=previous.running,position=speechPosition(previous);
+   halt();wholeSpeech=newWholeSpeech();
+   wholeSpeech.position=clampTime(position*previous.speed/rate,wholeSpeech.timeline.total);
+   if(running)startWholeSpeech();
+  }else if(playing)halt();
+  paintTransport();
+ };
+}
+function renderStudy(){
+ const s=sections[current],ui=t(),rows=studyLines();
+ const vocab=[...new Set(lineWords(rows.map(row=>row.line)))];
+ $('jump').value=current;
+$('content').innerHTML='<div class="crumb">'+safe(ui.acts[s.act])+'<span>'+safe(ui.score)+' p. '+s.first+(s.last===s.first?'':'–'+s.last)+'</span></div><div class="heading"><div><h1 lang="fr">'+safe(s.title)+'</h1><p>'+safe(sectionTitle(s))+'</p></div></div><p class="context">'+safe(sectionContext(s))+'</p><div class="meaning"><h2>'+safe(ui.passage)+'</h2><p>'+safe(sectionMeaning(s))+'</p></div>'+musicPanel()+'<div class="toolbox"><div class="toolbox-right"><button id="ipaToggle" class="ghost '+(showIPA?'active-toggle':'')+'" aria-pressed="'+showIPA+'">IPA '+safe(showIPA?ui.shown:ui.hidden)+'</button></div></div><p class="audio-note">'+safe(ui.audioNote)+'</p><div class="subhead"><h2>'+safe(ui.lineStudy)+'</h2><span>'+safe(ui.lineCount(rows.length))+'</span></div><div id="lines">'+rows.map(({line:l,id:i})=>'<article class="lyric-card"><div class="line-top"><p class="french" lang="fr">'+tokenize(l.fr,i)+'</p></div>'+lineMusicButtons(i,l)+(showIPA?'<div class="ipa">/'+safe(l.ipa)+'/</div>':'')+'<p class="translation">'+safe(lineMeaning(l))+'</p>'+(selected&&selected.line===i?wordDetail(selected.key):'')+'</article>').join('')+'</div><div class="hint"><strong>'+safe(ui.hint)+'</strong>'+safe(sectionHint(s))+'</div><div class="subhead"><h2>'+safe(ui.vocab)+'</h2><span>'+safe(ui.vocabCount(vocab.length))+'</span></div><div class="vocab-grid">'+vocab.map(vocabCard).join('')+'</div><div class="bottom-nav"><button class="ghost" id="prev" '+(current===0?'disabled':'')+'>'+safe(ui.prev)+'</button><button class="primary" id="next">'+safe(current===sections.length-1?glossaryCopy[lang].title:ui.next)+'</button></div>';
 wireMusic();speedHandler();paintPlaying();wireAudioTools();}
 const glossaryCopy={
  zh:{title:'完整词汇表',section:'词汇',words:'个词',intro:'汇总所有唱段出现的法语单词，按字母排列。点击朗读复习发音。',search:'搜索法语、中文或国际音标',french:'法语',ipa:'国际音标',meaning:'中文释义',listen:'朗读',none:'没有符合的单词。',back:'返回唱段'},

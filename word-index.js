@@ -210,6 +210,7 @@ const joinedIndex={"sous ces bois au feuillage immense":[642816,21312,[0.23,0.38
 "gloire à philippe":[1291200,11136,[0.553,0.797]],
 "gloire à dieu":[1302336,8640,[0.553,0.705]],
 "étendez sur leurs fronts votre main souveraine":[1310976,20928,[0.512,0.767,0.988,1.344,1.681,1.931]],
+"prenez pitié":[1331904,5376,[0.346]],
 "prenez pitié d’un peuple infortuné":[1331904,14208,[0.346,0.668,0.881,1.278]],
 "qui va":[1346112,3840,[0.313]],
 "traînant sa chaîne":[1349952,9792,[0.459,0.638]],

@@ -20,10 +20,37 @@ function phrasesFor(section,id,voice=selectedVoice(section)){
  if(score)return score.rows.map((r,index)=>Object.assign({},r,{index})).filter(r=>r.parts[voice]&&(id===-1||r.line===id));
  return musicLines[section].map((r,i)=>r?Object.assign({},r,{line:i,index:i}):null).filter(r=>r&&r.parts[voice]&&(id===-1||r.line===id));
 }
+// Keep printed line numbers as stable IDs across part changes. Only explicitly
+// marked rests suppress a line. A transcription gap is not evidence of a rest.
+const partLyrics={
+ 10:{
+  2:{2:null,3:null},
+  4:{
+   2:{fr:'Traînant sa chaîne,',ipa:'tʁɛnɑ̃ sa ʃɛn',zh:'拖着锁链，',en:'Dragging their chains,',frExplanation:'Traînant ses chaînes,'},
+   3:{fr:'À la mort condamné !',ipa:'a la mɔʁ kɔ̃dane',zh:'被判处死刑！',en:'Condemned to death!',frExplanation:'Condamné à mourir !'}
+  }
+ },
+ 14:{0:{
+  0:{fr:'Ce jour, ah !',ipa:'sə ʒuʁ a',zh:'这一天，啊！',en:'This day, ah!',frExplanation:'Ce jour, ah !'},
+  2:{fr:'Le vœu, ah !',ipa:'lə vø a',zh:'这心愿，啊！',en:'The wish, ah!',frExplanation:'Le souhait, ah !'}
+ }}
+};
+function partLine(section,id,voice=selectedVoice(section)){
+ const change=partLyrics[section]&&partLyrics[section][voice];
+ return change&&Object.prototype.hasOwnProperty.call(change,id)?change[id]:sections[section].lines[id];
+}
+function studyLines(section=current,voice=selectedVoice(section)){
+ return sections[section].lines.map((_,id)=>({id,line:partLine(section,id,voice)})).filter(row=>row.line);
+}
+function sungText(rows,voice){
+ return rows.map(r=>parsePart(r.parts[voice]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+}
 function lineScoreText(section,id){
+ const line=partLine(section,id);
+ if(!line)return '';
  const phrases=phrasesFor(section,id);
- if(!scoreVersion(section)||!phrases.length)return sections[section].lines[id].fr;
- return phrases.map(r=>parsePart(r.parts[selectedVoice(section)]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+ if(!scoreVersion(section)||!phrases.length)return line.fr;
+ return sungText(phrases,selectedVoice(section));
 }
 const speechTextCache=new Map();
 function wholeScoreText(){
@@ -33,8 +60,8 @@ function wholeScoreText(){
 }
 function buildSpeechText(){
  const score=scoreVersion();
- if(!score||!score.complete)return sections[current].lines.map(l=>l.fr).join(' ');
- return phrasesFor(current,-1).map(r=>parsePart(r.parts[selectedVoice()]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+ if(!score||!(score.complete||score.speechInOrder))return studyLines().map(r=>r.line.fr).join(' ');
+ return sungText(phrasesFor(current,-1),selectedVoice());
 }
 function karaokeLine(i){
  const copy=scoreCopy[lang],score=scoreVersion();if(!score)return '';
@@ -72,11 +99,18 @@ if(!pianoRates.includes(musicRate))musicRate=.75;
 let musicLoop=Boolean(read('music-loop',false));
 let activeMusic=null,ctx=null,bufferPromise=null,sources=[],musicTimer=null;
 const anchors=[{midi:60,name:'C4'},{midi:67,name:'G4'},{midi:74,name:'D5'},{midi:81,name:'A5'}];
-function coverage(){const rows=phrasesFor(current,-1),total=sections[current].lines.length;return {available:new Set(rows.map(r=>r.line)).size,total}}
+function coverage(){const rows=phrasesFor(current,-1),total=studyLines().length;return {available:new Set(rows.map(r=>r.line)).size,total}}
 function wholeLabel(){const c=scoreCopy[lang],n=coverage();return scoreVersion()&&scoreVersion().complete?c.full:n.available===n.total?musicCopy[lang].available(n.available,n.total):c.excerpts}
+function excerptNote(){
+ const voice=selectedVoice();
+ const extra=voice===4;
+ if(lang==='zh')return '合唱节选 · 第 157–162 页'+(extra?'及第 167–168 页男低音末句':'')+'。逐句练习只列所选声部唱的词。';
+ if(lang==='fr')return 'Extraits du chœur, p. 157–162'+(extra?' et fin des basses, p. 167–168':'')+'. Seul le texte chanté par le pupitre choisi figure dans l’étude ligne par ligne.';
+ return 'Chorus excerpts from pp. 157–162'+(extra?' and the final bass entry on pp. 167–168':'')+'. Line study follows the selected voice part.';
+}
 function musicPanel(){
  const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];
- return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+pianoRates.map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(review&&review.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+audioTools(true)+'</section>';
+ return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+pianoRates.map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(current===10?excerptNote():review&&review.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+audioTools(true)+'</section>';
 }
 function lineMusicButtons(i,l){
  const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review&&review.complete?'':copy.partialLine;
@@ -159,6 +193,12 @@ function pianoTimeline(section,id,voice,speed){
  let elapsed=0;const spans=[];
  const chosen=phrasesFor(section,id,voice),review=scoreVersion(section);
  for(const phrase of chosen){
+  // A whole passage includes the lead-in rest between entries. A single
+  // line starts on the sung pickup, even when the previous line is long.
+  if(id===-1&&phrase.restBefore){
+   const start=elapsed;elapsed+=phrase.restBefore*60/phrase.bpm/speed;
+   spans.push({line:phrase.line,phrase:phrase.index,cue:-1,pitch:'r',start,end:elapsed});
+  }
   let phraseBeat=0;
   for(const item of parsePart(phrase.parts[voice])){
    let bpm=phrase.bpm;
@@ -323,7 +363,8 @@ function passageSpeech(){
  return recording?{total:recording.duration}:speechTimeline(wholeScoreText(),rate);
 }
 function newWholeSpeech(){
- return {section:current,recording:readingSource(),timeline:passageSpeech(),speed:rate,position:0,running:false,startedMs:null,queue:[],chunk:null,lastSignal:0};
+ const recording=readingSource();
+ return {section:current,recording,timeline:passageSpeech(),speed:recording?recordingRate(recording):rate,position:0,running:false,startedMs:null,queue:[],chunk:null,lastSignal:0};
 }
 function speechPosition(key){
  if(!key)return 0;
@@ -442,7 +483,12 @@ function getTransport(kind,floating=false){
   return {position:active?musicPosition(active):0,total:active?active.timeline.total:pianoTimeline(current,-1,selectedVoice(),musicRate).total,running:!!(active&&(active.running||active.loading)),line:active?active.line:undefined,loading:!!(active&&active.loading)};
  }
  const key=(wholeSpeech&&wholeSpeech.section===current)?wholeSpeech:null;
- return {position:key?speechPosition(key):0,total:key?key.timeline.total:passageSpeech().total,running:!!(key&&key.running),recorded:!!readingSource(),words:!!(wordMode&&!currentRecording())};
+ // Media cues use source seconds. Both time bars and ±5 s use listening seconds.
+ const source=key?key.recording:readingSource();
+ const scale=source?(key?key.speed:recordingRate(source)):1;
+ const sourcePosition=key?speechPosition(key):0;
+ return {position:sourcePosition/scale,total:(key?key.timeline.total:passageSpeech().total)/scale,
+  sourcePosition,scale,running:!!(key&&key.running),recorded:!!source,words:!!(source&&source.clips)};
 }
 function inlineTransport(kind){
  const v=getTransport(kind),c=transportCopy[lang];
@@ -472,7 +518,7 @@ function paintTransport(){
  if(!kind)return;
  const v=getTransport(kind,true),input=$('floatingSeek');
  $('floatingTitle').textContent=sections[current].title+' · '+(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c[kind]);
- $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+sections[current].lines[v.line].fr:''):v.words?detailFor(wholeSpeech.recording,v.position):v.recorded?currentRecording().name:c.approx;
+ $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+partLine(current,v.line).fr:''):v.words?detailFor(wholeSpeech.recording,v.sourcePosition):v.recorded?currentRecording().name:c.approx;
  $('floatingPlay').textContent=v.running?'Ⅱ':'▶';$('floatingPlay').setAttribute('aria-label',v.running?c.pause:c.resume);
  $('floatingClose').setAttribute('aria-label',c.close);$('floatingBack').setAttribute('aria-label',c.back);$('floatingForward').setAttribute('aria-label',c.forward);
  float.setAttribute('aria-label',c.floating);
@@ -487,7 +533,7 @@ function bindSeek(input,kindResolver,floating=false){
  input.oninput=()=>{
   const kind=kindResolver();if(!kind)return;
   if(!info){info={kind,wasPlaying:getTransport(kind,floating).running};input.dataset.dragging='true'}
-  if(info.kind==='piano')seekPiano(Number(input.value),false,floating);else seekSpeech(Number(input.value),false);
+  if(info.kind==='piano')seekPiano(Number(input.value),false,floating);else seekSpeech(Number(input.value)*getTransport('speech',floating).scale,false);
  };
  const finish=()=>{
   if(!info)return;
@@ -501,7 +547,7 @@ function bindSeek(input,kindResolver,floating=false){
 function jumpTransport(delta){
  const kind=floatingKind();if(!kind)return;
  const v=getTransport(kind,true),position=clampTime(v.position+delta,v.total);
- if(kind==='piano')seekPiano(position,v.running,true);else seekSpeech(position,v.running);
+ if(kind==='piano')seekPiano(position,v.running,true);else seekSpeech(position*v.scale,v.running);
 }
 function wireFloating(){
  const float=$('floatingTransport');if(!float||float.dataset.bound)return;float.dataset.bound='true';
@@ -510,7 +556,7 @@ function wireFloating(){
  $('floatingClose').onclick=()=>halt();bindSeek($('floatingSeek'),floatingKind,true);
 }
 function wireMusic(){
- $('musicVoice').onchange=()=>{halt();musicVoice=Number($('musicVoice').value);write('music-voice',musicVoice);renderStudy()};
+ $('musicVoice').onchange=()=>{halt();musicVoice=Number($('musicVoice').value);write('music-voice',musicVoice);selected=null;renderStudy()};
  $('musicRate').onchange=()=>{
   const prev=activeMusic,pos=musicPosition(prev);
   stopMusic();musicRate=Number($('musicRate').value);write('music-rate',musicRate);

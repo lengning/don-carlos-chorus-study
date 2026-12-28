@@ -22,7 +22,7 @@ const wordCopy={
  }
 };
 const wordParts={'ouvrezvous':'ouvrez-vous','ouvretoi':'ouvre-toi','rendeznous':'rendez-nous'};
-const mp3Version='20261228-18';
+const mp3Version='20261228-19';
 const voiceSetCopy={
  zh:{label:'跟读方式',flow:'连贯跟读',study:'逐词练习',guide:'Bernard 朗读 · 保留词组里的连读，按标点换气。',studyGuide:'Bernard 朗读 · 每个词后稍停，方便听清词尾。',count:'本段词数'},
  en:{label:'Reading style',flow:'Connected',study:'Word by word',guide:'Bernard · Recorded phrases keep their natural links, with pauses at punctuation.',studyGuide:'Bernard · A short pause after each word makes endings easier to hear.',count:'Words in this passage'},
@@ -41,6 +41,21 @@ function defaultContainer(){
 let pronunciation=read('pronunciation',defaultContainer());
 if(!['mp3','wav','system'].includes(pronunciation))pronunciation='mp3';
 let wordMode=typeof wordIndex!=='undefined'&&pronunciation!=='system';
+// Speeds in the menu are relative to the practice pace. Store this separately
+// from Device, so an old 0.6 preference cannot slow down the new 1× twice.
+const practiceRates=[.75,.9,1,1.25,1.5,2];
+let practiceRate=Number(read('practice-rate',1));
+if(!practiceRates.includes(practiceRate))practiceRate=1;
+function recordingRate(source){
+ // Personal recordings keep their own natural speed at 1×.
+ return source.clips?Math.round(practiceRate*60)/100:wordMode?practiceRate:rate;
+}
+function setRecordingRate(media,speed){
+ if('preservesPitch' in media)media.preservesPitch=true;
+ if('webkitPreservesPitch' in media)media.webkitPreservesPitch=true;
+ if(media.defaultPlaybackRate!==speed)media.defaultPlaybackRate=speed;
+ if(media.playbackRate!==speed)media.playbackRate=speed;
+}
 let wordBank=null,wordJob=null,wordFailed=false,shortPlayer=null,passageList=null;
 const wordFormat=()=>pronunciation==='wav'?'wav':'mp3';
 const formatText=msg=>msg.replace(/MP3/g,wordFormat().toUpperCase());
@@ -174,10 +189,11 @@ function newClipAudio(list){
  if(appleMobile)try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  const media=dictionaryPlayer||(dictionaryPlayer=new Audio());
  media.preload='auto';media.setAttribute('playsinline','');
- media.muted=false;media.preservesPitch=true;
- media.defaultPlaybackRate=rate;
+ media.muted=false;
+ const speed=recordingRate(list);
+ media.defaultPlaybackRate=speed;
  media.src=URL.createObjectURL(clipFile(list));
- if(media.playbackRate!==rate)media.playbackRate=rate;
+ setRecordingRate(media,speed);
  return media;
 }
 function releaseWordPlayer(){

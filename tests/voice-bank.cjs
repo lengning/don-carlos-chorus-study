@@ -51,16 +51,19 @@ function checkAudio(bytes,term){
    voiceSet=style;
    let lines=[],all=Object.keys(dict).map(w=>clipList(w));
    for(current=0;current<sections.length;current++)for(musicVoice of voiceOptions()){
-    const texts=[wholeScoreText(),...sections[current].lines.map((l,i)=>lineScoreText(current,i))];
+    if(!studyLines().every(({id})=>phrasesFor(current,id).length))throw Error('Missing piano on a visible line');
+    if(current===10&&musicVoice===2&&/traînant|désespoir|condamné/i.test(wholeScoreText()))throw Error('Tenor I is reading another part');
+    const texts=[wholeScoreText(),...studyLines().map(({id})=>lineScoreText(current,id))];
     lines.push(...texts.map((s,i)=>({list:clipList(s),whole:i===0,terms:words(s).map(key).map(w=>wordParts[w]||w)})));
    }
    return {lines,all};
   })()`);
   assert.equal(all.length,157);
   assert(all.every(t=>t.clips.length===1&&t.cues.length===1&&t.clips[0][0]!==space));
-  assert.equal(lines.length,258);
+  assert.equal(lines.length,256);
+  assert.equal(lines.filter(x=>x.whole).length,67);
   const full=lines.filter(x=>x.whole),cues=full.flatMap(x=>x.list.cues);
-  assert.equal(cues.length,1015);
+  assert.equal(cues.length,1093);
   assert.equal(cues.filter(c=>c.term==='éboli').length,2);
   const seen=new Set();
   for(const {list,terms} of lines){
@@ -71,10 +74,10 @@ function checkAudio(bytes,term){
    if(style==='study')assert.equal(spoken.length,terms.length);
    else{
     assert.equal(spoken.length,list.text.split(/[,;:!?.…]+/).filter(s=>s.trim()).length,list.text);
-    spoken.forEach(([at])=>seen.add(at));
+    spoken.forEach(([at,length])=>seen.add(at+':'+length));
    }
   }
-  if(style==='flow')assert(Object.values(phrases).every(([offset])=>seen.has(offset)));
+  if(style==='flow')assert(Object.values(phrases).every(([offset,length])=>seen.has(offset+':'+length)));
   for(const ext of ['mp3','wav']){
    context.ext=ext;context.bytes=new Uint8Array(ext==='mp3'?mp3:wav);
    const make=run('pronunciation=ext;wordBank=bytes;clipFile');
