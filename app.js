@@ -3,8 +3,8 @@ const safe=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const read=(k,f)=>{try{const value=JSON.parse(localStorage.getItem('dc-'+k));return value==null?f:value}catch(e){return f}};
 const write=(k,v)=>{try{localStorage.setItem('dc-'+k,JSON.stringify(v))}catch(e){}};
 let current=Number(read('current',0));if(!sections[current])current=0;
-let showIPA=read('ipa',true),rate=Number(read('rate',0.75)),view='study',selected=null,playing=null,toastTimer,utterance=null,token=0;
-if(![.6,.75,1].includes(rate))rate=.75;
+let showIPA=read('ipa',true),rate=Number(read('rate',1)),view='study',selected=null,playing=null,toastTimer,utterance=null,token=0;
+if(![.6,.75,1].includes(rate))rate=1;
 let lang=read('lang',null);
 if(!Object.prototype.hasOwnProperty.call(languages,lang)){
   let hasExisting=read('current',null)!==null;
