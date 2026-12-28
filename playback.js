@@ -8,7 +8,6 @@ const deviceCopy={
   remote:'这里只列出了可能需联网的法语语音。请检查网络，或在系统里下载本机法语语音后点“重新检测”。',
   single:'这个法语语音未能播放。请检查系统的法语语音设置，再点“重新检测”。',
   denied:'浏览器不允许朗读。请在系统浏览器中打开此页，允许声音后再次点播放。',
-  recordHelp:'整段朗读也可在“播放设置”中选择自己的录音。',
   unknown:'浏览器未列出语音。播放时将请求法语。',off:'已离线',available:'可离线查看歌词和练习钢琴',offline:'已离线。朗读需要本机法语语音。',restart:'请再点一次播放。',
   recording:'使用本段录音',remove:'移除',privacy:'可选用自己的 MP3、M4A 或 WAV 做整段朗读。录音只在当前标签页使用，刷新后清除。单句和单词使用上方选择的发音方式。',
   track:'本段录音',invalid:'此录音无法播放。请改用设备支持的 MP3、M4A 或 WAV。',reading:'正在读取录音…',choose:'选取文件',
@@ -22,7 +21,6 @@ const deviceCopy={
   remote:'Only French voices that may need internet are listed. Check your connection or download a local French voice in system settings, then select Check again.',
   single:'The French voice could not play. Check your device’s French speech settings, then select Check again.',
   denied:'Speech was blocked. Open this page in your regular browser, allow audio and press play.',
-  recordHelp:'For the whole passage, you can also choose your own recording in Playback settings.',
   unknown:'No voices listed yet. Playback will request French.',off:'Offline',available:'Lyrics and piano saved for offline use',offline:'Offline. Speech needs a French voice on this device.',restart:'Tap play again.',
   recording:'Use a passage recording',remove:'Remove',privacy:'Optional MP3, M4A or WAV for whole-passage speech. The file stays in this tab until reload. Lines and words follow your pronunciation setting.',
   track:'Passage recording',invalid:'This recording could not play. Choose an MP3, M4A or WAV supported by your device.',reading:'Loading recording…',choose:'Choose file',
@@ -36,7 +34,6 @@ const deviceCopy={
   remote:'Les voix françaises proposées peuvent nécessiter une connexion. Vérifiez le réseau ou installez une voix locale, puis touchez Vérifier.',
   single:'La voix française ne fonctionne pas. Vérifiez les réglages vocaux de votre appareil, puis touchez Vérifier.',
   denied:'Lecture bloquée. Ouvrez la page dans votre navigateur habituel, autorisez le son et relancez la lecture.',
-  recordHelp:'Pour le passage entier, vous pouvez aussi choisir votre enregistrement dans Réglages audio.',
   unknown:'Aucune voix répertoriée pour le moment. La lecture demandera une voix française.',off:'Hors ligne',available:'Textes et piano disponibles hors ligne',offline:'Hors ligne. La lecture requiert une voix française locale.',restart:'Relancez la lecture.',
   recording:'Utiliser un enregistrement',remove:'Retirer',privacy:'Fichier MP3, M4A ou WAV facultatif pour le passage entier. Il reste dans cet onglet jusqu’au rechargement. Les vers et les mots suivent le mode choisi.',
   track:'Enregistrement',invalid:'Lecture impossible. Choisissez un fichier MP3, M4A ou WAV compatible.',reading:'Chargement…',choose:'Choisir un fichier',
@@ -125,7 +122,9 @@ function updateVoiceControls(){
  picker.value=active&&voiceKey(active)===voicePreference?voicePreference:'';
  picker.disabled=!list.length;
  const msg=speechProblem(c,list);
- box.textContent=msg+(msg&&$('devicePiano')&&!currentRecording()?' '+c.recordHelp:'');box.hidden=wordMode||!msg;
+ box.textContent=msg;box.hidden=wordMode||!msg;
+ const guide=$('pronunciationHelp');
+ if(guide)guide.textContent=wordCopy[lang][!wordMode&&msg?'unavailable':'guide'];
  $('voiceHint').textContent=appleMobile?'':list.length?(picker.value?'':list[0].name||list[0].lang):msg?'':c.unknown;
  const label=$('voiceLabelNow');
  if(label)label.textContent=active?(active.name||active.lang)+' · '+active.lang:test.system+' · fr-FR';
@@ -134,7 +133,7 @@ function updateVoiceControls(){
 }
 function showSpeechHelp(reason){
  voiceIssue=reason||true;updateVoiceControls();
- notify($('speechStatus')?speechProblem(deviceCopy[lang],frenchVoices()):t().voiceError);
+ notify($('audioOptions')&&$('audioOptions').open?speechProblem(deviceCopy[lang],frenchVoices()):wordCopy[lang].unavailable);
 }
 function clearSpeechIssue(){if(voiceIssue){voiceIssue=false;updateVoiceControls()}}
 function voiceChoices(list){
@@ -193,12 +192,13 @@ function selectFrenchPassage(){
 }
 function audioTools(study){
  const c=deviceCopy[lang];
- return '<div class="device-tools">'+pronunciationControls(study)+'<p id="speechStatus" class="device-status" role="status" hidden></p>'+
- (appleMobile?'<div '+(wordMode?'hidden':'')+'>'+voiceTestControls()+(study?selectionTools():'')+'</div>':'')+
+ return '<div class="device-tools">'+pronunciationControls()+
  '<details id="audioOptions"><summary>'+safe(c.settings)+'<span class="short-release">'+safe(releaseTag())+'</span></summary><div class="device-options">'+
- '<div '+(wordMode?'hidden':'')+'><div class="voice-picker"><label>'+safe(c.voice)+'<select id="frenchVoice"></select></label><button type="button" class="ghost" id="refreshVoice">'+safe(c.refresh)+'</button></div>'+
- '<span id="voiceHint" class="device-hint"></span>'+
- (appleMobile?'':voiceTestControls())+'</div>'+
+ recordingSettings(study)+
+ '<div '+(wordMode?'hidden':'')+'><p id="speechStatus" class="device-status" role="status" hidden></p>'+
+ '<div class="voice-picker"><label>'+safe(c.voice)+'<select id="frenchVoice"></select></label><button type="button" class="ghost" id="refreshVoice">'+safe(c.refresh)+'</button></div>'+
+ '<span id="voiceHint" class="device-hint"></span>'+voiceTestControls()+
+ (appleMobile&&study?selectionTools():'')+'</div>'+
  (study?'<div class="device-row"><label class="media-check"><input type="checkbox" id="devicePiano" '+(preferMedia?'checked':'')+'> '+safe(c.media)+'</label><span class="device-hint">'+safe(c.hint)+'</span></div>'+
  '<div class="device-row"><strong>'+safe(c.recording)+'</strong><span class="device-hint">'+safe(c.privacy)+'</span>'+
  '<div class="record-actions"><input type="file" id="recordFile" accept="audio/*,.mp3,.m4a,.wav" hidden><button class="ghost" id="chooseRecord" type="button">'+safe(c.choose)+'</button><span id="recordName" role="status"></span><button type="button" id="removeRecord" class="ghost" hidden>'+safe(c.remove)+'</button></div></div>':'')+

@@ -28,15 +28,33 @@ run('wordMode=false;function halt(){stopWholeSpeech();stopMusic();playing=null;c
 const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve()};
 const advance=n=>{clock+=n;const tasks=[...timers];timers.clear();for(const[,fn]of tasks)fn()};
 (async()=>{
+ const pianoSpeeds=Array.from(run('pianoRates'));
+ assert.deepEqual(pianoSpeeds,[.6,.75,1,1.25,1.5]);
+ const timelineFor=run('pianoTimeline');
  let count=0;
  for(let section=0;section<19;section++){
-  for(const voice of run('voiceOptions('+section+')'))for(const speed of [.6,.75,1]){
-   const timeline=run('pianoTimeline('+section+',-1,'+voice+','+speed+')');
-   assert(timeline.total>0);assert(timeline.spans.every(x=>x.end>x.start));
-   assert(timeline.spans.every((x,i)=>!i||x.start>=timeline.spans[i-1].end-1e-8));count++;
+  for(const voice of run('voiceOptions('+section+')')){
+   const whole=timelineFor(section,-1,voice,1);
+   const ids=[-1,...new Set(whole.spans.map(span=>span.line))];
+   for(const id of ids){
+    const normal=timelineFor(section,id,voice,1);
+    for(const speed of pianoSpeeds){
+     const timeline=timelineFor(section,id,voice,speed);
+     assert(timeline.total>0);
+     assert(Math.abs(timeline.total*speed-normal.total)<1e-6);
+     assert.equal(timeline.spans.length,normal.spans.length);
+     timeline.spans.forEach((span,i)=>{
+      const reference=normal.spans[i];
+      assert(span.end>span.start&&(!i||span.start>=timeline.spans[i-1].end-1e-8));
+      assert(Math.abs(span.start*speed-reference.start)<1e-6);
+      assert(Math.abs(span.end*speed-reference.end)<1e-6);
+      for(const k of ['line','pitch','cue','phrase'])assert.equal(span[k],reference[k]);
+     });
+     count++;
+    }
+   }
   }
  }
- assert(Math.abs(run('pianoTimeline(7,-1,0,.75).total*.75-pianoTimeline(7,-1,0,1).total'))<1e-6);
  run('playMusic(-1)');await settle();assert.equal(run('activeMusic.running'),true);
  advance(9);const p=run('musicPosition(activeMusic)');assert(Math.abs(p-8.955)<1e-6);
  run('pauseMusic()');assert.equal(run('activeMusic.running'),false);advance(5);assert.equal(run('musicPosition(activeMusic)'),p);
@@ -78,10 +96,10 @@ const advance=n=>{clock+=n;const tasks=[...timers];timers.clear();for(const[,fn]
  run('toggleWholeSpeech()');assert.equal(run('wholeSpeech.position'),0,'replay restarts from beginning');run('halt()');assert.equal(run('floatingKind()'),null);
  // Silent engine: the clock must not move and the watchdog must report the issue.
  autoStart=false;run('toggleWholeSpeech()');advance(5);assert.equal(run('speechPosition(wholeSpeech)'),0);
- advance(8);assert(!run('wholeSpeech.running'));assert.equal(speechErrors.pop(),'voice error');
+ advance(8);assert(!run('wholeSpeech.running'));assert.match(speechErrors.pop(),/MP3.*WAV/);
  assert.equal(speechQueue.length,0);
  autoStart=true;run('toggleWholeSpeech()');assert(run('wholeSpeech.running'));
- const faulty=speechQueue[0];faulty.onerror({error:'synthesis-failed'});assert(!run('wholeSpeech.running'));assert.equal(speechErrors.pop(),'voice error');
+ const faulty=speechQueue[0];faulty.onerror({error:'synthesis-failed'});assert(!run('wholeSpeech.running'));assert.match(speechErrors.pop(),/MP3.*WAV/);
  run('halt()');assert.equal(run('floatingKind()'),null);
  assert.equal(speechErrors.length,0);
  // A sole network voice must not send users looking for a nonexistent alternative.

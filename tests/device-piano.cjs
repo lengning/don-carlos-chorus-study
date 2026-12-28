@@ -12,7 +12,7 @@ const clips=anchors.map(a=>{
 assert.throws(()=>parseSample(new ArrayBuffer(50),anchors[0]),/Invalid/);
 (async()=>{
  let count=0;
- for(let i=0;i<19;i++)for(const voice of voiceOptions(i))for(const rate of [.6,.75,1]){
+ for(let i=0;i<19;i++)for(const voice of voiceOptions(i))for(const rate of run('pianoRates')){
   const timeline=pianoTimeline(i,-1,voice,rate);
   const track=sampleTrack(timeline,clips);
   const data=await track.arrayBuffer();

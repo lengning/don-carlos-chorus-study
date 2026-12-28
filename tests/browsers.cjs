@@ -49,7 +49,13 @@ async function recordedFrench(page,name,gesture='tap'){
   assert.equal(await page.locator('#flowVoice').getAttribute('aria-pressed'),'true');
   assert(await page.evaluate(()=>voiceSet==='flow'&&wordBank.byteLength===wordBankSize));
   console.log(name,'MP3 support',await page.evaluate(()=>new Audio().canPlayType('audio/mpeg')));
+  assert.equal(await page.locator('#pronunciation').getAttribute('aria-describedby'),'pronunciationHelp');
+  assert(await page.locator('#pronunciationHelp').isVisible());
+  assert.match(await page.locator('#pronunciationHelp').innerText(),/MP3.*WAV/);
+  assert(await page.locator('#wordTest').isHidden());
+  await press('#audioOptions > summary');
   await press('#wordTest');await playingAudio();
+  await press('#audioOptions > summary');
   await press('[data-play="all"]');
   await page.waitForFunction(()=>wholeSpeech&&wholeSpeech.recording&&wholeSpeech.recording.clips&&speechPosition(wholeSpeech)>.16);
   assert(await page.evaluate(()=>!shortPlayer&&wholeSpeech.recording.media.src.startsWith('blob:')&&!wholeSpeech.recording.media.muted&&wholeSpeech.recording.media.volume>0));
@@ -78,11 +84,20 @@ async function recordedFrench(page,name,gesture='tap'){
   assert.equal(await page.locator('#glossaryRows .only-ipa').count(),0);
   assert.equal(await page.locator('#glossaryRows button:enabled').count(),157);
   await press('[data-say="éboli"]');await playingAudio();
+  assert(await page.locator('#wordTest').isHidden());
+  await press('#audioOptions > summary');
   await press('#studyVoice');
+  assert(await page.locator('#flowVoice').isVisible());
   assert.equal(await page.locator('#glossaryRows button:enabled').count(),157);
   assert(await page.evaluate(()=>!shortPlayer&&!playing&&voiceSet==='study'&&clipList('dans ses yeux').clips.length===5));
   await press('[data-say="entourant"]');await playingAudio();
   await page.locator('#glossarySearch').fill('maison');
+  await page.selectOption('#pronunciation','system');
+  assert(await page.locator('#wordTest').isHidden());
+  assert(await page.locator('#frenchVoice').isVisible());
+  await page.selectOption('#pronunciation','mp3');
+  await page.waitForFunction(()=>!!wordBank);
+  assert(await page.locator('#flowVoice').isVisible());
   await press('#flowVoice');
   assert.equal(await page.inputValue('#glossarySearch'),'maison');
   assert(await page.evaluate(()=>voiceSet==='flow'&&clipList('qui brille dans ses yeux').clips.length===1));
@@ -138,6 +153,10 @@ async function iphoneSpeech(browser,name,errors){
  await recordedFrench(page,name+' iOS Chrome');
  assert(await page.evaluate(()=>!spoken.length));
  await page.selectOption('#pronunciation','system');
+ assert(await page.locator('#testVoice').isHidden());
+ assert(await page.locator('.selection-tools summary').isHidden());
+ await page.locator('#audioOptions > summary').tap();
+ assert(await page.locator('#wordTest').isHidden());
  await page.locator('#testVoice').tap();
  assert.deepEqual(await page.evaluate(()=>spoken[0]),['Bonjour. Vous m’entendez ?','fr-FR',null,1,'playback']);
  await addFrench();
@@ -158,6 +177,8 @@ async function iphoneSpeech(browser,name,errors){
  await page.locator('[data-play="all"]').tap();
  assert(await page.evaluate(()=>!wholeSpeech.running&&wholeSpeech.position===0&&voiceIssue==='early'));
  await page.locator('#floatingClose').tap();
+ assert.match(await page.locator('#pronunciationHelp').innerText(),/MP3.*WAV/);
+ await page.locator('#audioOptions > summary').tap();
  await page.locator('.selection-tools summary').tap();
  await page.locator('#selectPassage').tap();
  assert(await page.evaluate(()=>window.getSelection().toString()===wholeScoreText()));
@@ -166,6 +187,15 @@ async function iphoneSpeech(browser,name,errors){
   for(const code of ['zh','en','fr']){
    await page.locator('[data-lang="'+code+'"]').click();
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert(await page.evaluate(()=>{
+    const tip=document.querySelector('#pronunciationHelp').textContent;
+    const picker=document.querySelector('#pronunciation');
+    return tip.includes('MP3')&&tip.includes('WAV')&&picker.value==='system'&&
+     document.querySelector('#testVoice').closest('details').id==='audioOptions';
+   }));
+   await page.locator('#audioOptions > summary').tap();
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.locator('#audioOptions > summary').tap();
   }
  }
  await ctx.close();
@@ -225,6 +255,8 @@ async function check(engine,name){
   await page.locator('[data-lang="en"]').click();
   await page.selectOption('#pronunciation','system');
   await page.locator('[data-play="all"]').tap();
+  assert.match(await page.locator('#pronunciationHelp').innerText(),/unavailable.*MP3.*WAV/);
+  await page.locator('#audioOptions > summary').click();
   await page.waitForSelector('#speechStatus');
   await page.locator('.line-play').first().tap();
   // A browser can advertise a network service yet fail to start a single word.
@@ -248,11 +280,15 @@ async function check(engine,name){
   assert.equal(await page.evaluate(()=>window.lastTestVoice),'French local');
   assert(await page.locator('#speechStatus').isHidden());
   console.log(name,'simulated network voice error and recovery with an installed voice OK');
+  await page.locator('#audioOptions > summary').click();
   await page.locator('.word').first().tap();
   assert(await page.locator('.word-detail').isVisible());
   await page.locator('#ipaToggle').tap();
   assert.equal(await page.locator('.lyric-card > .ipa').count(),0);
   const piano=page.locator('[data-music="-1"]');
+  assert.deepEqual(await page.locator('#musicRate option').evaluateAll(opts=>opts.map(o=>o.value)),['0.6','0.75','1','1.25','1.5']);
+  const speechRate=await page.inputValue('#rate');
+  await page.selectOption('#musicRate','1.25');
   await piano.tap();
   try{
    await page.waitForFunction(()=>activeMusic&&musicPosition(activeMusic)>.16,null,{timeout:16000});
@@ -261,17 +297,30 @@ async function check(engine,name){
    throw e;
   }
   await page.locator('#floatingPlay').tap();
+  const pauseTime=await page.evaluate(()=>musicPosition(activeMusic));
+  assert.equal(await page.evaluate(()=>activeMusic.speed),1.25);
+  await page.selectOption('#musicRate','1.5');
   const paused=await page.evaluate(()=>musicPosition(activeMusic));
+  assert(Math.abs(paused*1.5-pauseTime*1.25)<.003);
+  assert(await page.evaluate(()=>!activeMusic.running&&activeMusic.speed===1.5));
+  assert.equal(await page.inputValue('#rate'),speechRate);
   await page.locator('#floatingForward').tap();
   assert(Math.abs(await page.evaluate(()=>musicPosition(activeMusic))-paused-5)<.02);
   await page.locator('#floatingBack').tap();
   await page.locator('#floatingPlay').tap();
   await page.waitForFunction(p=>musicPosition(activeMusic)>p+.1,paused);
   await page.locator('#floatingClose').click();
-  await page.locator('#audioOptions summary').click();
+  await page.locator('#audioOptions > summary').click();
   await page.locator('#devicePiano').check();
   await page.waitForFunction(()=>!!mediaSamples);
   await piano.tap();await page.waitForFunction(()=>activeMusic&&activeMusic.media&&musicPosition(activeMusic)>.1);
+  await page.locator('#floatingClose').click();
+  await page.locator('.line-piano').first().tap();
+  await page.waitForFunction(()=>activeMusic&&activeMusic.id===0&&activeMusic.speed===1.5&&activeMusic.running&&activeMusic.media);
+  await page.selectOption('#musicRate','1.25');
+  await page.waitForFunction(()=>activeMusic&&activeMusic.id===0&&activeMusic.speed===1.25&&activeMusic.running&&musicPosition(activeMusic)>.05);
+  assert.equal(await page.inputValue('#rate'),speechRate);
+  console.log(name,'PASS: whole and line piano speeds 1.25x and 1.5x, paused and running changes');
   await page.locator('#floatingClose').click();
   await page.locator('#recordFile').setInputFiles(path.resolve(__dirname,'../audio/piano-C4.wav'));
   await page.waitForFunction(()=>!!currentRecording());
@@ -332,10 +381,15 @@ async function check(engine,name){
    await other.locator('[data-play="all"]').click();
    await other.waitForFunction(()=>wholeSpeech&&wholeSpeech.recording&&speechPosition(wholeSpeech)>.1,null,{timeout:7500});
    await other.locator('#floatingClose').click();
+   await other.selectOption('#musicRate','1.5');
+   await other.locator('#audioOptions > summary').click();
    await other.locator('#studyVoice').click();
    await other.waitForFunction(()=>voiceSet==='study'&&wordBank&&wordBank.byteLength===wordBankSize);
    await other.reload({waitUntil:'domcontentloaded'});
    await other.waitForFunction(()=>voiceSet==='study'&&wordBank&&wordBank.byteLength===wordBankSize);
+   assert.equal(await other.inputValue('#musicRate'),'1.5');
+   assert(await other.locator('#flowVoice').isHidden());
+   await other.locator('#audioOptions > summary').click();
    await other.locator('#flowVoice').click();
    await other.waitForFunction(()=>voiceSet==='flow'&&wordBank&&wordBank.byteLength===wordBankSize);
    assert(await other.evaluate(()=>clipList('éboli').duration>.3));

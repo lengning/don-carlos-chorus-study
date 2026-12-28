@@ -245,7 +245,7 @@ body.transport-visible #main{padding-bottom:210px;padding-bottom:calc(210px + en
 @media(forced-colors:active){
  .score-syllable.syllable-playing,.line-actions .is-playing,.lang-toggle .active{outline:2px solid Highlight}
 }
-/* Put the iPhone sound check directly with the passage and the glossary. */
+/* Sound checks and platform-specific help live inside playback settings. */
 .voice-test{padding:9px 0 12px;line-height:1.5}
 .voice-test-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .voice-test-actions .ghost{padding:8px 12px;font-size:13px;font-weight:600}
@@ -268,6 +268,11 @@ body.transport-visible #main{padding-bottom:210px;padding-bottom:calc(210px + en
 .word-audio,.mp3-links{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .word-audio{padding-top:12px;border-top:1px solid #e6dcd2}
 .word-audio label{font-weight:650}
+.pronunciation-help{margin:7px 0 11px;line-height:1.55;color:#695447;max-width:75ch;text-wrap:pretty}
+#wordStatus:not([hidden]){display:inline-block;margin-bottom:10px}
+#wordRetry{margin:0 0 10px 10px}
+#audioOptions>summary{min-height:44px;padding:12px 0}
+#voiceHint:empty{display:none}
 .word-audio select{padding:9px 10px;border:1px solid #dccfc3;border-radius:9px;font:inherit;background:#fff;color:#342c27;max-width:100%;min-height:44px}
 .mp3-tools{padding:4px 0 12px}
 .mp3-links a{color:#7b3225;text-underline-offset:3px;padding:10px 0}

@@ -3,23 +3,26 @@
 // list on the original tap, even if a phone blocks a second asynchronous play().
 const wordCopy={
  zh:{
+  guide:'建议先试「系统连读」，语气可能更自然。部分系统或浏览器不兼容，没声音或播放中断时，请改用更稳定的 MP3 或 WAV 录音。',unavailable:'暂时无法使用系统连读。请改选 MP3 或 WAV。',
   mode:'法语发音',mp3:'法语朗读 · MP3',system:'系统连读',whole:'朗读整段 · MP3',line:'朗读 · MP3',
   only:'仅有音标',test:'试听 Bonjour',direct:'单独打开 MP3',credits:'录音来源',
   loading:'正在加载词库…',retry:'重新加载 MP3',failed:'词库未能加载。请联网重试。',error:'未能播放。可试试另一种音频格式，或切换到系统连读。',again:'词库已就绪，请点播放。',offline:'已离线 · 朗读 · MP3',ready:'歌词、朗读 · MP3 和钢琴已可离线使用'
  },
  en:{
+  guide:'Try Device speech first for more natural phrasing. Support varies by operating system and browser. If you hear nothing or playback stops, switch to MP3 or WAV.',unavailable:'Device speech is unavailable. Switch to MP3 or WAV.',
   mode:'French pronunciation',mp3:'French audio · MP3',system:'Device speech',whole:'Passage · MP3',line:'Line · MP3',
   only:'IPA only',test:'Test Bonjour',direct:'Open MP3',credits:'Recording credits',
   loading:'Loading word recordings…',retry:'Reload MP3',failed:'Word recordings unavailable. Connect and retry.',error:'Playback failed. Try another audio format or select device speech.',again:'Recordings ready. Tap play.',offline:'Offline · MP3',ready:'Lyrics, word recordings and piano saved for offline use'
  },
  fr:{
+  guide:'Essayez d’abord « Voix de l’appareil » pour une lecture plus naturelle. La compatibilité varie selon le système et le navigateur. Si le son manque ou se coupe, passez au MP3 ou au WAV.',unavailable:'La voix de l’appareil est indisponible. Passez au MP3 ou au WAV.',
   mode:'Prononciation',mp3:'Lecture · MP3',system:'Voix de l’appareil',whole:'Passage · MP3',line:'Lire · MP3',
   only:'API seul',test:'Écouter Bonjour',direct:'Ouvrir le MP3',credits:'Crédits audio',
   loading:'Chargement des mots…',retry:'Recharger le MP3',failed:'Fichier indisponible. Reconnectez-vous et réessayez.',error:'Échec de la lecture. Essayez un autre format ou la voix de l’appareil.',again:'Enregistrements prêts. Relancez la lecture.',offline:'Hors ligne · MP3',ready:'Textes, mots enregistrés et piano disponibles hors ligne'
  }
 };
 const wordParts={'ouvrezvous':'ouvrez-vous','ouvretoi':'ouvre-toi','rendeznous':'rendez-nous'};
-const mp3Version='20261228-17';
+const mp3Version='20261228-18';
 const voiceSetCopy={
  zh:{label:'跟读方式',flow:'连贯跟读',study:'逐词练习',guide:'Bernard 朗读 · 保留词组里的连读，按标点换气。',studyGuide:'Bernard 朗读 · 每个词后稍停，方便听清词尾。',count:'本段词数'},
  en:{label:'Reading style',flow:'Connected',study:'Word by word',guide:'Bernard · Recorded phrases keep their natural links, with pauses at punctuation.',studyGuide:'Bernard · A short pause after each word makes endings easier to hear.',count:'Words in this passage'},
@@ -216,43 +219,52 @@ function playClips(txt,which){
   const result=media.play();if(result&&result.catch)result.catch(finish);
  }catch(e){finish(e)}
 }
-function pronunciationControls(study){
+function pronunciationControls(){
  const c=wordCopy[lang];
- const v=voiceSetCopy[lang];
+ // Keep the recommendation independent of the saved choice and codec fallback.
+ const choices=[['system',c.system],['mp3','MP3'],['wav','WAV']];
+ return '<div class="word-audio"><label for="pronunciation">'+safe(c.mode)+'</label>'+
+ '<select id="pronunciation" aria-describedby="pronunciationHelp">'+
+ choices.map(([value,label])=>'<option value="'+value+'"'+(pronunciation===value?' selected':'')+'>'+safe(label)+'</option>').join('')+
+ '</select></div><p class="pronunciation-help" id="pronunciationHelp">'+safe(c.guide)+'</p>'+
+ '<div '+(wordMode?'':'hidden')+'><span role="status" id="wordStatus" hidden></span>'+
+ '<button type="button" class="ghost" id="wordRetry" hidden>'+safe(formatText(c.retry))+'</button></div>';
+}
+function recordingSettings(study){
+ const c=wordCopy[lang],v=voiceSetCopy[lang];
  const notes=study&&wordMode?clipNotice(wordPassage()):'';
  const description=voiceSet==='flow'?v.guide:v.studyGuide;
- return '<div class="word-audio"><label for="pronunciation">'+safe(c.mode)+'</label>'+
- '<select id="pronunciation"><option value="mp3" '+(pronunciation==='mp3'?'selected':'')+'>'+safe(c.mp3)+'</option><option value="wav" '+(pronunciation==='wav'?'selected':'')+'>'+safe(c.mp3.replace('MP3','WAV'))+'</option><option value="system" '+(!wordMode?'selected':'')+'>'+safe(c.system)+'</option></select></div>'+
- '<div class="mp3-tools" '+(wordMode?'':'hidden')+'>'+
+ return '<div class="mp3-tools" '+(wordMode?'':'hidden')+'>'+
  '<div class="voice-bank" role="group" aria-label="'+safe(v.label)+'">'+
  Object.keys(voiceButtons).map(key=>'<button type="button" id="'+voiceButtons[key]+'" aria-pressed="'+(voiceSet===key)+'">'+safe(v[key])+'</button>').join('')+'</div>'+
- '<span class="device-hint">'+safe(description)+'</span>'+
+ '<span id="styleHint" class="device-hint">'+safe(description)+'</span>'+
  (notes?'<div class="clip-detail">'+safe(notes)+'</div>':'')+
  '<div class="mp3-links"><button class="ghost" id="wordTest" type="button" data-play="mp3-test" data-say="bonjour">▶ '+safe(c.test)+'</button>'+
- '<a href="audio/bonjour.mp3?v=20261228-17" target="_blank" rel="noopener">'+safe(c.direct)+'</a>'+
- '<a href="audio/credits.html?v=20261228-17" target="_blank" rel="noopener">'+safe(c.credits)+'</a></div>'+
- '<span role="status" id="wordStatus" hidden></span><button type="button" class="ghost" id="wordRetry" hidden>'+safe(formatText(c.retry))+'</button></div>';
+ '<a href="audio/bonjour.mp3?v='+mp3Version+'" target="_blank" rel="noopener">'+safe(c.direct)+'</a>'+
+ '<a href="audio/credits.html?v='+mp3Version+'" target="_blank" rel="noopener">'+safe(c.credits)+'</a></div></div>';
 }
 function chooseVoiceBank(next){
  if(voiceSet===next||!Object.prototype.hasOwnProperty.call(voiceButtons,next))return;
  halt();
  voiceSet=next;write('reading-style',next);
  passageList=null;
- if(view==='glossary'){
-  const q=$('glossarySearch').value;
-  renderGlossary();$('glossarySearch').value=q;renderGlossaryRows();
- }else renderStudy();
- const button=$(voiceButtons[next]);
- if(button)button.focus({preventScroll:true});
+ for(const [key,id] of Object.entries(voiceButtons))$(id).setAttribute('aria-pressed',String(next===key));
+ const v=voiceSetCopy[lang];
+ $('styleHint').textContent=next==='flow'?v.guide:v.studyGuide;
+ if(view==='study')paintTransport();
 }
 function wireWordAudio(){
  for(const [key,id] of Object.entries(voiceButtons))$(id).onclick=()=>chooseVoiceBank(key);
  $('pronunciation').onchange=e=>{
-  const chosen=e.target.value;
+  const chosen=e.target.value,expanded=$('audioOptions').open;
+  const query=view==='glossary'?$('glossarySearch').value:'';
   halt();pronunciation=chosen;wordMode=chosen!=='system';
   wordBank=wordJob=null;wordFailed=false;
   write('pronunciation',chosen);
   voiceIssue=false;render();paintNetwork();
+  if(query){$('glossarySearch').value=query;renderGlossaryRows()}
+  $('audioOptions').open=expanded;
+  $('pronunciation').focus({preventScroll:true});
  };
  $('wordRetry').onclick=loadWordBank;
  if(wordMode){loadWordBank();wordStatus()}
