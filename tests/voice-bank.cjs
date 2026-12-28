@@ -58,7 +58,7 @@ function checkAudio(bytes,term){
    }
    return {lines,all};
   })()`);
-  assert.equal(all.length,157);
+  assert.equal(all.length,158);
   assert(all.every(t=>t.clips.length===1&&t.cues.length===1&&t.clips[0][0]!==space));
   assert.equal(lines.length,254);
   assert.equal(lines.filter(x=>x.whole).length,66);

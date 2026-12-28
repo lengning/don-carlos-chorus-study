@@ -102,6 +102,9 @@ for(const part of [0,1,7,3,4]){
  assert(Math.abs(beatsBefore(10,part,9)-39.5)<1e-7);
  assert(Math.abs(beatsBefore(10,part,12)-47.5)<1e-7);
 }
+const {words,key,dict}=vm.runInContext('({words,key,dict})',ctx);
+const glossary=new Set();
+function vocabulary(text){return [...new Set(words(text).map(key))].sort()}
 let rows=0,events=0,parts=0;
 for(let section=0;section<sections.length;section++){
  const spec=keys[section],letters=spec.slice(0,-1),acc=spec.slice(-1);
@@ -140,10 +143,16 @@ for(let section=0;section<sections.length;section++){
   if(section===8)assert.match(speech,/Ouvrez-vous.*ouvre-toi.*rendez-nous/i);
   if(section===11)assert.match(speech,/Sire, pitié, Sire, pitié, Pitié$/i);
   if(section===18)assert.equal(speech.match(/pardonnez-nous/gi).length,3);
+  for(const {id,line} of displayed){
+   const terms=vocabulary(line.fr);
+   assert.deepEqual(terms,vocabulary(lineScoreText(section,id)),'Line words differ for '+[section,voice,id]);
+   for(const w of terms)glossary.add(w);
+  }
   const ids=Array.from(displayed,r=>r.id);
   const sounded=new Set(phrasesFor(section,-1,voice).filter(r=>parsePart(r.parts[voice]).some(n=>n.pitch!=='r')).map(r=>r.line));
   assert.deepEqual(ids,[...sounded].sort((a,b)=>a-b),'Lyrics and piano differ for '+[section,voice]);
   for(let i=0;i<sections[section].lines.length;i++)assert.equal(!!lineScoreText(section,i),sounded.has(i),'Line speech mismatch');
  }
 }
+assert.deepEqual([...glossary].sort(),Object.keys(dict).sort(),'Vocabulary differs from the available parts');
 console.log('PASS: '+sections.length+' passages, '+rows+' piano rows, '+parts+' voice phrases, '+events+' pitched events. Accidentals, enharmonics, available-part alignment and fallback coverage checked.');

@@ -1,7 +1,7 @@
 // Rebuild after lyric or translation edits. The reading edition is static HTML.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const data=['data.js','localized-data.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');
-const {sections,dict}=vm.runInNewContext(data+'\n;({sections,dict})');
+const {sections,dict,partLyrics}=vm.runInNewContext(data+'\n;({sections,dict,partLyrics})');
 const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const tr=(zh,en,fr)=>'<p lang="zh-CN">'+esc(zh)+'</p><p lang="en">'+esc(en)+'</p><p>'+esc(fr)+'</p>';
 let html=`<!doctype html>
@@ -24,7 +24,17 @@ html+='</ol><a href="#words">Vocabulaire · Vocabulary · 词汇表</a></nav>\n'
 const back='<a href="#top">↑ Sommaire · Contents · 目录</a>';
 for(const s of sections){
  html+='<section id="s'+s.id+'"><small>Acte '+s.act+' · p. '+s.first+(s.first===s.last?'':'–'+s.last)+'</small><h2>'+esc(s.title)+'</h2>'+tr(s.meaning,s.meaningEn,s.meaningFr);
- for(const line of s.lines)html+='<article><b>'+esc(line.fr)+'</b><span>/'+esc(line.ipa)+'/</span>'+tr(line.zh,line.en,line.frExplanation)+'</article>\n';
+ for(const [id,line] of s.lines.entries()){
+  const show=l=>'<b>'+esc(l.fr)+'</b><span>/'+esc(l.ipa)+'/</span>'+tr(l.zh,l.en,l.frExplanation);
+  html+='<article>'+show(line);
+  for(const [part,overrides] of Object.entries(partLyrics[s.id]||{})){
+   if(!Object.hasOwn(overrides,id))continue;
+   const label={0:'Soprano I',1:'Soprano II',2:'Tenor I',4:'Bass'}[part];
+   html+='<small>'+label+'</small>';
+   html+=overrides[id]?show(overrides[id]):tr('休止','Rest','Silence');
+  }
+  html+='</article>\n';
+ }
  html+=back+'</section>\n';
 }
 html+='<section id="words"><h2>Vocabulaire · Vocabulary · 词汇表</h2>';

@@ -20,21 +20,6 @@ function phrasesFor(section,id,voice=selectedVoice(section)){
  if(score)return score.rows.map((r,index)=>Object.assign({},r,{index})).filter(r=>r.parts[voice]&&(id===-1||r.line===id));
  return musicLines[section].map((r,i)=>r?Object.assign({},r,{line:i,index:i}):null).filter(r=>r&&r.parts[voice]&&(id===-1||r.line===id));
 }
-// Keep printed line numbers as stable IDs across part changes. Only explicitly
-// marked rests suppress a line. A transcription gap is not evidence of a rest.
-const partLyrics={
- 10:{
-  2:{2:null,3:null},
-  4:{
-   2:{fr:'Traînant sa chaîne,',ipa:'tʁɛnɑ̃ sa ʃɛn',zh:'拖着锁链，',en:'Dragging their chains,',frExplanation:'Traînant ses chaînes,'},
-   3:{fr:'À la mort condamné !',ipa:'a la mɔʁ kɔ̃dane',zh:'被判处死刑！',en:'Condemned to death!',frExplanation:'Condamné à mourir !'}
-  }
- },
- 14:{0:{
-  0:{fr:'Ce jour, ah !',ipa:'sə ʒuʁ a',zh:'这一天，啊！',en:'This day, ah!',frExplanation:'Ce jour, ah !'},
-  2:{fr:'Le vœu, ah !',ipa:'lə vø a',zh:'这心愿，啊！',en:'The wish, ah!',frExplanation:'Le souhait, ah !'}
- }}
-};
 function partLine(section,id,voice=selectedVoice(section)){
  const change=partLyrics[section]&&partLyrics[section][voice];
  return change&&Object.prototype.hasOwnProperty.call(change,id)?change[id]:sections[section].lines[id];

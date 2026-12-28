@@ -105,7 +105,7 @@ function wordPassage(){
 function readingSource(){
  return currentRecording()||(wordMode?wordPassage():null);
 }
-const extraIPA={pardonnez:'paʁdɔne',par:'paʁ',tout:'tu',non:'nɔ̃'};
+const extraIPA={pardonnez:'paʁdɔne',par:'paʁ',tout:'tu'};
 function detailFor(list,time){
  const cue=list.cues.find(item=>time<item.end);
  if(!cue)return formatText(wordCopy[lang].mp3);

@@ -39,10 +39,10 @@ Maison du Seigneur, ouvre-toi !|mɛzɔ̃ dy sɛɲœʁ uvʁ twa|主的居所啊�
 Rendez-nous notre Roi !|ʁɑ̃de nu nɔtʁ ʁwa|把我们的国王还给我们！`],
 [2,"Gloire à Philippe","荣耀归于国王与上帝",152,152,"国王现身，民众齐声颂扬。","荣耀归于菲利普！荣耀归于上帝！","gloire /ɡlwaʁ/，oi 发 /wa/；Dieu /djø/ 中 /ø/ 圆唇。",`Gloire à Philippe !|ɡlwaʁ a filip|荣耀归于菲利普！
 Gloire à Dieu !|ɡlwaʁ a djø|荣耀归于上帝！`],
-[2,"Étendez sur leurs fronts","为佛兰德斯人民求情",157,168,"佛兰德斯使节请求国王宽恕。王后、宫廷与民众加入恳求，修士和国王却拒绝。","请将您君王的手伸到他们头顶，陛下，请怜悯这不幸的人民吧！他们拖着锁链，陷于绝望，被判向死亡。","fronts /fʁɔ̃/ 末尾 ts 不发音；souveraine /suvʁɛn/；pitié /pitje/。",`Étendez sur leurs fronts votre main souveraine,|etɑ̃de syʁ lœʁ fʁɔ̃ vɔtʁ mɛ̃ suvʁɛn|请把您君王的手伸向他们的额头，
+[2,"Étendez sur leurs fronts","为佛兰德斯人民求情",157,168,"佛兰德斯使节请求国王宽恕。王后、宫廷与民众加入恳求，修士和国王却拒绝。","请将您君王的手伸到他们头顶，陛下，请怜悯这不幸的人民吧！他们拖着锁链，陷入绝望，被判处死刑。","fronts /fʁɔ̃/ 末尾 ts 不发音；souveraine /suvʁɛn/；pitié /pitje/。",`Étendez sur leurs fronts votre main souveraine,|etɑ̃de syʁ lœʁ fʁɔ̃ vɔtʁ mɛ̃ suvʁɛn|请把您君王的手伸向他们的额头，
 Sire, prenez pitié d’un peuple infortuné,|siʁ pʁəne pitje dœ̃ pœpl ɛ̃fɔʁtyne|陛下，请怜悯这个不幸的民族，
 Qui va, traînant sa chaîne,|ki va tʁɛnɑ̃ sa ʃɛn|他们一路拖着锁链，
-Au désespoir, à la mort condamné !|o dezɛspwaʁ a la mɔʁ kɔ̃dane|被判陷入绝望与死亡！`],
+Au désespoir, à la mort condamné !|o dezɛspwaʁ a la mɔʁ kɔ̃dane|他们身陷绝望，已被判处死刑！`],
 [2,"Prenez pitié","反复请求怜悯",170,175,"民众继续恳求宽恕，最后只剩声声哀求。","请怜悯那些绝望中被判处死刑的人吧！陛下，请开恩！陛下，请开恩！开恩啊！","désespoir /dezɛspwaʁ/ 中间 s 发 /z/；pitié 中 ti 与 é 之间有 /j/。",`Prenez pitié d’un peuple au désespoir,|pʁəne pitje dœ̃ pœpl o dezɛspwaʁ|请怜悯这绝望的人民，
 À la mort condamné !|a la mɔʁ kɔ̃dane|他们被判处死亡！
 Sire, pitié !|siʁ pitje|陛下，请开恩！
@@ -61,7 +61,7 @@ Frappons !|fʁapɔ̃|打倒！
 Tremblez devant le peuple vengeur !|tʁɑ̃ble dəvɑ̃ lə pœpl vɑ̃ʒœʁ|在复仇的民众面前颤抖吧！`],
 [3,"L’Infant !","王子与宗教裁判官",257,257,"国王指向卡洛斯，民众认出王子；大宗教裁判官出现，民众惊恐后退。","王子！大宗教裁判官！","inquisiteur /ɛ̃kizitœʁ/；Grand 在此末尾 d 通常不读。",`L’Infant !|lɛ̃fɑ̃|王子！
 Le Grand Inquisiteur !|lə ɡʁɑ̃ ɛ̃kizitœʁ|大宗教裁判官！`],
-[3,"Seigneur, pardonnez-nous","向主乞求宽恕",259,261,"民众在大宗教裁判官的威势下跪倒求饶，结束第三幕。","主啊，请宽恕我们！请宽恕我们！","pardonnez-nous /paʁdɔne nu/，不要把最后的 s 唱成 /s/（除非有特定连诵）。",`Seigneur, pardonnez-nous !|sɛɲœʁ paʁdɔne nu|主啊，请宽恕我们！
+[3,"Seigneur, pardonnez-nous","向主乞求宽恕",259,261,"民众在大宗教裁判官的威势下跪倒求饶，结束第三幕。","主啊，请宽恕我们！请宽恕我们！请宽恕我们！","pardonnez-nous /paʁdɔne nu/，不要把最后的 s 唱成 /s/（除非有特定连诵）。",`Seigneur, pardonnez-nous !|sɛɲœʁ paʁdɔne nu|主啊，请宽恕我们！
 Pardonnez-nous !|paʁdɔne nu|请宽恕我们！`]
 ].map(([act,title,zh,first,last,context,meaning,hint,raw],i)=>({id:i,act,title,zh,first,last,context,meaning,hint,lines:raw.split('\n').map(s=>{const [fr,ipa,zh]=s.split('|');return {fr,ipa,zh}})}));
 const dict = Object.create(null);
@@ -175,6 +175,7 @@ notre|nɔtʁ|我们的
 amour|amuʁ|爱；爱情
 partout|paʁtu|到处
 l’accompagne|lakɔ̃paɲ|陪伴他；追随他
+non|nɔ̃|不，绝不
 jamais|ʒamɛ|从不；曾经（语境）
 mérité|meʁite|应得的；值得的
 nom|nɔ̃|名字
@@ -227,3 +228,21 @@ const wordPattern = () => /[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]+(?:[’'-][A-Za-zÀ-Ö�
 const words = s => s.match(wordPattern())||[];
 // Ricordi prints “bru-ir” on p. 34. Keep the standard dictionary and audio key.
 const key = s => s.toLowerCase().replace(/'/g,'’').replace(/^bruir$/,'bruire');
+// Keep printed line numbers as stable IDs across part changes. Only explicitly
+// marked rests suppress a line. A transcription gap is not evidence of a rest.
+const partLyrics={
+ 7:{1:{
+  5:{fr:'Jamais amour plus mérité, jamais, jamais, non !',ipa:'ʒamɛ amuʁ ply meʁite ʒamɛ ʒamɛ nɔ̃',zh:'从没有人如此值得爱戴，从没有，从没有，绝没有！',en:'Never was love more deserved, never, never, no!',frExplanation:'Jamais un amour ne fut plus mérité, jamais, jamais, non !'}
+ }},
+ 10:{
+  2:{2:null,3:null},
+  4:{
+   2:{fr:'Traînant sa chaîne,',ipa:'tʁɛnɑ̃ sa ʃɛn',zh:'拖着锁链，',en:'Dragging their chains,',frExplanation:'Traînant ses chaînes,'},
+   3:{fr:'À la mort condamné !',ipa:'a la mɔʁ kɔ̃dane',zh:'被判处死刑！',en:'Condemned to death!',frExplanation:'Condamné à mourir !'}
+  }
+ },
+ 14:{0:{
+  0:{fr:'Ce jour, ah !',ipa:'sə ʒuʁ a',zh:'这一天，啊！',en:'This day, ah!',frExplanation:'Ce jour, ah !'},
+  2:{fr:'Le vœu, ah !',ipa:'lə vø a',zh:'这心愿，啊！',en:'The wish, ah!',frExplanation:'Le souhait, ah !'}
+ }}
+};

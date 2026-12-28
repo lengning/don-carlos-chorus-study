@@ -97,8 +97,8 @@ Tremble before the avenging people!|Tremblez devant le peuple qui veut se venger
 "L’Infant et le Grand Inquisiteur","Le Roi montre Carlos ; le peuple reconnaît le prince, puis recule devant le Grand Inquisiteur.","Le prince ! Le Grand Inquisiteur !","Inquisiteur /ɛ̃kizitœʁ/ commence par une voyelle nasale. Le d de grand est muet hors liaison.",
 `The Prince!|Le prince royal !
 The Grand Inquisitor!|Le chef de l’Inquisition !`],
-["Begging the Lord for forgiveness","The crowd falls to its knees before the Grand Inquisitor, begging for pardon as Act III ends.","Lord, forgive us! Forgive us!","Pardonnez-nous /paʁdɔne nu/: the final s is silent unless a specific liaison is required.",
-"Demande de pardon","Le peuple se prosterne devant le Grand Inquisiteur et demande pardon, à la fin de l’acte III.","Seigneur, accordez-nous votre pardon ! Pardonnez-nous !","Pardonnez-nous /paʁdɔne nu/ : le s final est muet hors liaison.",
+["Begging the Lord for forgiveness","The crowd falls to its knees before the Grand Inquisitor, begging for pardon as Act III ends.","Lord, forgive us! Forgive us! Forgive us!","Pardonnez-nous /paʁdɔne nu/: the final s is silent unless a specific liaison is required.",
+"Demande de pardon","Le peuple se prosterne devant le Grand Inquisiteur et demande pardon, à la fin de l’acte III.","Seigneur, accordez-nous votre pardon ! Pardonnez-nous ! Pardonnez-nous !","Pardonnez-nous /paʁdɔne nu/ : le s final est muet hors liaison.",
 `Lord, forgive us!|Seigneur, accordez-nous votre pardon !
 Forgive us!|Accordez-nous votre pardon !`]
 ];
@@ -219,6 +219,7 @@ notre|our|déterminant possessif de nous
 amour|love|sentiment d’affection
 partout|everywhere|en tous lieux
 l’accompagne|accompanies him|est avec lui
+non|no|mot qui exprime la négation
 jamais|never; ever|à aucun moment
 mérité|deserved|justifié ; obtenu par le mérite
 nom|name|mot qui désigne une personne
