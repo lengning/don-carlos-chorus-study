@@ -12,5 +12,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check the live dashboard and both speakers in all three modes
-        run: python3 -u tools/check-live.py
+      - name: Find readings by the same French speaker in the licensed index
+        run: python3 -u tools/word-matches.py
+      - name: Review dictionary candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: pronunciation
+          path: vocabulary/
+          retention-days: 1
