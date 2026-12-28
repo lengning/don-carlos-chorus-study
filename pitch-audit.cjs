@@ -18,10 +18,18 @@ const exceptions={
  '9:0':['Eb5','Eb5','Bb4','Bb4','Bb4','Bb4','Eb4','Eb4','Bb3','Bb3','Bb3','Bb3','Bb2','Bb2','Eb3','Eb3'],
  '9:1':['Eb5','Bb4','Eb4','Bb3','Ab3','Ab3','Eb3'],
  '10:0':['Gb4','Gb4','Cb5','Gb4','Gb4','Gb3','Gb3','Cb4','Gb3','Gb3',...Array(13).fill('Cb3'),...Array(13).fill('Cb4')],
+ '10:1':['A4','Cb5','A4','Cb5','Gb5','Cb5',...Array(12).fill('Gb4'),'A3','Cb4','A3','Cb4','Gb4','Cb4',...Array(12).fill('Gb3')],
+ '10:2':['Cb5',...Array(5).fill('Gb4'),'Cb4',...Array(11).fill('Gb4')],
+ '10:3':['Cb4',...Array(6).fill('Gb3')],
+ '10:4':['Cb5','A4','A4','Cb5','A4','A4','Cb4','A3','A3','Cb5','A4','A4'],
+ '10:5':[...Array(8).fill('A4'),...Array(4).fill('A3'),...Array(4).fill('A4')],
+ '10:6':['A4','A4','A4','A4','A3','A3','A4','A4'],
+ '10:7':['D4','D4'],'10:8':['D3','D3'],'10:9':['Cb3'],'10:10':['Cb3'],
  '11:0':['D5','Cb5','Cb5'],'11:1':['A4','A4'],'11:2':['Fb5','D5','Cb5','Fb5','D5','Cb5'],
  '12:0':['F#4','D#4','F#4','D#4','F#3','D#3','F#3','D#3'],
  '12:1':['F#4','D#4','F#4','D#4','F#3','D#3','F#3','D#3'],
- '16:1':['Gb5','Gb4'],
+ '16:1':['Gb5','Gb4'],'16:2':['Gb5','Cb5','Fb5','Fb5','Cb5'],
+ '16:4':['Gb5','Gb4'],'16:5':['Gb5','Cb5','Fb5','Cb5','Fb5','Cb5'],
  '17:1':['Gb5','Gb4','A3'],'18:0':['E5','B4','B4','B4','B4','E4','B3','B3','B3','B3']
 };
 // Enharmonics and octave crossings must map to the same sounding pitch.
@@ -51,6 +59,11 @@ assert.deepEqual(Array.from(accom.slice(starts[0],starts[0]+3),n=>n.pitch),['G#4
 assert.deepEqual(Array.from(accom.slice(starts[1],starts[1]+3),n=>n.pitch),['F#4','E#4','F#4']);
 // The longer royal chorus contains independently entered phrases for each soprano.
 for (const v of [0,1]) assert.equal(new Set(score[7].rows.filter(r=>r.parts[v]).map(r=>r.line)).size,10);
+// pp.252–253 and 256: the top note on "peu-" changes on the repeat.
+assert.deepEqual(Array.from(phrasesFor(16,3,0),r=>parsePart(r.parts[0]).find(n=>n.word==='peu-').pitch),['Eb5','Cb5']);
+assert.deepEqual(Array.from(phrasesFor(16,-1,0),r=>r.line),[0,1,3,0,2,3]);
+assert.deepEqual(Array.from(phrasesFor(10,-1,2),r=>r.line),[0,1,1,1]);
+assert.equal(parsePart(phrasesFor(10,1,0)[0].parts[0]).find(n=>n.word==='d’un').pitch,'Gb5');
 let rows=0,events=0,parts=0;
 for(let section=0;section<sections.length;section++){
  const spec=keys[section],letters=spec.slice(0,-1),acc=spec.slice(-1);
@@ -77,6 +90,14 @@ for(let section=0;section<sections.length;section++){
   if(score[section])assert(Math.max(...lengths)-Math.min(...lengths)<1e-7,'Part length mismatch');
   rows++;
  });
- for(let i=0;i<sections[section].lines.length;i++)assert(lineScoreText(section,i).length>0,'Speech text missing');
+ for(const voice of voiceOptions(section)){
+  ctx.current=section;
+  vm.runInContext('musicVoice='+voice,ctx);
+  const displayed=vm.runInContext('studyLines()',ctx);
+  const ids=Array.from(displayed,r=>r.id);
+  const sounded=new Set(phrasesFor(section,-1,voice).filter(r=>parsePart(r.parts[voice]).some(n=>n.pitch!=='r')).map(r=>r.line));
+  assert.deepEqual(ids,[...sounded].sort((a,b)=>a-b),'Lyrics and piano differ for '+[section,voice]);
+  for(let i=0;i<sections[section].lines.length;i++)assert.equal(!!lineScoreText(section,i),sounded.has(i),'Line speech mismatch');
+ }
 }
 console.log('PASS: '+sections.length+' passages, '+rows+' piano rows, '+parts+' voice phrases, '+events+' pitched events. Accidentals, enharmonics, available-part alignment and fallback coverage checked.');
