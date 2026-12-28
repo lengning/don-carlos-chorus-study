@@ -4,19 +4,30 @@ on:
     branches: [french-dictionary-audio]
 permissions:
   contents: read
+  actions: read
 jobs:
   vocabulary:
-    timeout-minutes: 14
+    timeout-minutes: 10
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Collect brief French word samples for timing and listening checks
-        run: python3 -u tools/same-reader.py
-      - name: Review dictionary candidates
-        uses: actions/upload-artifact@v4
+      - name: Load speech samples already located
+        uses: actions/download-artifact@v4
         with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           name: pronunciation
-          path: vocabulary/
+          run-id: 52272502334
+          path: clips
+      - name: Locate word boundaries for review
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --quiet vosk==0.3.45
+          python3 -u tools/dictionary-alignment.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing
+          path: timings.json
           retention-days: 1
