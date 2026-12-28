@@ -25,8 +25,8 @@ def align(f):
  rec.AcceptWaveform(raw)
  words=json.loads(rec.FinalResult()).get('result',[])
  return f.stem,[[w['word'],round(w['start'],3),round(w['end'],3)] for w in words]
-clips=list(Path('clips').glob('*.mp3'))
+clips=list(Path('vocabulary').glob('*.mp3'))
 print("Found",len(clips),"existing clips",len(index),"index entries")
 with concurrent.futures.ThreadPoolExecutor(3) as pool:timings=dict(pool.map(align,clips))
-Path('timings.json').write_text(json.dumps(timings,ensure_ascii=False))
+Path('vocabulary/timings.json').write_text(json.dumps(timings,ensure_ascii=False))
 print("Found",sum(map(len,timings.values())),"word boundaries for review")

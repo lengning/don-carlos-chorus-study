@@ -12,8 +12,14 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Find naturally spoken French word pairs, including liaison examples
-        run: python3 -u tools/short-phrases.py
+      - name: Collect examples of neighboring words pronounced together
+        run: python3 -u tools/same-reader.py
+      - name: Measure speech timing
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --quiet vosk==0.3.45
+          python3 -u tools/dictionary-alignment.py
       - name: Review dictionary candidates
         uses: actions/upload-artifact@v4
         with:
