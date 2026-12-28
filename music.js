@@ -66,7 +66,9 @@ function voiceLabel(v,section=current){const opts=voiceOptions(section),m=musicC
 }
 function voiceSelect(){const opts=voiceOptions(),v=selectedVoice(),copy=maleCopy[lang];let h=opts.map(i=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+safe(voiceLabel(i))+'</option>').join('');if(mixedChorus.has(current)&&!opts.includes(2))h+='<option disabled>'+safe(copy.t+' · '+copy.unavailable)+'</option><option disabled>'+safe(copy.b+' · '+copy.unavailable)+'</option>';return h}
 
-let musicRate=Number(read('music-rate',.75));if(![.6,.75,1].includes(musicRate))musicRate=.75;
+const pianoRates=[.6,.75,1,1.25,1.5];
+let musicRate=Number(read('music-rate',.75));
+if(!pianoRates.includes(musicRate))musicRate=.75;
 let musicLoop=Boolean(read('music-loop',false));
 let activeMusic=null,ctx=null,bufferPromise=null,sources=[],musicTimer=null;
 const anchors=[{midi:60,name:'C4'},{midi:67,name:'G4'},{midi:74,name:'D5'},{midi:81,name:'A5'}];
@@ -74,7 +76,7 @@ function coverage(){const rows=phrasesFor(current,-1),total=sections[current].li
 function wholeLabel(){const c=scoreCopy[lang],n=coverage();return scoreVersion()&&scoreVersion().complete?c.full:n.available===n.total?musicCopy[lang].available(n.available,n.total):c.excerpts}
 function musicPanel(){
  const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];
- return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+[.6,.75,1].map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(review&&review.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+audioTools(true)+'</section>';
+ return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+pianoRates.map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(review&&review.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+audioTools(true)+'</section>';
 }
 function lineMusicButtons(i,l){
  const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review&&review.complete?'':copy.partialLine;
@@ -165,7 +167,8 @@ function pianoTimeline(section,id,voice,speed){
    const start=elapsed;phraseBeat+=item.duration;elapsed+=len;
    spans.push({line:phrase.line,phrase:phrase.index,cue:item.cue,pitch:item.pitch,start,end:elapsed});
   }
-  if(!review&&id===-1)elapsed+=.32;
+  // Scale gaps between excerpts as well, so a rate change stays on the same syllable.
+  if(!review&&id===-1)elapsed+=.32/speed;
  }
  const timeline={spans,total:elapsed};pianoTimelines.set(cacheKey,timeline);return timeline;
 }
