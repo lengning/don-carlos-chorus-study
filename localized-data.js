@@ -8,8 +8,8 @@ Surrounding the house of God,|Autour de la demeure de Dieu,
 Beneath these pines whose shelter tempts us,|Sous les pins qui nous offrent un abri agréable,
 We can escape the burning heat|On peut se protéger de la chaleur intense
 And the glare of this fiery sky!|Et de la lumière éclatante du ciel !`],
-["The fountain and flowers","The ladies enjoy the calm garden and hear water flowing over marble.","How pleasant to sit beneath the trees! Listen to the fountain’s mournful song flowing over marble. In the heat of the day, shade and flowers make its slow passage delightful.","Bon /bɔ̃/ and chanson /ʃɑ̃sɔ̃/ contain nasal vowels. In bruire /bʁɥiʁ/, glide from rounded lips into /i/.",
-"Fontaine et fleurs","Les dames apprécient la fraîcheur du jardin et écoutent l’eau couler sur le marbre.","Quel plaisir de s’asseoir sous les arbres, d’écouter la fontaine et d’adoucir les heures brûlantes à l’ombre, parmi les fleurs !","Bon /bɔ̃/ et chanson /ʃɑ̃sɔ̃/ contiennent des voyelles nasales. Dans bruire /bʁɥiʁ/, arrondissez les lèvres avant /i/.",
+["The fountain and flowers","The ladies enjoy the calm garden and hear water flowing over marble.","How pleasant to sit beneath the trees! Listen to the fountain’s mournful song flowing over marble. In the heat of the day, shade and flowers make its slow passage delightful.","Bon /bɔ̃/ and chanson /ʃɑ̃sɔ̃/ contain nasal vowels. The score splits bruir into bru-ir. Look up bruire /bʁɥiʁ/ in the glossary.",
+"Fontaine et fleurs","Les dames apprécient la fraîcheur du jardin et écoutent l’eau couler sur le marbre.","Quel plaisir de s’asseoir sous les arbres, d’écouter la fontaine et d’adoucir les heures brûlantes à l’ombre, parmi les fleurs !","Bon /bɔ̃/ et chanson /ʃɑ̃sɔ̃/ contiennent des voyelles nasales. La partition indique « bru-ir ». Le lexique donne la forme bruire /bʁɥiʁ/.",
 `How pleasant it is, sitting beneath the trees,|Quel plaisir d’être assis sous les arbres,
 Listen to the murmuring over the marble|Écoutez le murmure sur le marbre
 Of the fountain’s weeping song,|Le chant de la source, comme des pleurs,
@@ -65,11 +65,11 @@ Glory to God!|Honneur à Dieu !`],
 Sire, have pity on an unfortunate people,|Majesté, ayez compassion de ce peuple malheureux,
 Who goes on, dragging its chain,|Qui avance en traînant ses chaînes,
 In despair, condemned to death!|Désespéré, condamné à mourir !`],
-["Renewed pleas for mercy","The crowd continues pleading for clemency, ending in repeated cries for pity.","Have pity on a people in despair, condemned to death! Sire, mercy, mercy!","The first s in désespoir /dezɛspwaʁ/ is /z/. Pitié has a /j/ glide before the last vowel.",
-"Imploration renouvelée","Le peuple continue d’implorer la clémence, jusqu’aux cris de pitié.","Ayez compassion de ce peuple désespéré, condamné à mort ! Sire, ayez pitié !","Le premier s de désespoir /dezɛspwaʁ/ se prononce /z/. Dans pitié, /j/ précède la dernière voyelle.",
+["Renewed pleas for mercy","The crowd continues pleading for clemency, ending in repeated cries for pity.","Have pity on a people in despair, condemned to death! Sire, have mercy! Sire, have mercy! Mercy!","The first s in désespoir /dezɛspwaʁ/ is /z/. Pitié has a /j/ glide before the last vowel.",
+"Imploration renouvelée","Le peuple continue d’implorer la clémence, jusqu’aux cris de pitié.","Ayez compassion de ce peuple désespéré, condamné à mort ! Sire, ayez pitié ! Sire, ayez pitié ! Pitié !","Le premier s de désespoir /dezɛspwaʁ/ se prononce /z/. Dans pitié, /j/ précède la dernière voyelle.",
 `Have pity on a people in despair,|Ayez pitié d’un peuple désespéré,
 Condemned to death!|Condamné à mourir !
-Sire, mercy, mercy!|Majesté, ayez pitié, pitié !
+Sire, have mercy!|Majesté, ayez pitié !
 Mercy!|Ayez pitié !`],
 ["The prince draws his sword","Carlos draws his sword against the King, provoking a cry of astonishment.","A sword before the King! The Prince has gone mad!","Infant here is the title of a Spanish royal prince, not the ordinary French enfant (child).",
 "L’épée du prince","Carlos tire son épée devant le Roi, ce qui provoque la stupeur.","Une épée tirée devant le Roi ! Le prince a perdu la raison !","Infant désigne ici un prince de la famille royale d’Espagne, et non un enfant au sens courant.",

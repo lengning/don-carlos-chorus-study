@@ -43,7 +43,10 @@ function studyLines(section=current,voice=selectedVoice(section)){
  return sections[section].lines.map((_,id)=>({id,line:partLine(section,id,voice)})).filter(row=>row.line);
 }
 function sungText(rows,voice){
- return rows.map(r=>parsePart(r.parts[voice]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+ // Join syllables, preserving French imperative pronouns for display and device speech.
+ return rows.map(r=>parsePart(r.parts[voice]).filter(n=>n.word).map(n=>n.word).join(' ')
+  .replace(/- +/g,'')
+  .replace(/\b(ouvrez?|rendez|pardonnez) ?(vous|toi|nous)\b/gi,'$1-$2')).join(', ');
 }
 function lineScoreText(section,id){
  const line=partLine(section,id);

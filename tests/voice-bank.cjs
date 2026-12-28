@@ -60,10 +60,10 @@ function checkAudio(bytes,term){
   })()`);
   assert.equal(all.length,157);
   assert(all.every(t=>t.clips.length===1&&t.cues.length===1&&t.clips[0][0]!==space));
-  assert.equal(lines.length,256);
-  assert.equal(lines.filter(x=>x.whole).length,67);
+  assert.equal(lines.length,254);
+  assert.equal(lines.filter(x=>x.whole).length,66);
   const full=lines.filter(x=>x.whole),cues=full.flatMap(x=>x.list.cues);
-  assert.equal(cues.length,1093);
+  assert.equal(cues.length,1231);
   assert.equal(cues.filter(c=>c.term==='éboli').length,2);
   const seen=new Set();
   for(const {list,terms} of lines){

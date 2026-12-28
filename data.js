@@ -6,8 +6,8 @@ Entourant la maison de Dieu,|ɑ̃tuʁɑ̃ la mɛzɔ̃ də djø|环绕着上帝�
 Sous ces pins, dont l’abri nous tente,|su se pɛ̃ dɔ̃ labʁi nu tɑ̃t|在这些松树下，令人向往的荫庇，
 On peut fuir la chaleur ardente|ɔ̃ pø fɥiʁ la ʃalœʁ aʁdɑ̃t|我们可以避开炽热，
 Et l’éclat de ce ciel en feu !|e lekla də sə sjɛl ɑ̃ fø|以及那如火天空的耀眼光芒！`],
-[1,"Qu’il fait bon","泉水与花间",34,38,"侍女们赞美花园里的宁静，泉水在石上流淌，炎热的午后仿佛慢了下来。","坐在树下真舒服！听泉水在大理石上轻轻流淌，唱出如泣的歌。炎热之时，在凉荫与花丛中，让漫长的一天变得愉快。","bon /bɔ̃/、chanson /ʃɑ̃sɔ̃/ 有鼻化；bruire /bʁɥiʁ/ 的 /ɥ/ 圆唇过渡到 /i/。",`Qu’il fait bon, assis sous les arbres,|kil fɛ bɔ̃ asi su le zaʁbʁ|坐在树下多么舒适，
-Écoutez bruire sur les marbres|ekute bʁɥiʁ syʁ le maʁbʁ|听那泉水在大理石上潺潺作响，
+[1,"Qu’il fait bon","泉水与花间",34,38,"侍女们赞美花园里的宁静，泉水在石上流淌，炎热的午后仿佛慢了下来。","坐在树下真舒服！听泉水在大理石上轻轻流淌，唱出如泣的歌。炎热之时，在凉荫与花丛中，让漫长的一天变得愉快。","bon /bɔ̃/、chanson /ʃɑ̃sɔ̃/ 有鼻化元音。谱上的 bruir 分成 bru-ir 来唱，词典写作 bruire /bʁɥiʁ/。",`Qu’il fait bon, assis sous les arbres,|kil fɛ bɔ̃ asi su le zaʁbʁ|坐在树下多么舒适，
+Écoutez bruir sur les marbres|ekute bʁɥiʁ syʁ le maʁbʁ|听那泉水在大理石上潺潺作响，
 La chanson de la source aux pleurs,|la ʃɑ̃sɔ̃ də la suʁs o plœʁ|那仿佛含泪的泉水之歌，
 Qu’il fait bon, à l’heure brûlante,|kil fɛ bɔ̃ a lœʁ bʁylɑ̃t|在炎热难耐之时，多么惬意，
 Charmer du jour la marche lente|ʃaʁme dy ʒuʁ la maʁʃ lɑ̃t|让缓缓流逝的日子变得愉快，
@@ -43,9 +43,9 @@ Gloire à Dieu !|ɡlwaʁ a djø|荣耀归于上帝！`],
 Sire, prenez pitié d’un peuple infortuné,|siʁ pʁəne pitje dœ̃ pœpl ɛ̃fɔʁtyne|陛下，请怜悯这个不幸的民族，
 Qui va, traînant sa chaîne,|ki va tʁɛnɑ̃ sa ʃɛn|他们一路拖着锁链，
 Au désespoir, à la mort condamné !|o dezɛspwaʁ a la mɔʁ kɔ̃dane|被判陷入绝望与死亡！`],
-[2,"Prenez pitié","反复请求怜悯",170,175,"民众继续恳求宽恕，最后只剩声声哀求。","请怜悯绝望的人民吧！陛下，怜悯！怜悯！","désespoir /dezɛspwaʁ/ 中间 s 发 /z/；pitié 中 ti 与 é 之间有 /j/。",`Prenez pitié d’un peuple au désespoir,|pʁəne pitje dœ̃ pœpl o dezɛspwaʁ|请怜悯这绝望的人民，
+[2,"Prenez pitié","反复请求怜悯",170,175,"民众继续恳求宽恕，最后只剩声声哀求。","请怜悯那些绝望中被判处死刑的人吧！陛下，请开恩！陛下，请开恩！开恩啊！","désespoir /dezɛspwaʁ/ 中间 s 发 /z/；pitié 中 ti 与 é 之间有 /j/。",`Prenez pitié d’un peuple au désespoir,|pʁəne pitje dœ̃ pœpl o dezɛspwaʁ|请怜悯这绝望的人民，
 À la mort condamné !|a la mɔʁ kɔ̃dane|他们被判处死亡！
-Sire, pitié, pitié !|siʁ pitje pitje|陛下，怜悯！怜悯！
+Sire, pitié !|siʁ pitje|陛下，请开恩！
 Pitié !|pitje|怜悯！`],
 [2,"Le fer devant le Roi","王子拔剑",179,179,"卡洛斯拔剑抗命，引起众人惊呼。","竟在国王面前拔剑！王子发狂了！","Infant 在此是西班牙王子的称谓，不是普通的 enfant（孩子）。",`Le fer devant le Roi !|lə fɛʁ dəvɑ̃ lə ʁwa|竟在国王面前拔剑！
 L’Infant est en délire !|lɛ̃fɑ̃ ɛ ɑ̃ deliʁ|王子发狂了！`],
@@ -225,4 +225,5 @@ pardonnez-nous|paʁdɔne nu|请宽恕我们`.split('\n').forEach(s=>{let [word,i
 // Match the Latin letters used here without requiring Unicode property escapes.
 const wordPattern = () => /[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]+(?:[’'-][A-Za-zÀ-ÖØ-öø-ÿŒœŸ]+)*/g;
 const words = s => s.match(wordPattern())||[];
-const key = s => s.toLowerCase().replace(/'/g,'’');
+// Ricordi prints “bru-ir” on p. 34. Keep the standard dictionary and audio key.
+const key = s => s.toLowerCase().replace(/'/g,'’').replace(/^bruir$/,'bruire');
