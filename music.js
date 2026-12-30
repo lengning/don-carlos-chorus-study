@@ -6,9 +6,9 @@ en:{title:'Passage rehearsal',part:'Voice part',one:'Soprano I',two:'Soprano II'
 fr:{title:'Répétition du passage',part:'Pupitre',one:'Soprano I',two:'Soprano II',tempo:'Vitesse du piano',speech:'Parlé',piano:'Piano',stop:'Arrêter',whole:'Piano · passage entier',available:(n,m)=>'Piano · '+n+'/'+m+' vers disponibles',repeat:'Piano en boucle',missing:'Notes à transcrire',partial:'Extrait initial',coverage:(n,m)=>n+'/'+m+' vers complets. Les extraits incomplets ou manquants sont signalés.',description:'Transcription provisoire des pupitres, au tempo de travail. Les répétitions peuvent être condensées ; consultez votre partition.',error:'Lecture impossible. Réessayez.',loading:'Chargement…'}
 };
 const scoreCopy={
- zh:{full:'钢琴 · 原谱顺序',excerpts:'钢琴 · 已有节选',scoreLyrics:'跟唱提示 · 按钢琴音节高亮',available:'已录入的原谱重复、延音和休止均保留。独唱间奏略去；速度为练习速度。',pending:'此唱段尚未完成原谱重复顺序与音节复核；现有钢琴仅为节选，不是完整唱段。',allLines:'所有歌词行均已录入钢琴；原谱中较复杂的重复和分部仍需进一步校对。',partialLine:'已有钢琴 · 重复待复核',repeat:n=>'第 '+n+' 次',noCue:'本句的音节时间尚未校对。'},
- en:{full:'Piano · score order',excerpts:'Piano · available excerpts',scoreLyrics:'Sing along · syllables follow the piano',available:'Written repetitions, ties and rests are retained in the transcribed chorus phrases. Solo-only interludes are omitted; tempo is for practice.',pending:'Score-order repetitions and syllable timing are not yet fully checked for this passage. Existing piano audio is excerpts only.',allLines:'All lyric lines have piano rehearsal audio; complex repetitions and divisi are still provisional.',partialLine:'Piano available · repeats pending',repeat:n=>'Occurrence '+n,noCue:'Syllable timing is not yet checked for this line.'},
- fr:{full:'Piano · ordre de la partition',excerpts:'Piano · extraits disponibles',scoreLyrics:'Chanter avec le piano · syllabes synchronisées',available:'Les répétitions, liaisons de durée et silences transcrits sont conservés. Les intermèdes solistes sont omis ; tempo de travail.',pending:'Les répétitions et le minutage des syllabes de ce passage restent à vérifier. Le piano ne joue que les extraits disponibles.',allLines:'Tous les vers ont un extrait au piano ; les reprises complexes et les divisi restent à vérifier.',partialLine:'Piano disponible · reprises à vérifier',repeat:n=>'Occurrence '+n,noCue:'Minutage des syllabes à vérifier.'}
+ zh:{full:'钢琴 · 原谱顺序',excerpts:'钢琴 · 已有节选',scoreLyrics:'跟唱提示 · 按钢琴音节高亮',available:'已录入的原谱重复、延音和休止均保留。独唱间奏略去；速度为练习速度。',pending:'此唱段尚未完成原谱重复顺序与音节复核；现有钢琴仅为节选，不是完整唱段。',allLines:'每句都有钢琴练习。略过部分间奏和休止，复杂的重复和分声部仍待核对。',partialLine:'已有钢琴 · 重复待复核',repeat:n=>'第 '+n+' 次',noCue:'本句的音节时间尚未校对。'},
+ en:{full:'Piano · score order',excerpts:'Piano · available excerpts',scoreLyrics:'Sing along · syllables follow the piano',available:'Written repetitions, ties and rests are retained in the transcribed chorus phrases. Solo-only interludes are omitted; tempo is for practice.',pending:'Score-order repetitions and syllable timing are not yet fully checked for this passage. Existing piano audio is excerpts only.',allLines:'All lines have piano excerpts. Some interludes and rests are omitted. Complex repeats and divisi remain provisional.',partialLine:'Piano available · repeats pending',repeat:n=>'Occurrence '+n,noCue:'Syllable timing is not yet checked for this line.'},
+ fr:{full:'Piano · ordre de la partition',excerpts:'Piano · extraits disponibles',scoreLyrics:'Chanter avec le piano · syllabes synchronisées',available:'Les répétitions, liaisons de durée et silences transcrits sont conservés. Les intermèdes solistes sont omis ; tempo de travail.',pending:'Les répétitions et le minutage des syllabes de ce passage restent à vérifier. Le piano ne joue que les extraits disponibles.',allLines:'Chaque vers a un extrait au piano. Certains intermèdes et silences sont omis. Les reprises complexes et les divisi restent à vérifier.',partialLine:'Piano disponible · reprises à vérifier',repeat:n=>'Occurrence '+n,noCue:'Minutage des syllabes à vérifier.'}
 };
 function scoreVersion(section=current){return scoreRehearsal[section]||null}
 function parsePart(part){
@@ -43,7 +43,8 @@ function studyLines(section=current,voice=selectedVoice(section)){
  return sections[section].lines.map((_,id)=>({id,line:partLine(section,id,voice)})).filter(row=>row.line);
 }
 function sungText(rows,voice){
- return rows.map(r=>parsePart(r.parts[voice]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/- +/g,'')).join(', ');
+ // Read bru-ir (p. 34) as bruire. The phrase Honneur au Roi (p. 140) crosses a row boundary.
+ return rows.map(r=>parsePart(r.parts[voice]).filter(n=>n.word).map(n=>n.word).join(' ').replace(/\bbru- ir\b/gi,'bruire').replace(/- +/g,'')).join(', ').replace(/\bau, Roi\b/g,'au Roi');
 }
 function lineScoreText(section,id){
  const line=partLine(section,id);
@@ -100,13 +101,13 @@ let musicLoop=Boolean(read('music-loop',false));
 let activeMusic=null,ctx=null,bufferPromise=null,sources=[],musicTimer=null;
 const anchors=[{midi:60,name:'C4'},{midi:67,name:'G4'},{midi:74,name:'D5'},{midi:81,name:'A5'}];
 function coverage(){const rows=phrasesFor(current,-1),total=studyLines().length;return {available:new Set(rows.map(r=>r.line)).size,total}}
-function wholeLabel(){const c=scoreCopy[lang],n=coverage();return scoreVersion()&&scoreVersion().complete?c.full:n.available===n.total?musicCopy[lang].available(n.available,n.total):c.excerpts}
+function wholeLabel(){const c=scoreCopy[lang];return scoreVersion()&&scoreVersion().complete?c.full:c.excerpts}
 function excerptNote(){
  const voice=selectedVoice();
  const extra=voice===4;
- if(lang==='zh')return '合唱节选 · 第 157–162 页'+(extra?'及第 167–168 页男低音末句':'')+'。逐句练习只列所选声部唱的词。';
- if(lang==='fr')return 'Extraits du chœur, p. 157–162'+(extra?' et fin des basses, p. 167–168':'')+'. Seul le texte chanté par le pupitre choisi figure dans l’étude ligne par ligne.';
- return 'Chorus excerpts from pp. 157–162'+(extra?' and the final bass entry on pp. 167–168':'')+'. Line study follows the selected voice part.';
+ if(lang==='zh')return '合唱节选 · 第 157–162 页'+(extra?'及第 167–168 页男低音末句':'')+'。第 163–166 页重唱未收录。逐句练习只列所选声部唱的词。';
+ if(lang==='fr')return 'Extraits du chœur, p. 157–162'+(extra?' et fin des basses, p. 167–168':'')+'. La reprise des pages 163 à 166 est omise. Seul le texte chanté par le pupitre choisi figure dans l’étude ligne par ligne.';
+ return 'Chorus excerpts from pp. 157–162'+(extra?' and the final bass entry on pp. 167–168':'')+'. The reprise on pp. 163–166 is omitted. Line study follows the selected voice part.';
 }
 function musicPanel(){
  const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];

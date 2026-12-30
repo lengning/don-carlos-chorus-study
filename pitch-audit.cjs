@@ -12,20 +12,20 @@ const exceptions={
  '2:0':['C5','C5','F4'],'2:1':['C5','C5','F4'],
  '3:2':['D#4'],'3:6':['D#4'],
  '5:0':['E4','E4','E4','E4','E4'],
- '7:4':['A#4','F##4','E#4'],'7:5':['A#3','E#4','E#4'],'7:6':['G5','G4','A#4','A#4'],'7:7':['C5','G4','G4'],
- '7:13':['E#4','F##4','F##4','B#4'],'7:14':['B#4','A#5','E#5','A#4','G5'],'7:16':['D5','A#4'],'7:25':['C5','C5'],'7:27':['B#4','A#4','F##4'],
+ '7:4':['A#4','F##4','E#4'],'7:5':['A#3','E#4','G4','G4'],'7:6':['G5','G4','A#4','A#4'],'7:7':['G4','C5','G4','G4'],
+ '7:13':['E#4','F##4','A#4','B#4'],'7:14':['B#4','A#5','E#5','A#4','G5'],'7:16':['D5','F5','A#4'],'7:25':['C5','C5'],'7:27':['B#4','A#4','F##4'],
  '8:0':['G#4','G#3'],'8:1':['G#3'],
  '9:0':['Eb5','Eb5','Bb4','Bb4','Bb4','Bb4','Eb4','Eb4','Bb3','Bb3','Bb3','Bb3','Bb2','Bb2','Eb3','Eb3'],
  '9:1':['Eb5','Bb4','Eb4','Bb3','Ab3','Ab3','Eb3'],
  '10:0':['Gb4','Gb4','Cb5','Gb4','Gb4','Gb3','Gb3','Cb4','Gb3','Gb3',...Array(13).fill('Cb3'),...Array(13).fill('Cb4')],
  '10:1':['A4','Cb5','A4','Cb5','Gb5','Cb5',...Array(12).fill('Gb4'),'A3','Cb4','A3','Cb4','Gb4','Cb4',...Array(12).fill('Gb3')],
  '10:2':['Cb5',...Array(5).fill('Gb4'),'Cb4',...Array(11).fill('Gb4')],
- '10:3':['Cb4',...Array(6).fill('Gb3')],
+ '10:3':['Cb4',...Array(11).fill('Gb3')],
  '10:4':['Cb5','A4','A4','Cb5','A4','A4','Cb4','A3','A3','Cb5','A4','A4'],
  '10:5':[...Array(8).fill('A4'),...Array(4).fill('A3'),...Array(4).fill('A4')],
  '10:6':['A4','A4','A4','A4','A3','A3','A4','A4'],
  '10:7':['D4','D4'],'10:8':['D3','D3'],'10:9':['Cb3'],'10:10':['Cb3'],
- '11:0':['D5','Cb5','Cb5'],'11:1':['A4','A4'],'11:2':['Fb5','D5','Cb5','Fb5','D5','Cb5'],
+ '11:0':['D5','Cb5','Cb5'],'11:1':['A4'],'11:2':['Fb5','D5','Cb5','Fb5','D5','Cb5'],
  '12:0':['F#4','D#4','F#4','D#4','F#3','D#3','F#3','D#3'],
  '12:1':['F#4','D#4','F#4','D#4','F#3','D#3','F#3','D#3'],
  '16:1':['Gb5','Gb4'],'16:2':['Gb5','Cb5','Fb5','Fb5','Cb5'],
@@ -64,6 +64,62 @@ assert.deepEqual(Array.from(phrasesFor(16,3,0),r=>parsePart(r.parts[0]).find(n=>
 assert.deepEqual(Array.from(phrasesFor(16,-1,0),r=>r.line),[0,1,3,0,2,3]);
 assert.deepEqual(Array.from(phrasesFor(10,-1,2),r=>r.line),[0,1,1,1]);
 assert.equal(parsePart(phrasesFor(10,1,0)[0].parts[0]).find(n=>n.word==='d’un').pitch,'Gb5');
+// Check corrections against the printed pages, including in-key pitches which
+// a key-signature audit alone cannot detect. Attack times are zero-based.
+const timeline=vm.runInContext('pianoTimeline',ctx);
+const notes=(section,row,voice)=>Array.from(parsePart(score[section].rows[row].parts[voice]));
+const near=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' vs '+b);
+for(const v of [0,1]){
+ const phrase=notes(1,1,v);
+ assert.deepEqual(phrase.slice(3,5).map(n=>n.word),['bru-','ir']);
+ for(const row of [2,6]){
+  const stars=notes(3,row,v);
+  assert.deepEqual(stars.slice(1,6).map(n=>n.word),['lueurs',undefined,'des','é-','toi-']);
+  assert.deepEqual(stars.map(n=>n.duration),[1,.5,.5,1,1,.625,.125,.125,.125,.5]);
+ }
+ for(const i of [0,19]){
+  assert.equal(notes(7,i,v).find(n=>n.word==='d’al-').pitch,'B4');
+  assert.equal(notes(7,i+2,v).find(n=>n.word==='de à').pitch,'C#5');
+ }
+ for(const [section,row] of [[7,1],[7,20],[14,1]]){
+  const praise=notes(section,row,v);
+  assert.deepEqual(praise.filter(n=>['neur','au','plus'].includes(n.word)).map(n=>n.pitch),v?['E4','E4','E4']:['E5','C#5','B4']);
+  const world=notes(section,row+2,v).filter(n=>['de est','cour-'].includes(n.word));
+  if(v)assert.deepEqual(world.map(n=>n.duration),[.75,.25]);
+  else assert.deepEqual(world.map(n=>n.pitch),['A4','F#4']);
+ }
+ const royal=timeline(7,-1,v,1).spans.filter(n=>n.phrase===22);
+ near(royal.at(-2).end-royal.at(-2).start,.5); // lois at 120 from beat 5
+ const plea=timeline(11,-1,v,1);
+ near(plea.total*86/60,56.5);
+ const cries=plea.spans.filter(n=>n.line===2&&n.pitch!=='r');
+ near(cries[0].start*86/60,29);
+ near(cries[cries.length/2].start*86/60,37);
+ near(plea.spans.find(n=>n.line===3&&n.pitch!=='r').start*86/60,50);
+ near(timeline(11,2,v,1).total*86/60,11.5);
+}
+for(const rate of vm.runInContext("pianoRates",ctx)){
+ near(timeline(7,-1,0,rate).total,timeline(7,-1,1,rate).total);
+ near(timeline(11,-1,0,rate).total,timeline(11,-1,1,rate).total);
+}
+const notre=notes(7,5,1);
+assert.deepEqual([1,12,16,17].map(i=>notre[i].pitch),['D#4','E4','G4','G4']);
+assert.equal(notes(7,7,1)[0].pitch,'G4');
+assert.equal(notes(7,6,0).find(n=>n.word==='ri-').pitch,'G4');
+assert.equal(notes(7,13,1).find(n=>n.word==='mé-').pitch,'A#4');
+assert.equal(notes(7,16,1).find(n=>n.word==='vi-').pitch,'F5');
+assert.equal(notes(7,14,0).find(n=>n.pitch==='A5').word,'au');
+const tied=[...notes(7,26,1).slice(-2),...notes(7,27,1).slice(0,10)];
+assert.deepEqual(tied.filter(n=>n.duration===1.5).map(n=>n.word),['té','Il','vi-','vra','dans','l’é-']);
+for(const v of voiceOptions(10)){
+ const gap=timeline(10,-1,v,1).spans.find(n=>n.phrase===1&&n.pitch==='r');
+ near(gap.end-gap.start,2.5);
+}
+assert.deepEqual(notes(10,3,4).slice(-6).map(n=>n.pitch),[...Array(5).fill('Gb3'),'Ab3']);
+assert.deepEqual(notes(11,1,1).slice(-3).map(n=>[n.pitch,n.duration]),[['G4',1],['G4',1],['Ab4',.5]]);
+for(const [v,pitch] of ['Db5','Bb4','Db4','Db4','Bb3','Bb3'].entries()){
+ assert.deepEqual(notes(17,1,v).slice(0,5).map(n=>n.pitch),Array(5).fill(pitch));
+}
 let rows=0,events=0,parts=0;
 for(let section=0;section<sections.length;section++){
  const spec=keys[section],letters=spec.slice(0,-1),acc=spec.slice(-1);

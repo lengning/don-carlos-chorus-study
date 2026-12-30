@@ -231,9 +231,10 @@ const joinedIndex={"sous ces bois au feuillage immense":[642816,21312,[0.23,0.38
 "le vœu le vœu du monde à lui s’adresse":[1494720,19584,[0.2,0.419,0.573,0.792,0.932,1.364,1.608,2.03]],
 "notre amour partout l’accompagne l’accompagne":[1514304,21312,[0.314,0.698,1.385,2.049]],
 "jamais amour plus mérité jamais jamais":[1535616,22272,[0.458,0.901,1.259,1.906,2.371]],
-"honneur honneur honneur au roi honneur roi honneur au":[1557888,24576,[0.46,0.874,1.235,1.367,1.842,2.203,2.53,2.891]],
-"roi honneur honneur au roi honneur":[1582464,16896,[0.373,0.787,1.148,1.28,1.755]],
+// p. 140 uses the existing complete “honneur au roi” between these two spans.
+"honneur honneur honneur au roi":[1557888,14592,[0.46,0.874,1.235,1.367]],
+"honneur au roi honneur honneur au roi honneur":[1578048,21312,[0.371,0.552,0.925,1.339,1.7,1.832,2.307]],
 "honneur au roi honneur au roi":[1599360,15936,[0.407,0.539,1.014,1.375,1.507]],
-"notre amour partout par tout l’accompagne":[1615296,21504,[0.314,0.698,1.385,1.661,2.072]],
+"notre amour partout partout l’accompagne":[1615296,21504,[0.314,0.698,1.385,2.072]],
 "jamais amour plus mérité jamais jamais non":[1636800,25536,[0.458,0.901,1.259,1.906,2.371,2.783]],
 "honneur au roi honneur au roi honneur au roi honneur au roi":[1662336,31296,[0.407,0.539,1.014,1.375,1.507,1.982,2.343,2.475,2.95,3.311,3.443]]};
