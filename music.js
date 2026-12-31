@@ -117,6 +117,106 @@ function lineMusicButtons(i,l){
  const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review&&review.complete?'':copy.partialLine;
  return '<div class="line-actions"><button class="line-play" data-play="line-'+i+'" data-say="'+safe(lineScoreText(current,i))+'" aria-label="'+safe(t().listenLine(i+1))+'">▶ '+safe(m.speech)+'</button><button class="line-piano" data-music="'+i+'" '+(!rows.length?'disabled':'')+' aria-label="'+safe(m.piano+' '+(i+1))+'" title="'+safe(status||m.piano)+'">♫ '+safe(m.piano)+'</button>'+(status?'<small class="line-status">'+safe(status)+'</small>':'')+'</div>'+karaokeLine(i);
 }
+// Follow the printed occurrence, since a reprise can return to an earlier card.
+const followLabels={
+ zh:['跟随歌词','跟随中','停止跟随歌词'],
+ en:['Follow lyrics','Following','Stop following lyrics'],
+ fr:['Suivre les paroles','Suivi actif','Arrêter le suivi des paroles']
+};
+let followFrame=0;
+function canFollow(key){
+ return key&&key===activeMusic&&key.section===current&&key.id===-1&&key.follow&&key.running&&!key.loading&&!document.hidden;
+}
+function stopFollowFrame(){
+ if(followFrame)window.cancelAnimationFrame(followFrame);
+ followFrame=0;
+}
+function paintFollow(key){
+ const btn=$('floatingFollow');
+ if(!btn)return;
+ btn.hidden=!key||key.id!==-1;
+ if(btn.hidden)return;
+ const [start,on,stop]=followLabels[lang];
+ btn.textContent=key.follow?on:start;
+ btn.title=key.follow?stop:start;
+ btn.setAttribute('aria-label',start);
+ btn.setAttribute('aria-pressed',String(key.follow));
+}
+function followDistance(){
+ const phrase=document.querySelector('.score-phrase.phrase-playing');
+ const card=phrase?phrase.closest('.lyric-card'):document.querySelector('.lyric-card.piano-playing');
+ if(!card)return 0;
+ const viewport=window.visualViewport;
+ const offset=viewport?viewport.offsetTop:0;
+ const header=document.querySelector('.top'),player=$('floatingTransport');
+ // The header becomes non-sticky on small landscape screens.
+ const fixed=header&&/^(sticky|fixed)$/.test(window.getComputedStyle(header).position);
+ const top=Math.max(offset,fixed?header.getBoundingClientRect().bottom:0)+12;
+ const bottom=Math.min(offset+(viewport?viewport.height:window.innerHeight),
+  player&&!player.hidden?player.getBoundingClientRect().top:Infinity)-12;
+ const height=bottom-top;
+ if(height<32)return 0;
+ // Show the whole translation and IPA when possible. A card with several
+ // repetitions may instead need a single phrase, or one wrapped syllable.
+ let target=card.getBoundingClientRect();
+ if(target.height>height&&phrase){
+  target=phrase.getBoundingClientRect();
+  if(target.height>height){
+   const syllable=phrase.querySelector('.syllable-playing');
+   if(!syllable)return 0;
+   target=syllable.getBoundingClientRect();
+  }
+ }
+ if(target.top>=top-1&&target.bottom<=bottom+1)return 0;
+ return target.top-top-Math.max(0,height-target.height)*.3;
+}
+function followLyrics(key){
+ if(!canFollow(key)){stopFollowFrame();return}
+ if(followFrame||!window.requestAnimationFrame)return;
+ // Measure after the highlight and floating controls have both been drawn.
+ followFrame=window.requestAnimationFrame(start=>{
+  followFrame=0;
+  if(!canFollow(key))return;
+  const delta=followDistance();
+  if(Math.abs(delta)<1)return;
+  const origin=window.scrollY,phrase=key.phrase,cue=key.cue;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   window.scrollTo(window.scrollX,origin+delta);return;
+  }
+  // One short slide, even if several quick notes start during the move.
+  const step=now=>{
+   followFrame=0;
+   if(!canFollow(key))return;
+   const t=Math.min(1,(now-start)/240);
+   window.scrollTo(window.scrollX,origin+delta*(1-(1-t)**3));
+   if(t<1)followFrame=window.requestAnimationFrame(step);
+   else if(phrase!==key.phrase||cue!==key.cue)followLyrics(key);
+  };
+  followFrame=window.requestAnimationFrame(step);
+ });
+}
+function wireFollow(){
+ const btn=$('floatingFollow');
+ if(!btn)return;
+ const setFollow=enabled=>{
+  const key=activeMusic;
+  if(!key||key.id!==-1)return;
+  key.follow=enabled;paintFollow(key);followLyrics(key);
+ };
+ btn.onclick=()=>{if(activeMusic)setFollow(!activeMusic.follow)};
+ // Manual browsing releases the page until the singer taps Follow again.
+ // Scroll events themselves also fire during our own animation.
+ const manual=e=>{
+  if(!canFollow(activeMusic)||e.ctrlKey||e.metaKey)return;
+  if(e.target.closest&&e.target.closest('.sidebar,#floatingTransport,input,select,textarea'))return;
+  if(e.type==='wheel'&&!e.deltaY)return;
+  if(e.type==='keydown'&&(!['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key)
+    ||(e.key===' '&&e.target.closest&&e.target.closest('button'))))return;
+  setFollow(false);
+ };
+ for(const name of ['wheel','touchmove','keydown'])window.addEventListener(name,manual,{passive:true});
+ window.addEventListener('resize',()=>followLyrics(activeMusic));
+}
 function paintMusic(){
  const m=musicCopy[lang],copy=transportCopy[lang],key=(activeMusic&&activeMusic.section===current)?activeMusic:null;
  document.querySelectorAll('[data-music]').forEach(btn=>{
@@ -133,7 +233,7 @@ function paintMusic(){
    el.classList.toggle('syllable-playing',active);
    if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
  });
- paintTransport();
+ paintTransport();paintFollow(key);followLyrics(key);
 }
 function cancelMusicSchedule(){
  clearTimeout(musicTimer);musicTimer=null;
@@ -232,7 +332,7 @@ function syncMusic(key,position){
 }
 function makeMusicKey(id){
  const voice=selectedVoice(),speed=musicRate;
- return {section:current,id,voice,speed,timeline:pianoTimeline(current,id,voice,speed),position:0,running:false,loading:false,generation:0};
+ return {section:current,id,voice,speed,follow:id===-1,timeline:pianoTimeline(current,id,voice,speed),position:0,running:false,loading:false,generation:0};
 }
 function schedule(key,samples,position=key.position){
  if(activeMusic!==key)return;
@@ -552,6 +652,7 @@ function jumpTransport(delta){
 }
 function wireFloating(){
  const float=$('floatingTransport');if(!float||float.dataset.bound)return;float.dataset.bound='true';
+ wireFollow();
  $('floatingPlay').onclick=()=>{const kind=floatingKind();if(kind==='piano')playMusic(activeMusic.id);else if(kind==='speech')toggleWholeSpeech()};
  $('floatingBack').onclick=()=>jumpTransport(-5);$('floatingForward').onclick=()=>jumpTransport(5);
  $('floatingClose').onclick=()=>halt();bindSeek($('floatingSeek'),floatingKind,true);
@@ -563,6 +664,7 @@ function wireMusic(){
   stopMusic();musicRate=Number($('musicRate').value);write('music-rate',musicRate);
   if(prev){
    activeMusic=makeMusicKey(prev.id);
+   activeMusic.follow=prev.follow;
    activeMusic.position=clampTime(pos*prev.speed/musicRate,activeMusic.timeline.total);
    updateMusicCursor(activeMusic,activeMusic.position);
    if(prev.running||prev.loading)resumeMusic();

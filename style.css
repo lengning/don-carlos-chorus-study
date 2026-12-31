@@ -106,6 +106,10 @@
 .floating-text strong{font-size:13px;font-weight:700;line-height:1.4}
 .floating-text small{font-size:11px;color:#806a59;line-height:1.4;margin-top:3px}
 .floating-transport button{background:none;border:0;cursor:pointer;font-family:inherit;color:#79553d}
+.floating-transport .floating-follow{flex:none;min-height:40px;padding:4px 10px;border:1px solid #c5ac91;border-radius:20px;font-size:12px;line-height:1.2;font-weight:650;color:#713d2f}
+.floating-transport .floating-follow[aria-pressed=true]{background:#e2edde;border-color:#aec4aa;color:#365533}
+.floating-transport .floating-follow[hidden]{display:none}
+@media(max-height:510px){.floating-transport .floating-follow{min-height:36px}}
 .floating-close{flex:none;min-width:32px;min-height:32px;border-radius:50%;font-size:22px;line-height:1}
 .floating-close:hover,.floating-controls button:not(.floating-main):hover{background:#f1e7db}
 .floating-progress{display:flex;align-items:center;gap:8px;margin:7px 0 3px}

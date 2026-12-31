@@ -42,6 +42,8 @@ This is a static website hosted with GitHub Pages. HTML, CSS, JavaScript, piano 
 
 ### Playback controls
 
+Whole-passage piano automatically scrolls to the highlighted lyrics, including repeated phrases. Scroll by hand to read elsewhere or tap **Following** to stop. Tap **Follow lyrics** in the floating player to return. Individual lines and spoken French leave the page where it is. Reduced motion is respected.
+
 The whole-passage piano and spoken-French controls now have seekable progress bars, elapsed and total duration, pause/resume, and a floating player which remains visible while scrolling. The floating controls can jump backward or forward five seconds and close playback. Piano timing follows the encoded notes, rests, tempo changes and chosen tempo. A seek into a sustained piano note rearticulates the remaining duration; browser-generated speech seeks to approximately the nearest word and its displayed duration is estimated. Run `node transport-audit.cjs` for playback state and timing regression tests.
 
 - On p. 133, the second Soprano I l’accompagne begins F-sharp, E-sharp, F-sharp, unlike the first occurrence.

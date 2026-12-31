@@ -349,6 +349,24 @@ async function check(engine,name){
    console.error(name,await page.evaluate(()=>({web:ctx&&[ctx.state,ctx.currentTime],active:activeMusic&&[activeMusic.running,activeMusic.loading,activeMusic.position],media:!!(activeMusic&&activeMusic.media),toast:document.querySelector('#toast').textContent})),errors);
    throw e;
   }
+  // A full track should bring the sounding lyric above the player on a phone.
+  const lyricInView=()=>{
+   const word=document.querySelector('.syllable-playing');
+   if(!word)return false;
+   const box=word.getBoundingClientRect();
+   return box.top>=document.querySelector('.top').getBoundingClientRect().bottom&&
+    box.bottom<=document.querySelector('#floatingTransport').getBoundingClientRect().top;
+  };
+  await page.waitForFunction(lyricInView);
+  const follow=page.locator('#floatingFollow');
+  assert.equal(await follow.getAttribute('aria-pressed'),'true');
+  await page.evaluate(()=>{
+   document.body.dispatchEvent(new WheelEvent('wheel',{deltaY:-90,bubbles:true}));
+   window.scrollTo(0,0);
+  });
+  assert.equal(await follow.getAttribute('aria-pressed'),'false');
+  await follow.tap();
+  await page.waitForFunction(lyricInView);
   await page.locator('#floatingPlay').tap();
   const pauseTime=await page.evaluate(()=>musicPosition(activeMusic));
   assert.equal(await page.evaluate(()=>activeMusic.speed),1.25);
@@ -367,9 +385,11 @@ async function check(engine,name){
   await page.locator('#devicePiano').check();
   await page.waitForFunction(()=>!!mediaSamples);
   await piano.tap();await page.waitForFunction(()=>activeMusic&&activeMusic.media&&musicPosition(activeMusic)>.1);
+  await page.waitForFunction(lyricInView);
   await page.locator('#floatingClose').click();
   await page.locator('.line-piano').first().tap();
   await page.waitForFunction(()=>activeMusic&&activeMusic.id===0&&activeMusic.speed===1.5&&activeMusic.running&&activeMusic.media);
+  assert(await follow.isHidden());
   await page.selectOption('#musicRate','1.25');
   await page.waitForFunction(()=>activeMusic&&activeMusic.id===0&&activeMusic.speed===1.25&&activeMusic.running&&musicPosition(activeMusic)>.05);
   assert.equal(await page.inputValue('#rate'),speechRate);

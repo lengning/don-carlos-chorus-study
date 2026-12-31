@@ -1,5 +1,6 @@
 // State-machine and timing tests. Web Audio / browser speech are stubbed,
 // so these run without installing a browser or requiring live audio output.
+require('./tests/follow.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let clock=0,seq=0;const timers=new Map(),scheduled=[],utterances=[];
 let speechQueue=[],cancelCount=0,speechErrors=[],autoStart=true;
