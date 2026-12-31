@@ -6,9 +6,9 @@ en:{title:'Passage rehearsal',part:'Voice part',one:'Soprano I',two:'Soprano II'
 fr:{title:'Répétition du passage',part:'Pupitre',one:'Soprano I',two:'Soprano II',tempo:'Vitesse du piano',speech:'Parlé',piano:'Piano',stop:'Arrêter',whole:'Piano · passage entier',available:(n,m)=>'Piano · '+n+'/'+m+' vers disponibles',repeat:'Piano en boucle',missing:'Notes à transcrire',partial:'Extrait initial',coverage:(n,m)=>n+'/'+m+' vers complets. Les extraits incomplets ou manquants sont signalés.',description:'Transcription provisoire des pupitres, au tempo de travail. Les répétitions peuvent être condensées ; consultez votre partition.',error:'Lecture impossible. Réessayez.',loading:'Chargement…'}
 };
 const scoreCopy={
- zh:{full:'钢琴 · 原谱顺序',excerpts:'钢琴 · 已有节选',scoreLyrics:'跟唱提示 · 按钢琴音节高亮',available:'已录入的原谱重复、延音和休止均保留。独唱间奏略去；速度为练习速度。',pending:'此唱段尚未完成原谱重复顺序与音节复核；现有钢琴仅为节选，不是完整唱段。',allLines:'每句都有钢琴练习。略过部分间奏和休止，复杂的重复和分声部仍待核对。',partialLine:'已有钢琴 · 重复待复核',repeat:n=>'第 '+n+' 次',noCue:'本句的音节时间尚未校对。'},
- en:{full:'Piano · score order',excerpts:'Piano · available excerpts',scoreLyrics:'Sing along · syllables follow the piano',available:'Written repetitions, ties and rests are retained in the transcribed chorus phrases. Solo-only interludes are omitted; tempo is for practice.',pending:'Score-order repetitions and syllable timing are not yet fully checked for this passage. Existing piano audio is excerpts only.',allLines:'All lines have piano excerpts. Some interludes and rests are omitted. Complex repeats and divisi remain provisional.',partialLine:'Piano available · repeats pending',repeat:n=>'Occurrence '+n,noCue:'Syllable timing is not yet checked for this line.'},
- fr:{full:'Piano · ordre de la partition',excerpts:'Piano · extraits disponibles',scoreLyrics:'Chanter avec le piano · syllabes synchronisées',available:'Les répétitions, liaisons de durée et silences transcrits sont conservés. Les intermèdes solistes sont omis ; tempo de travail.',pending:'Les répétitions et le minutage des syllabes de ce passage restent à vérifier. Le piano ne joue que les extraits disponibles.',allLines:'Chaque vers a un extrait au piano. Certains intermèdes et silences sont omis. Les reprises complexes et les divisi restent à vérifier.',partialLine:'Piano disponible · reprises à vérifier',repeat:n=>'Occurrence '+n,noCue:'Minutage des syllabes à vérifier.'}
+ zh:{full:'钢琴 · 原谱顺序',excerpts:'钢琴 · 已有节选',available:'已录入的原谱重复、延音和休止均保留。独唱间奏略去；速度为练习速度。',pending:'此唱段尚未完成原谱重复顺序与音节复核；现有钢琴仅为节选，不是完整唱段。',allLines:'每句都有钢琴练习。略过部分间奏和休止，复杂的重复和分声部仍待核对。',partialLine:'已有钢琴 · 重复待复核',repeat:n=>'第 '+n+' 次',noCue:'本句的音节时间尚未校对。'},
+ en:{full:'Piano · score order',excerpts:'Piano · available excerpts',available:'Written repetitions, ties and rests are retained in the transcribed chorus phrases. Solo-only interludes are omitted; tempo is for practice.',pending:'Score-order repetitions and syllable timing are not yet fully checked for this passage. Existing piano audio is excerpts only.',allLines:'All lines have piano excerpts. Some interludes and rests are omitted. Complex repeats and divisi remain provisional.',partialLine:'Piano available · repeats pending',repeat:n=>'Occurrence '+n,noCue:'Syllable timing is not yet checked for this line.'},
+ fr:{full:'Piano · ordre de la partition',excerpts:'Piano · extraits disponibles',available:'Les répétitions, liaisons de durée et silences transcrits sont conservés. Les intermèdes solistes sont omis ; tempo de travail.',pending:'Les répétitions et le minutage des syllabes de ce passage restent à vérifier. Le piano ne joue que les extraits disponibles.',allLines:'Chaque vers a un extrait au piano. Certains intermèdes et silences sont omis. Les reprises complexes et les divisi restent à vérifier.',partialLine:'Piano disponible · reprises à vérifier',repeat:n=>'Occurrence '+n,noCue:'Minutage des syllabes à vérifier.'}
 };
 function scoreVersion(section=current){return scoreRehearsal[section]||null}
 function parsePart(part){
@@ -64,15 +64,57 @@ function buildSpeechText(){
  if(!score||!(score.complete||score.speechInOrder))return studyLines().map(r=>r.line.fr).join(' ');
  return sungText(phrasesFor(current,-1),selectedVoice());
 }
-function karaokeLine(i){
- const copy=scoreCopy[lang],score=scoreVersion();if(!score)return '';
- const rows=phrasesFor(current,i);
- if(!rows.length)return '';
- return '<div class="score-karaoke"><div class="score-karaoke-heading">'+safe(copy.scoreLyrics)+'</div>'+rows.map((r,j)=>{
-  const tokens=parsePart(r.parts[selectedVoice()]).filter(n=>n.word);
-  if(!tokens.length)return '';
-  return '<div class="score-phrase" data-phrase="'+r.index+'">'+(rows.length>1?'<span class="phrase-occurrence">'+safe(copy.repeat(j+1))+' · </span>':'')+'<span class="phrase-words">'+tokens.map(n=>'<span class="score-syllable" data-lyric-phrase="'+r.index+'" data-lyric-cue="'+n.cue+'">'+safe(n.word)+'</span>').join(' ')+'</span></div>';
- }).join('')+'</div>';
+// Some sung phrases repeat or omit words from the source line. Keep the
+// printed line's spelling for punctuation-only differences and hyphenation.
+const practiceSpelling=s=>s.toLowerCase().replace(/[^a-zà-öø-ÿœ]/g,'');
+const practiceVariants=new Map([
+ ['Et l’éclat…','e lekla','还有那耀眼的光芒……','And the glare…','Et la lumière éclatante…'],
+ ['Et l’éclat de ce ciel…','e lekla də sə sjɛl','还有这天空的耀眼光芒……','And the glare of this sky…','Et la lumière éclatante de ce ciel…'],
+ ['Parmi l’ombre…','paʁmi lɔ̃bʁ','在树荫中……','Amid the shade…','À l’ombre…'],
+ ['Parmi l’ombre et les fleurs !','paʁmi lɔ̃bʁ e le flœʁ','在树荫和花丛间！','Amid the shade and flowers!','À l’ombre, au milieu des fleurs !'],
+ ['Ah ! C’est son innocence,','a sɛ sɔ̃ ninɔsɑ̃s','啊！正是她的清白，','Ah! It is her innocence,','Ah ! C’est sa pureté,'],
+ ['Son innocence,','sɔ̃ ninɔsɑ̃s','她的清白，','Her innocence,','Sa pureté,'],
+ ['Qui brille dans ses yeux.','ki bʁij dɑ̃ se zjø','在她眼中闪耀。','That shines in her eyes.','Qui se voit dans son regard.'],
+ ['Qui brille dans ses yeux, dans ses yeux, dans ses yeux !','ki bʁij dɑ̃ se zjø dɑ̃ se zjø dɑ̃ se zjø','在她眼中闪耀，在她眼中，在她眼中！','That shines in her eyes, in her eyes, in her eyes!','Qui se voit dans son regard, dans ses yeux, dans ses yeux !'],
+ ['Le vœu, le vœu du monde à lui s’adresse,','lə vø lə vø dy mɔ̃d a lɥi sadʁɛs','心愿，世人的心愿都向他诉说，','The wish, the wish of all the world is addressed to him,','Le souhait, le souhait du monde entier lui est adressé,'],
+ ['Notre amour partout l’accompagne, l’accompagne,','nɔtʁ amuʁ paʁtu lakɔ̃paɲ lakɔ̃paɲ','我们的爱处处伴随他，伴随他，','Our love goes with him everywhere, goes with him,','Notre amour le suit partout, le suit,'],
+ ['Notre amour partout, partout l’accompagne,','nɔtʁ amuʁ paʁtu paʁtu lakɔ̃paɲ','我们的爱处处，处处伴随他，','Our love goes with him everywhere, everywhere,','Notre amour le suit partout, partout,'],
+ ['Jamais amour plus mérité, jamais, jamais !','ʒamɛ amuʁ ply meʁite ʒamɛ ʒamɛ','从未有人更值得这份爱，从未，从未！','Never was love more deserved, never, never!','Jamais un amour ne fut plus mérité, jamais, jamais !'],
+ ['Jamais amour plus mérité, jamais, jamais, non !','ʒamɛ amuʁ ply meʁite ʒamɛ ʒamɛ nɔ̃','从未有人更值得这份爱，从未，从未，绝无！','Never was love more deserved, never, never, no!','Jamais un amour ne fut plus mérité, jamais, jamais, non !'],
+ ['Honneur !','ɔnœʁ','荣耀！','Honour!','Gloire !'],
+ ['Honneur au Roi ! Honneur au Roi !','ɔnœʁ o ʁwa ɔnœʁ o ʁwa','荣耀归于国王！荣耀归于国王！','Honour to the King! Honour to the King!','Gloire au Roi ! Gloire au Roi !'],
+ ['Honneur au Roi ! Honneur au Roi ! Honneur au Roi ! Honneur au Roi !','ɔnœʁ o ʁwa ɔnœʁ o ʁwa ɔnœʁ o ʁwa ɔnœʁ o ʁwa','荣耀归于国王！荣耀归于国王！荣耀归于国王！荣耀归于国王！','Honour to the King! Honour to the King! Honour to the King! Honour to the King!','Gloire au Roi ! Gloire au Roi ! Gloire au Roi ! Gloire au Roi !'],
+ ['Honneur, honneur, honneur au Roi ! Honneur au Roi ! Honneur au Roi ! Honneur, honneur au Roi ! Honneur !','ɔnœʁ ɔnœʁ ɔnœʁ o ʁwa ɔnœʁ o ʁwa ɔnœʁ o ʁwa ɔnœʁ ɔnœʁ o ʁwa ɔnœʁ','荣耀，荣耀，荣耀归于国王！荣耀归于国王！荣耀归于国王！荣耀，荣耀归于国王！荣耀！','Honour, honour, honour to the King! Honour to the King! Honour to the King! Honour, honour to the King! Honour!','Gloire, gloire, gloire au Roi ! Gloire au Roi ! Gloire au Roi ! Gloire, gloire au Roi ! Gloire !'],
+ ['À la mort condamné !','a la mɔʁ kɔ̃dane','被判处死刑！','Condemned to death!','Condamné à mourir !'],
+ ['Prenez pitié !','pʁəne pitje','请开恩！','Have mercy!','Ayez pitié !'],
+ ['Prenez, prenez pitié !','pʁəne pʁəne pitje','求您，求您开恩！','Have, have mercy!','Ayez, ayez pitié !']
+].map(([fr,ipa,zh,en,frExplanation])=>[practiceSpelling(fr),{fr,ipa,zh,en,frExplanation}]));
+function practiceLine(base,spoken){
+ const spelling=practiceSpelling(spoken);
+ if(spelling===practiceSpelling(base.fr))return base;
+ return practiceVariants.get(spelling)||base;
+}
+// An on-screen row represents one entry in the chosen voice's score order.
+// Keep the original line number for translations and the phrase index for timing.
+const practiceCache=new Map();
+function practiceRows(section=current,voice=selectedVoice(section)){
+ const cacheKey=section+'|'+voice;
+ if(practiceCache.has(cacheKey))return practiceCache.get(cacheKey);
+ const phrases=phrasesFor(section,-1,voice),rows=[];
+ for(let i=0;i<phrases.length;i++){
+  const first=phrases[i],group=[first];
+  // The p. 140 system break splits the Soprano I words "Honneur au Roi".
+  if(section===7&&voice===0&&first.index===14&&phrases[i+1]&&phrases[i+1].index===17)group.push(phrases[++i]);
+  const spoken=sungText(group,voice);
+  const line=practiceLine(partLine(section,first.line,voice),spoken);
+  rows.push({id:rows.length,group,spoken,line,start:first.index,end:group[group.length-1].index});
+ }
+ practiceCache.set(cacheKey,rows);
+ return rows;
+}
+function currentLyric(phrase){
+ const row=practiceRows().find(r=>r.start<=phrase&&phrase<=r.end);
+ return row?row.line.fr:'';
 }
 let musicVoice=Number(read('music-voice',0));if(![0,1,2,3,4,5,6,7].includes(musicVoice))musicVoice=0;
 const mixedChorus=new Set([5,6,7,8,9,10,11,12,13,14,15,16,17,18]);
@@ -113,11 +155,36 @@ function musicPanel(){
  const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];
  return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+pianoRates.map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(current===10?excerptNote():review&&review.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+audioTools(true)+'</section>';
 }
-function lineMusicButtons(i,l){
- const m=musicCopy[lang],copy=scoreCopy[lang],rows=phrasesFor(current,i),review=scoreVersion(),status=!rows.length?m.missing:review&&review.complete?'':copy.partialLine;
- return '<div class="line-actions"><button class="line-play" data-play="line-'+i+'" data-say="'+safe(lineScoreText(current,i))+'" aria-label="'+safe(t().listenLine(i+1))+'">▶ '+safe(m.speech)+'</button><button class="line-piano" data-music="'+i+'" '+(!rows.length?'disabled':'')+' aria-label="'+safe(m.piano+' '+(i+1))+'" title="'+safe(status||m.piano)+'">♫ '+safe(m.piano)+'</button>'+(status?'<small class="line-status">'+safe(status)+'</small>':'')+'</div>'+karaokeLine(i);
+// Keep both controls the same size during playback and loading.
+const lineGlyphs={
+ piano:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 5v14m5-14v14m5-14v14"/><path stroke-width="3.1" d="M7 5v8m5-8v8m5-8v8"/>',
+ speech:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>',
+ pause:'<path stroke-width="3.5" d="M8 6v12M16 6v12"/>',
+ stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
+ resume:'<path fill="currentColor" d="M7 4l12 8-12 8z"/>'
+};
+function lineIcon(name){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+lineGlyphs[name]+'</svg>';
 }
-// Follow the printed occurrence, since a reprise can return to an earlier card.
+function lineMusicButtons({id,spoken}){
+ const m=musicCopy[lang];
+ function action(type,attrs,title,label){
+  return '<button type="button" class="'+type+'" '+attrs+' data-icon="'+(type==='line-piano'?'piano':'speech')+'" data-label="'+safe(title)+'" aria-label="'+safe(title)+'" title="'+safe(title)+'">'+
+   lineIcon(type==='line-piano'?'piano':'speech')+'<span>'+safe(label)+'</span></button>';
+ }
+ return '<div class="line-actions">'+
+  action('line-piano','data-music="'+id+'"',m.piano+' · '+(id+1),m.piano)+
+  action('line-play','data-play="line-'+id+'" data-say="'+safe(spoken)+'"',t().listenLine(id+1),m.speech)+'</div>';
+}
+function paintLineAction(button,icon,label){
+ if(button.dataset.icon===icon)return;
+ button.dataset.icon=icon;
+ const text=button.dataset.label+(label?' · '+label:'');
+ button.setAttribute('aria-label',text);button.title=text;
+ const svg=button.querySelector('svg');
+ if(svg)svg.outerHTML=lineIcon(icon);
+}
+// Follow only whole-passage piano. Manual scrolling suspends following.
 const followLabels={
  zh:['跟随歌词','跟随中','停止跟随歌词'],
  en:['Follow lyrics','Following','Stop following lyrics'],
@@ -143,52 +210,53 @@ function paintFollow(key){
  btn.setAttribute('aria-pressed',String(key.follow));
 }
 function followDistance(){
- const phrase=document.querySelector('.score-phrase.phrase-playing');
- const card=phrase?phrase.closest('.lyric-card'):document.querySelector('.lyric-card.piano-playing');
+ const card=document.querySelector('.lyric-card.piano-playing');
  if(!card)return 0;
  const viewport=window.visualViewport;
  const offset=viewport?viewport.offsetTop:0;
  const header=document.querySelector('.top'),player=$('floatingTransport');
- // The header becomes non-sticky on small landscape screens.
  const fixed=header&&/^(sticky|fixed)$/.test(window.getComputedStyle(header).position);
  const top=Math.max(offset,fixed?header.getBoundingClientRect().bottom:0)+12;
  const bottom=Math.min(offset+(viewport?viewport.height:window.innerHeight),
   player&&!player.hidden?player.getBoundingClientRect().top:Infinity)-12;
  const height=bottom-top;
  if(height<32)return 0;
- // Show the whole translation and IPA when possible. A card with several
- // repetitions may instead need a single phrase, or one wrapped syllable.
+ // Leave visible lines still. Slide only far enough for the current text
+ // and a little space below it, without re-centring on every new line.
  let target=card.getBoundingClientRect();
- if(target.height>height&&phrase){
+ const phrase=card.querySelector('.score-phrase');
+ if(target.height>height*.7&&phrase){
   target=phrase.getBoundingClientRect();
-  if(target.height>height){
+  if(target.height>height*.7){
    const syllable=phrase.querySelector('.syllable-playing');
    if(!syllable)return 0;
    target=syllable.getBoundingClientRect();
   }
  }
  if(target.top>=top-1&&target.bottom<=bottom+1)return 0;
- return target.top-top-Math.max(0,height-target.height)*.3;
+ const room=Math.max(0,height-target.height);
+ const margin=Math.min(90,room*.34);
+ return target.top<top?target.top-top-margin:target.bottom-bottom+margin;
 }
 function followLyrics(key){
  if(!canFollow(key)){stopFollowFrame();return}
  if(followFrame||!window.requestAnimationFrame)return;
- // Measure after the highlight and floating controls have both been drawn.
  followFrame=window.requestAnimationFrame(start=>{
   followFrame=0;
   if(!canFollow(key))return;
   const delta=followDistance();
   if(Math.abs(delta)<1)return;
   const origin=window.scrollY,phrase=key.phrase,cue=key.cue;
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-   window.scrollTo(window.scrollX,origin+delta);return;
-  }
-  // One short slide, even if several quick notes start during the move.
+  // Skip the flyover when entering playback, looping or seeking a long way.
+  const instant=Math.abs(delta)>window.innerHeight*.55||
+    (window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(instant){window.scrollTo(window.scrollX,origin+delta);return}
+  const duration=Math.min(900,480+Math.abs(delta)*1.6);
   const step=now=>{
    followFrame=0;
    if(!canFollow(key))return;
-   const t=Math.min(1,(now-start)/240);
-   window.scrollTo(window.scrollX,origin+delta*(1-(1-t)**3));
+   const t=Math.min(1,(now-start)/duration);
+   window.scrollTo(window.scrollX,origin+delta*t*t*(3-2*t));
    if(t<1)followFrame=window.requestAnimationFrame(step);
    else if(phrase!==key.phrase||cue!==key.cue)followLyrics(key);
   };
@@ -223,11 +291,15 @@ function paintMusic(){
   const id=Number(btn.dataset.music),active=!!(key&&key.id===id),running=active&&(key.running||key.loading);
   const paused=active&&!running&&key.position>0&&key.position<key.timeline.total;
   btn.classList.toggle('is-playing',Boolean(running));
-  btn.textContent=running?(key.loading?m.loading:'Ⅱ '+copy.pause):paused?'▶ '+copy.resume:'♫ '+(id===-1?wholeLabel():m.piano);
   btn.setAttribute('aria-pressed',String(Boolean(running)));
-  if(id>=0){const card=btn.closest('.lyric-card');if(card)card.classList.toggle('piano-playing',!!(key&&key.line===id||active&&key.loading))}
+  if(id===-1){
+   btn.textContent=running?(key.loading?m.loading:'Ⅱ '+copy.pause):paused?'▶ '+copy.resume:'♫ '+wholeLabel();
+  }else{
+   paintLineAction(btn,running?'pause':paused?'resume':'piano',running?copy.pause:paused?copy.resume:'');
+   const row=btn.closest('.lyric-card');
+   if(row)row.classList.toggle('piano-playing',!!(active&&key.loading||key&&key.phrase>=Number(row.dataset.phrase)&&key.phrase<=Number(row.dataset.last)));
+  }
  });
- document.querySelectorAll('[data-phrase]').forEach(el=>el.classList.toggle('phrase-playing',!!(key&&key.phrase===Number(el.dataset.phrase))));
  document.querySelectorAll('[data-lyric-cue]').forEach(el=>{
    const active=!!(key&&key.phrase===Number(el.dataset.lyricPhrase)&&key.cue===Number(el.dataset.lyricCue));
    el.classList.toggle('syllable-playing',active);
@@ -292,7 +364,8 @@ function pianoTimeline(section,id,voice,speed){
  const cacheKey=[section,id,voice,speed].join(':');
  if(pianoTimelines.has(cacheKey))return pianoTimelines.get(cacheKey);
  let elapsed=0;const spans=[];
- const chosen=phrasesFor(section,id,voice),review=scoreVersion(section);
+ const row=id===-1?null:practiceRows(section,voice)[id];
+ const chosen=id===-1?phrasesFor(section,-1,voice):row?row.group:[],review=scoreVersion(section);
  for(const phrase of chosen){
   // A whole passage includes the lead-in rest between entries. A single
   // line starts on the sung pickup, even when the previous line is long.
@@ -413,7 +486,7 @@ async function resumeMusic(key=activeMusic){
  }
 }
 function playMusic(i){
- if(!phrasesFor(current,i).length)return;
+ if(i!==-1&&!practiceRows()[i])return;
  if((activeMusic&&activeMusic.section===current)&&activeMusic.id===i){
   if(activeMusic.running||activeMusic.loading)pauseMusic();else resumeMusic();
   return;
@@ -619,7 +692,7 @@ function paintTransport(){
  if(!kind)return;
  const v=getTransport(kind,true),input=$('floatingSeek');
  $('floatingTitle').textContent=sections[current].title+' · '+(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c[kind]);
- $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+partLine(current,v.line).fr:''):v.words?detailFor(wholeSpeech.recording,v.sourcePosition):v.recorded?currentRecording().name:c.approx;
+ $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+currentLyric(activeMusic.phrase):''):v.words?detailFor(wholeSpeech.recording,v.sourcePosition):v.recorded?currentRecording().name:c.approx;
  $('floatingPlay').textContent=v.running?'Ⅱ':'▶';$('floatingPlay').setAttribute('aria-label',v.running?c.pause:c.resume);
  $('floatingClose').setAttribute('aria-label',c.close);$('floatingBack').setAttribute('aria-label',c.back);$('floatingForward').setAttribute('aria-label',c.forward);
  float.setAttribute('aria-label',c.floating);

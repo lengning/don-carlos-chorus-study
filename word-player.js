@@ -22,7 +22,7 @@ const wordCopy={
  }
 };
 const wordParts={'ouvrezvous':'ouvrez-vous','ouvretoi':'ouvre-toi','rendeznous':'rendez-nous'};
-const mp3Version='20261231-21';
+const mp3Version='20261231-22';
 const voiceSetCopy={
  zh:{label:'跟读方式',flow:'连贯跟读',study:'逐词练习',guide:'Bernard 朗读 · 保留词组里的连读，按标点换气。',studyGuide:'Bernard 朗读 · 每个词后稍停，方便听清词尾。',count:'本段词数'},
  en:{label:'Reading style',flow:'Connected',study:'Word by word',guide:'Bernard · Recorded phrases keep their natural links, with pauses at punctuation.',studyGuide:'Bernard · A short pause after each word makes endings easier to hear.',count:'Words in this passage'},
@@ -200,7 +200,7 @@ function releaseWordPlayer(){
  if(!shortPlayer)return;
  const s=shortPlayer;shortPlayer=null;
  clearTimeout(s.timer);releaseClipAudio(s.media);
- if($('lineCue'))$('lineCue').remove();
+ if($('lineCue'))$('lineCue').removeAttribute('id');
 }
 function playClips(txt,which){
  const list=clipList(txt),c=wordCopy[lang];
@@ -217,13 +217,27 @@ function playClips(txt,which){
   const media=state.media=newClipAudio(list);
   playing=which;paintPlaying();
   const isLine=which.indexOf('line-')===0;
-  if(isLine){
-   const b=document.querySelector('[data-play="'+which+'"]');
-   if(b)b.closest('.line-actions').insertAdjacentHTML('afterend','<div id="lineCue" class="clip-detail" lang="fr"></div>');
-  }
   const update=()=>{
-   if(shortPlayer!==state)return;
-   if(isLine&&$('lineCue'))$('lineCue').textContent=detailFor(list,media.currentTime);
+   if(!isLine||shortPlayer!==state)return;
+   const b=document.querySelector('[data-play="'+which+'"]');
+   if(!b)return;
+   const row=b.closest('.lyric-card');
+   // A written compound (pardonnez-nous) can span two recorded words.
+   let start=0;
+   for(const cue of list.cues){
+    if(media.currentTime<cue.end)break;
+    start+=practiceSpelling(cue.term).length;
+   }
+   const previous=$('lineCue');
+   let next=null;
+   for(const word of row.querySelectorAll('.word')){
+    start-=practiceSpelling(word.textContent).length;
+    if(start<0){next=word;break}
+   }
+   if(previous!==next){
+    if(previous)previous.removeAttribute('id');
+    if(next)next.id='lineCue';
+   }
   };
   update();
   state.timer=setTimeout(()=>finish(new Error('Media stalled')),8000);

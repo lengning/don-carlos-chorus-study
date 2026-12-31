@@ -36,7 +36,15 @@ const advance=n=>{clock+=n;const tasks=[...timers];timers.clear();for(const[,fn]
  for(let section=0;section<19;section++){
   for(const voice of run('voiceOptions('+section+')')){
    const whole=timelineFor(section,-1,voice,1);
-   const ids=[-1,...new Set(whole.spans.map(span=>span.line))];
+   const rows=run('practiceRows')(section,voice);
+   const normalize=run('practiceSpelling');
+   const ids=[-1,...rows.map(row=>row.id)];
+   assert.deepEqual(Array.from(rows,r=>r.group.map(p=>p.index)).flat(),Array.from(new Set(whole.spans.map(s=>s.phrase))));
+   for(const row of rows){
+    assert.equal(normalize(row.line.fr),normalize(row.spoken),'display and pronunciation must match');
+    const single=timelineFor(section,row.id,voice,1);
+    assert.deepEqual(Array.from(new Set(single.spans.map(s=>s.phrase))),Array.from(row.group,p=>p.index));
+   }
    for(const id of ids){
     const normal=timelineFor(section,id,voice,1);
     for(const speed of pianoSpeeds){

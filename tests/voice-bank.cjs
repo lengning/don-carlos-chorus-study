@@ -53,7 +53,7 @@ function checkAudio(bytes,term){
    for(current=0;current<sections.length;current++)for(musicVoice of voiceOptions()){
     if(!studyLines().every(({id})=>phrasesFor(current,id).length))throw Error('Missing piano on a visible line');
     if(current===10&&musicVoice===2&&/traînant|désespoir|condamné/i.test(wholeScoreText()))throw Error('Tenor I is reading another part');
-    const texts=[wholeScoreText(),...studyLines().map(({id})=>lineScoreText(current,id))];
+    const texts=[wholeScoreText(),...practiceRows().map(r=>r.spoken)];
     if(current===1&&!texts[0].includes('bruire'))throw Error('Spoken spelling at p. 34');
     if(current===7&&musicVoice===0&&!/au Roi! honneur au Roi! Honneur au Roi/.test(texts[0]))throw Error('Missing au at p. 140');
     if(current===7&&musicVoice===1&&!texts[0].includes('partout partout'))throw Error('Repeated partout at p. 133');
@@ -66,7 +66,7 @@ function checkAudio(bytes,term){
   })()`);
   assert.equal(all.length,157);
   assert(all.every(t=>t.clips.length===1&&t.cues.length===1&&t.clips[0][0]!==space));
-  assert.equal(lines.length,256);
+  assert.equal(lines.length,342);
   assert.equal(lines.filter(x=>x.whole).length,67);
   const full=lines.filter(x=>x.whole),cues=full.flatMap(x=>x.list.cues);
   assert.equal(cues.length,1252);

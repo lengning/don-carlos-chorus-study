@@ -5,14 +5,14 @@ let clock=0,frameId=0,offset=0,header=72,floatingTop=520,sticky=true,reduced=fal
 let cardY=900,cardH=320,phraseY=1040,phraseH=50,cueY=1050;
 const listeners={},frames=new Map(),positions=[];
 const rect=(y,h)=>({top:y-offset,bottom:y-offset+h,height:h});
-const card={getBoundingClientRect:()=>rect(cardY,cardH)};
+const card={querySelector:()=>phrase,getBoundingClientRect:()=>rect(cardY,cardH)};
 const syllable={getBoundingClientRect:()=>rect(cueY,22)};
 const phrase={closest:()=>card,querySelector:()=>syllable,getBoundingClientRect:()=>rect(phraseY,phraseH)};
 const nodes={
  floatingFollow:{setAttribute(k,v){this[k]=v}},
  floatingTransport:{getBoundingClientRect:()=>({top:floatingTop})}
 };
-const document={hidden:false,querySelector:s=>s==='.top'?{getBoundingClientRect:()=>({bottom:header})}:phrase};
+const document={hidden:false,querySelector:s=>s==='.top'?{getBoundingClientRect:()=>({bottom:header})}:card};
 const window={get scrollY(){return offset},scrollX:0,innerHeight:690,
  getComputedStyle:()=>({position:sticky?'sticky':'static'}),
  requestAnimationFrame(fn){frames.set(++frameId,fn);return frameId},
@@ -37,7 +37,10 @@ const inView=el=>{
  const box=el.getBoundingClientRect();
  assert(box.top>=(sticky?header:0)&&box.bottom<=floatingTop,JSON.stringify(box));
 };
-follow();inView(card);assert(positions.length>1);
+follow();inView(phrase);assert.equal(positions.length,1,'no long animated flyover');
+cardH=110;cardY=offset+445;key.phrase=1;follow();inView(card);
+assert(positions.length>15,'gentle short scroll');
+assert(positions.every((p,i)=>!i||p>=positions[i-1]),'no backward movement between lines');
 const writes=positions.length;
 for(let n=0;n<12;n++){key.cue=n;follow()}
 assert.equal(positions.length,writes,'no movement for syllables already in view');
