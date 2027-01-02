@@ -326,3 +326,8 @@ body.transport-visible #main{padding-bottom:210px;padding-bottom:calc(210px + en
 .voice-bank button{flex:1;min-width:0;overflow-wrap:anywhere;border:0;padding:7px 3px;min-height:44px;background:transparent;color:#694d40;border-radius:8px;font:inherit;font-weight:600;line-height:1.25}
 .voice-bank button[aria-pressed="true"]{background:#803e32;color:#fff}
 .voice-bank button:focus-visible{outline:2px solid #397161;outline-offset:2px}
+
+.entry-role{color:#775b4c;font-size:12px}
+#lines .line-play.only-ipa{font-size:12px;padding:0;min-width:42px;width:44px;background:#eeeae4;color:#695c4e}
+#lines .line-play.only-ipa svg{display:none}
+#lines .line-play.only-ipa span{display:inline}

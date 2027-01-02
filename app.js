@@ -19,7 +19,7 @@ const sectionMeaning=s=>lang==='zh'?s.meaning:lang==='en'?s.meaningEn:s.meaningF
 const sectionHint=s=>lang==='zh'?s.hint:lang==='en'?s.hintEn:s.hintFr;
 const lineMeaning=l=>lang==='zh'?l.zh:lang==='en'?l.en:l.frExplanation;
 // The Soprano II reprise adds one term absent from the source line.
-const practiceTerms={non:{ipa:'nɔ̃',zh:'不，绝不',en:'no',fr:'négation'}};
+const practiceTerms={sanglant:{ipa:'sɑ̃ɡlɑ̃',zh:'浑身是血的',en:'bleeding',fr:'couvert de sang'},non:{ipa:'nɔ̃',zh:'不，绝不',en:'no',fr:'négation'}};
 const lookupWord=k=>dict[k]||practiceTerms[k];
 const wordMeaning=k=>(lookupWord(k)&&lookupWord(k)[lang])||t().definition;
 // Some embedded browsers throw even on reading the speechSynthesis property.
@@ -140,9 +140,10 @@ function safeTextWithWords(fr,idx,renderWord){
 }
 function practiceRow(row){
  const {id,line,start,end}=row;
+ const role=row.group[0].role==='grands'?'<small class="entry-role">'+safe({zh:'西班牙贵族',fr:'Grands d’Espagne',en:'Spanish grandees'}[lang])+'</small>':'';
  const detail=selected&&selected.line===id?wordDetail(selected.key):'';
  return '<article class="lyric-card" data-phrase="'+start+'" data-last="'+end+'">'+
-  '<div class="lyric-copy"><p class="french score-phrase" lang="fr">'+lyricHTML(row)+'</p>'+
+  '<div class="lyric-copy">'+role+'<p class="french score-phrase" lang="fr">'+lyricHTML(row)+'</p>'+
   (showIPA?'<div class="ipa">/'+safe(line.ipa)+'/</div>':'')+
   '<p class="translation">'+safe(lineMeaning(line))+'</p></div>'+
   lineMusicButtons(row)+detail+'</article>';

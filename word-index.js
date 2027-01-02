@@ -1,7 +1,8 @@
-// One speaker. Offsets and lengths are in MP3 bytes (64 kb/s).
+// Main recording bank. Offsets and lengths are in MP3 bytes (64 kb/s).
 // WAV uses six PCM bytes per MP3 byte after the 44-byte header.
 // Each phrase includes word onset times in seconds after the first word.
-const wordBankSize=1695552;
+const bernardSize=1695552,uprisingSize=111168;
+const wordBankSize=bernardSize+uprisingSize;
 const breath=[1693632,1920];
 const wordIndex={"sous":[0,3072],
 "ces":[3072,2112],
@@ -238,3 +239,6 @@ const joinedIndex={"sous ces bois au feuillage immense":[642816,21312,[0.23,0.38
 "notre amour partout partout l’accompagne":[1615296,21504,[0.314,0.698,1.385,2.072]],
 "jamais amour plus mérité jamais jamais non":[1636800,25536,[0.458,0.901,1.259,1.906,2.371,2.783]],
 "honneur au roi honneur au roi honneur au roi honneur au roi":[1662336,31296,[0.407,0.539,1.014,1.375,1.507,1.982,2.343,2.475,2.95,3.311,3.443]]};
+
+// French diction for the male lines of La mort, including the grandees.
+const uprisingIndex={"tocsin":[1695552,6528],"arrête":[1702080,5376],"sans":[1707456,4992],"peur":[1712448,4992],"courbez":[1717440,5376],"tête":[1722816,4800],"oui":[1727616,5568],"ciel":[1733184,5760],"le":[1738944,4608],"la":[1743552,4992],"mort":[1748544,5760],"à":[1754304,4416],"qui":[1758720,4608],"nous":[1763328,5376],"frappons":[1768704,5568],"pitié":[1774272,4992],"et":[1779264,4032],"tremblez":[1783296,5568],"devant":[1788864,5184],"peuple":[1794048,4800],"vengeur":[1798848,7872]};

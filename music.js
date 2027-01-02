@@ -20,8 +20,8 @@ function phrasesFor(section,id,voice=selectedVoice(section)){
  if(score)return score.rows.map((r,index)=>Object.assign({},r,{index})).filter(r=>r.parts[voice]&&(id===-1||r.line===id));
  return musicLines[section].map((r,i)=>r?Object.assign({},r,{line:i,index:i}):null).filter(r=>r&&r.parts[voice]&&(id===-1||r.line===id));
 }
-// Keep printed line numbers as stable IDs across part changes. Only explicitly
-// marked rests suppress a line. A transcription gap is not evidence of a rest.
+// Keep a stable translation ID across voices and use the selected part’s
+// actual entries for line study, including staggered and divided phrases.
 const partLyrics={
  10:{
   2:{2:null,3:null},
@@ -40,7 +40,8 @@ function partLine(section,id,voice=selectedVoice(section)){
  return change&&Object.prototype.hasOwnProperty.call(change,id)?change[id]:sections[section].lines[id];
 }
 function studyLines(section=current,voice=selectedVoice(section)){
- return sections[section].lines.map((_,id)=>({id,line:partLine(section,id,voice)})).filter(row=>row.line);
+ const sounding=new Set(phrasesFor(section,-1,voice).map(r=>r.line));
+ return sections[section].lines.map((_,id)=>({id,line:partLine(section,id,voice)})).filter(r=>r.line&&sounding.has(r.id));
 }
 function sungText(rows,voice){
  // Read bru-ir (p. 34) as bruire. The phrase Honneur au Roi (p. 140) crosses a row boundary.
@@ -50,7 +51,8 @@ function lineScoreText(section,id){
  const line=partLine(section,id);
  if(!line)return '';
  const phrases=phrasesFor(section,id);
- if(!scoreVersion(section)||!phrases.length)return line.fr;
+ if(!scoreVersion(section))return line.fr;
+ if(!phrases.length)return '';
  return sungText(phrases,selectedVoice(section));
 }
 const speechTextCache=new Map();
@@ -68,6 +70,20 @@ function buildSpeechText(){
 // printed line's spelling for punctuation-only differences and hyphenation.
 const practiceSpelling=s=>s.toLowerCase().replace(/[^a-zà-öø-ÿœ]/g,'');
 const practiceVariants=new Map([
+ ["Jamais, jamais amour plus mérité, jamais, jamais, non !","ʒamɛ ʒamɛ amuʁ ply meʁite ʒamɛ ʒamɛ nɔ̃","从未，从未有人更值得这份爱，从未，从未，绝无！","Never, never was love more deserved, never, never, no!","Jamais, jamais un amour ne fut plus mérité, jamais, jamais, non !"],
+ ["Jamais, jamais amour, jamais amour plus mérité !","ʒamɛ ʒamɛ amuʁ ʒamɛ amuʁ ply meʁite","从未，从未有过这样的爱，从未有人更值得这份爱！","Never, never was love, never was love more deserved!","Jamais, jamais un amour, jamais un amour ne fut plus mérité !"],
+ ["Il vivra, il vivra dans l’éternité !","il vivʁa il vivʁa dɑ̃ leteʁnite","他将永存，他将永远流传！","He will live, he will live for all eternity!","Il vivra, il vivra pour toujours !"],
+ ["Il vivra, vivra dans l’éternité !","il vivʁa vivʁa dɑ̃ leteʁnite","他将流传，永远流传！","He will live, live for all eternity!","Il vivra, vivra pour toujours !"],
+ ["Son nom vivra, vivra dans l’éternité !","sɔ̃ nɔ̃ vivʁa vivʁa dɑ̃ leteʁnite","他的名字将流传，永远流传！","His name will live, live for all eternity!","Son nom vivra, vivra à jamais !"],
+ ["Vivra dans l’éternité !","vivʁa dɑ̃ leteʁnite","将永远流传！","Will live for all eternity!","Vivra à jamais !"],
+ ["Ah ! Sire, pitié !","a siʁ pitje","啊！陛下，开恩吧！","Ah! Sire, have mercy!","Ah ! Majesté, ayez pitié !"],
+ ["Pitié !","pitje","开恩吧！","Mercy!","Ayez pitié !"],
+ ["Ah ! Sire, prenez pitié d’un peuple infortuné,","a siʁ pʁəne pitje dœ̃ pœpl ɛ̃fɔʁtyne","啊！陛下，请怜悯这个不幸的民族，","Ah! Sire, have pity on an unfortunate people,","Ah ! Majesté, ayez compassion de ce peuple malheureux,"],
+ ["D’un peuple infortuné,","dœ̃ pœpl ɛ̃fɔʁtyne","怜悯这个不幸的民族，","On an unfortunate people,","De ce peuple malheureux,"],
+ ["Prenez pitié d’un peuple infortuné,","pʁəne pitje dœ̃ pœpl ɛ̃fɔʁtyne","请怜悯这个不幸的民族，","Have pity on an unfortunate people,","Ayez compassion de ce peuple malheureux,"],
+ ["Qui va, sanglant, traînant, traînant sa chaîne,","ki va sɑ̃ɡlɑ̃ tʁɛnɑ̃ tʁɛnɑ̃ sa ʃɛn","他们浑身是血，拖着，拖着锁链前行，","Who goes on bleeding, dragging, dragging its chain,","Qui avance en sang, traînant, traînant ses chaînes,"],
+ ["Qui va, sanglant, traînant sa chaîne,","ki va sɑ̃ɡlɑ̃ tʁɛnɑ̃ sa ʃɛn","他们浑身是血，拖着锁链前行，","Who goes on bleeding, dragging its chain,","Qui avance en sang, traînant ses chaînes,"],
+ ["Pitié, ah ! pitié, pitié !","pitje a pitje pitje","开恩吧，啊！开恩，开恩吧！","Mercy, ah! Mercy, mercy!","Ayez pitié, ah ! Pitié, pitié !"],
  ['Et l’éclat…','e lekla','还有那耀眼的光芒……','And the glare…','Et la lumière éclatante…'],
  ['Et l’éclat de ce ciel…','e lekla də sə sjɛl','还有这天空的耀眼光芒……','And the glare of this sky…','Et la lumière éclatante de ce ciel…'],
  ['Parmi l’ombre…','paʁmi lɔ̃bʁ','在树荫中……','Amid the shade…','À l’ombre…'],
@@ -117,11 +133,10 @@ function currentLyric(phrase){
  return row?row.line.fr:'';
 }
 let musicVoice=Number(read('music-voice',0));if(![0,1,2,3,4,5,6,7].includes(musicVoice))musicVoice=0;
-const mixedChorus=new Set([5,6,7,8,9,10,11,12,13,14,15,16,17,18]);
 const maleCopy={
- zh:{pending:'男声谱尚待逐音复核。',t:'Tenor · 男高音',b:'Bass · 男低音',unavailable:'待录入'},
- en:{pending:'Male parts for this passage are still awaiting score verification.',t:'Tenor',b:'Bass',unavailable:'Pending'},
- fr:{pending:'Les voix masculines restent à vérifier sur la partition.',t:'Ténor',b:'Basse',unavailable:'À transcrire'}
+ zh:{t:'Tenor · 男高音',b:'Bass · 男低音'},
+ en:{t:'Tenor',b:'Bass'},
+ fr:{t:'Ténor',b:'Basse'}
 };
 function voiceOptions(section=current){const score=scoreVersion(section);return score&&score.voices||[0,1]}
 function selectedVoice(section=current){const options=voiceOptions(section);if(options.includes(musicVoice))return musicVoice;if([3,6].includes(musicVoice)&&options.includes(2))return 2;if(musicVoice===5&&options.includes(4))return 4;return 0}
@@ -134,8 +149,10 @@ function voiceLabel(v,section=current){const opts=voiceOptions(section),m=musicC
  if(v===5)return male.b+' II';
  return '';
 }
-function voiceSelect(){const opts=voiceOptions(),v=selectedVoice(),copy=maleCopy[lang];let h=opts.map(i=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+safe(voiceLabel(i))+'</option>').join('');if(mixedChorus.has(current)&&!opts.includes(2))h+='<option disabled>'+safe(copy.t+' · '+copy.unavailable)+'</option><option disabled>'+safe(copy.b+' · '+copy.unavailable)+'</option>';return h}
-
+function voiceSelect(){
+ const v=selectedVoice();
+ return voiceOptions().map(i=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+safe(voiceLabel(i))+'</option>').join('');
+}
 const pianoRates=[.6,.75,1,1.25,1.5];
 let musicRate=Number(read('music-rate',.75));
 if(!pianoRates.includes(musicRate))musicRate=.75;
@@ -144,16 +161,31 @@ let activeMusic=null,ctx=null,bufferPromise=null,sources=[],musicTimer=null;
 const anchors=[{midi:60,name:'C4'},{midi:67,name:'G4'},{midi:74,name:'D5'},{midi:81,name:'A5'}];
 function coverage(){const rows=phrasesFor(current,-1),total=studyLines().length;return {available:new Set(rows.map(r=>r.line)).size,total}}
 function wholeLabel(){const c=scoreCopy[lang];return scoreVersion()&&scoreVersion().complete?c.full:c.excerpts}
-function excerptNote(){
- const voice=selectedVoice();
- const extra=voice===4;
- if(lang==='zh')return '合唱节选 · 第 157–162 页'+(extra?'及第 167–168 页男低音末句':'')+'。第 163–166 页重唱未收录。逐句练习只列所选声部唱的词。';
- if(lang==='fr')return 'Extraits du chœur, p. 157–162'+(extra?' et fin des basses, p. 167–168':'')+'. La reprise des pages 163 à 166 est omise. Seul le texte chanté par le pupitre choisi figure dans l’étude ligne par ligne.';
- return 'Chorus excerpts from pp. 157–162'+(extra?' and the final bass entry on pp. 167–168':'')+'. The reprise on pp. 163–166 is omitted. Line study follows the selected voice part.';
+function passageNote(){
+ const v=selectedVoice();
+ let note='';
+ if(current===7)note={
+  zh:'民众合唱，按各声部的进拍和反复演奏。男声中段有长休止，女高音 I 结尾分声部时取上方声部。略过修士合唱和纯器乐间奏。',
+  en:'The people’s chorus follows each part’s entries and repeats. Some male parts have long rests. Soprano I takes the upper line at the closing split. The monks and orchestral interludes are omitted.',
+  fr:'Chœur du peuple, avec les entrées et les reprises de chaque pupitre. Certaines voix masculines ont de longs silences. Soprano I suit la ligne supérieure à la fin. Moines et interludes orchestraux omis.'
+ }[lang];
+ if(current===10)note={
+  zh:'第 157–168 页民众合唱。保留各声部不同的唱词和反复，缩短重唱间的长休止。六位使节和六位修士另列于原谱。',
+  en:'Chorus of the people, pp. 157–168, with part-specific text and repeats. Long waits between entries are shortened. The six deputies and six monks have separate staves in the score.',
+  fr:'Chœur du peuple, p. 157–168. Paroles et reprises propres à chaque pupitre, longs silences abrégés. Les six députés et les six moines ont leurs propres portées.'
+ }[lang];
+ if(current===16&&v>=2&&v<=5)note={
+  zh:'含民众合唱及第 251、253 页西班牙贵族的两次应答。长间奏已缩短。',
+  en:'People’s chorus and the two responses by the Spanish grandees on pp. 251 and 253. Long interludes are shortened.',
+  fr:'Chœur du peuple et deux interventions des Grands d’Espagne, p. 251 et 253. Les longs interludes sont abrégés.'
+ }[lang];
+ if(note)return note;
+ const c=scoreCopy[lang];
+ return scoreVersion().complete?c.available:c.pending;
 }
 function musicPanel(){
- const m=musicCopy[lang],c=coverage(),review=scoreVersion(),copy=scoreCopy[lang];
- return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+pianoRates.map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(current===10?excerptNote():review&&review.complete?copy.available:c.available===c.total?copy.allLines:copy.pending)+'</p>'+(mixedChorus.has(current)&&!voiceOptions().includes(2)?'<p class="music-coverage">'+safe(maleCopy[lang].pending)+'</p>':'')+audioTools(true)+'</section>';
+ const m=musicCopy[lang],c=coverage(),review=scoreVersion();
+ return '<section class="music-panel" aria-label="'+safe(m.title)+'"><div class="music-heading"><h2>'+safe(m.title)+'</h2><label class="music-loop"><input id="musicLoop" type="checkbox" '+(musicLoop?'checked':'')+'> '+safe(m.repeat)+'</label></div><div class="passage-actions"><div class="passage-track"><button class="primary" data-play="all">▶ '+safe(t().playAll)+'</button>'+inlineTransport('speech')+'</div><div class="passage-track"><button class="music-play" data-music="-1" '+(!c.available?'disabled':'')+'>♫ '+safe(wholeLabel())+'</button>'+inlineTransport('piano')+'</div></div><div class="music-controls">'+speedControl()+'<label>'+safe(m.part)+' <select id="musicVoice">'+voiceSelect()+'</select></label><label>'+safe(m.tempo)+' <select id="musicRate">'+pianoRates.map(r=>'<option value="'+r+'" '+(musicRate===r?'selected':'')+'>'+r+'×</option>').join('')+'</select></label></div><p class="'+(review&&review.complete?'music-note':'music-coverage')+'">'+safe(passageNote()+recordedNote())+'</p>'+audioTools(true)+'</section>';
 }
 // Keep both controls the same size during playback and loading.
 const lineGlyphs={
@@ -394,6 +426,7 @@ function musicPosition(key){
 }
 function updateMusicCursor(key,position){
  const span=key.timeline.spans.find(s=>position>=s.start&&position<s.end);
+ key.restUntil=span&&span.pitch==='r'&&span.end-span.start>=2?span.end:0;
  key.line=span&&span.line;key.phrase=span&&span.phrase;key.cue=span&&span.cue;
 }
 // Only touch the whole lyric grid when the active syllable actually changes.
@@ -684,14 +717,16 @@ function paintTransport(){
  const speechButton=document.querySelector('[data-play="all"]');
  if(speechButton){
   const key=(wholeSpeech&&wholeSpeech.section===current)?wholeSpeech:null,paused=key&&!key.running&&key.position>0&&key.position<key.timeline.total;
-  speechButton.textContent=(key&&key.running)?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+(currentRecording()?deviceCopy[lang].track:wordMode?formatText(wordCopy[lang].whole):t().playAll);
+  speechButton.textContent=(key&&key.running)?'Ⅱ '+c.pause:paused?'▶ '+c.resume:'▶ '+(currentRecording()?deviceCopy[lang].track:wordMode?recordedLabel():t().playAll);
   speechButton.classList.toggle('is-playing',Boolean((key&&key.running)));speechButton.setAttribute('aria-pressed',String(Boolean((key&&key.running))));
  }
  if(!float)return;float.hidden=!kind;
  document.body.classList.toggle('transport-visible',Boolean(kind));
  if(!kind)return;
  const v=getTransport(kind,true),input=$('floatingSeek');
- $('floatingTitle').textContent=sections[current].title+' · '+(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c[kind]);
+ const remaining=kind==='piano'?Math.ceil(activeMusic.restUntil-v.position):0;
+ const rest=remaining>0?' · '+{zh:'休止 ',en:'Rest ',fr:'Silence '}[lang]+remaining+{zh:' 秒',en:' s',fr:' s'}[lang]:'';
+ $('floatingTitle').textContent=sections[current].title+' · '+(v.words?formatText(wordCopy[lang].mp3):v.recorded?deviceCopy[lang].track:c[kind])+rest;
  $('floatingDetail').textContent=kind==='piano'?voiceLabel(selectedVoice())+(v.line!==undefined?' · '+currentLyric(activeMusic.phrase):''):v.words?detailFor(wholeSpeech.recording,v.sourcePosition):v.recorded?currentRecording().name:c.approx;
  $('floatingPlay').textContent=v.running?'Ⅱ':'▶';$('floatingPlay').setAttribute('aria-label',v.running?c.pause:c.resume);
  $('floatingClose').setAttribute('aria-label',c.close);$('floatingBack').setAttribute('aria-label',c.back);$('floatingForward').setAttribute('aria-label',c.forward);

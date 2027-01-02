@@ -22,7 +22,7 @@ const wordCopy={
  }
 };
 const wordParts={'ouvrezvous':'ouvrez-vous','ouvretoi':'ouvre-toi','rendeznous':'rendez-nous'};
-const mp3Version='20261231-22';
+const mp3Version='20270102-23';
 const voiceSetCopy={
  zh:{label:'跟读方式',flow:'连贯跟读',study:'逐词练习',guide:'Bernard 朗读 · 保留词组里的连读，按标点换气。',studyGuide:'Bernard 朗读 · 每个词后稍停，方便听清词尾。',count:'本段词数'},
  en:{label:'Reading style',flow:'Connected',study:'Word by word',guide:'Bernard · Recorded phrases keep their natural links, with pauses at punctuation.',studyGuide:'Bernard · A short pause after each word makes endings easier to hear.',count:'Words in this passage'},
@@ -31,8 +31,36 @@ const voiceSetCopy={
 const voiceButtons={flow:'flowVoice',study:'studyVoice'};
 let voiceSet=read('reading-style','flow');
 if(!Object.prototype.hasOwnProperty.call(voiceButtons,voiceSet))voiceSet='flow';
+function uprisingDiction(){
+ return current===16&&[2,3,4,5].includes(selectedVoice())&&
+   (typeof view==='undefined'||view==='study');
+}
 function wordData(term){
- return Object.prototype.hasOwnProperty.call(wordIndex,term)?wordIndex[term]:null;
+ if(uprisingDiction()&&uprisingIndex[term])return uprisingIndex[term];
+ return wordIndex[term]||uprisingIndex[term]||null;
+}
+function hasRecording(text){
+ return words(text).every(w=>wordData(wordParts[key(w)]||key(w)));
+}
+function partialRecording(){
+ return wordMode&&current===10&&!hasRecording(wholeScoreText());
+}
+function recordedLabel(){
+ const label=partialRecording()?{zh:'朗读节选 · MP3',en:'Spoken excerpts · MP3',fr:'Extraits parlés · MP3'}[lang]:wordCopy[lang].whole;
+ return formatText(label);
+}
+function recordedNote(){
+ if(!partialRecording())return '';
+ return ' '+{zh:'含 sanglant 的一句暂无 MP3/WAV 录音，钢琴和歌词已完整保留。',en:'The line with sanglant has no MP3/WAV recording. Its piano and text are included.',fr:'Le vers avec sanglant est sans enregistrement MP3/WAV. Le piano et le texte sont inclus.'}[lang];
+}
+function styleDescription(){
+ const v=voiceSetCopy[lang];
+ if(uprisingDiction())return {
+  zh:'第三幕男声台词由合成女声逐词示范法语发音。连贯模式缩短词间停顿。',
+  en:'A synthetic female voice reads the words for these male parts. Connected mode shortens pauses between words.',
+  fr:'Une voix féminine de synthèse prononce les mots de ces parties masculines. Le mode lié raccourcit les pauses.'
+ }[lang];
+ return voiceSet==='flow'?v.guide:v.studyGuide;
 }
 function defaultContainer(){
  try{if(!new Audio().canPlayType('audio/mpeg'))return 'wav'}catch(e){}
@@ -73,7 +101,7 @@ function clipList(text){
  for(let i=0;i<terms.length;){
   let count=1,data=wordData(terms[i].term);
   if(!data)throw Error('Missing word recording: '+terms[i].term);
-  if(voiceSet==='flow'){
+  if(voiceSet==='flow'&&!uprisingDiction()){
    let phrase=terms[i].term;
    for(let j=i+1;j<terms.length;j++){
     if(/\S/.test(spaceBefore(j)))break;
@@ -98,7 +126,8 @@ function clipList(text){
  return {clips,cues,duration:size/8000,media:null,text,voiceSet};
 }
 function wordPassage(){
- const text=wholeScoreText();
+ // A recording must never replace a missing word with a rest or another word.
+ const text=partialRecording()?practiceRows().filter(r=>hasRecording(r.spoken)).map(r=>r.spoken).join(', '):wholeScoreText();
  if(!passageList||passageList.text!==text||passageList.voiceSet!==voiceSet)passageList=clipList(text);
  return passageList;
 }
@@ -150,15 +179,27 @@ async function readWordFile(name,format,size){
  }else if(bytes.length!==size||bytes[0]!==255)throw Error('Incomplete MP3');
  return bytes;
 }
-function fetchWordBank(format){
- return readWordFile('bernard',format,wordBankSize);
+async function fetchWordBank(format){
+ const [main,extra]=await Promise.all([
+  readWordFile('bernard',format,bernardSize),
+  readWordFile('uprising',format,uprisingSize)
+ ]);
+ const header=format==='wav'?44:0;
+ const bank=new Uint8Array(main.length+extra.length-header);
+ bank.set(main);bank.set(extra.subarray(header),main.length);
+ if(header){
+  const view=new DataView(bank.buffer);
+  view.setUint32(4,bank.length-8,true);
+  view.setUint32(40,bank.length-44,true);
+ }
+ return bank;
 }
 function loadWordBank(){
  if(wordBank||wordJob)return;
  wordFailed=false;wordStatus();
  const format=wordFormat();
  const job=fetchWordBank(format).then(bytes=>{
-  if(format==='mp3'&&[...Object.values(wordIndex),...Object.values(joinedIndex)].some(clip=>bytes[clip[0]]!==255))throw Error('Incomplete MP3');
+  if(format==='mp3'&&[...Object.values(wordIndex),...Object.values(uprisingIndex),...Object.values(joinedIndex)].some(clip=>bytes[clip[0]]!==255))throw Error('Incomplete MP3');
   return bytes;
  });
  let timeout;
@@ -263,7 +304,7 @@ function pronunciationControls(){
 function recordingSettings(study){
  const c=wordCopy[lang],v=voiceSetCopy[lang];
  const notes=study&&wordMode?clipNotice(wordPassage()):'';
- const description=voiceSet==='flow'?v.guide:v.studyGuide;
+ const description=styleDescription();
  return '<div class="mp3-tools" '+(wordMode?'':'hidden')+'>'+
  '<div class="voice-bank" role="group" aria-label="'+safe(v.label)+'">'+
  Object.keys(voiceButtons).map(key=>'<button type="button" id="'+voiceButtons[key]+'" aria-pressed="'+(voiceSet===key)+'">'+safe(v[key])+'</button>').join('')+'</div>'+
@@ -280,7 +321,7 @@ function chooseVoiceBank(next){
  passageList=null;
  for(const [key,id] of Object.entries(voiceButtons))$(id).setAttribute('aria-pressed',String(next===key));
  const v=voiceSetCopy[lang];
- $('styleHint').textContent=next==='flow'?v.guide:v.studyGuide;
+ $('styleHint').textContent=styleDescription();
  if(view==='study')paintTransport();
 }
 function wireWordAudio(){
@@ -302,10 +343,9 @@ function wireWordAudio(){
 function markWordAvailability(){
  if(!wordMode)return;
  for(const b of document.querySelectorAll('.line-play')){
-  const terms=words(b.dataset.say).map(key).map(w=>wordParts[w]||w);
-  if(terms.length&&!terms.some(w=>wordData(w))){
-   b.textContent=wordCopy[lang].only;b.disabled=true;b.classList.add('only-ipa');
-   b.setAttribute('aria-label',wordCopy[lang].only);
+  if(!hasRecording(b.dataset.say)){
+   b.querySelector('span').textContent='IPA';b.disabled=true;b.classList.add('only-ipa');
+   b.title=wordCopy[lang].only;b.setAttribute('aria-label',b.title);
   }
  }
  for(const b of document.querySelectorAll('[data-play^="word-"],[data-play="selected"]')){

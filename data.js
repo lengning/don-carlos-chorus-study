@@ -1,4 +1,4 @@
-const scorePages = [31,32,34,35,36,37,38,39,40,44,45,48,49,50,78,83,84,131,132,133,134,135,137,138,139,140,143,144,145,146,147,148,149,150,151,152,157,158,159,160,161,162,163,164,165,166,167,168,170,171,172,173,174,175,179,181,182,183,187,251,252,253,255,256,257,259,260,261];
+const scorePages = [31,32,34,35,36,37,38,39,40,44,45,48,49,50,78,83,84,131,132,133,134,135,137,138,139,140,143,144,145,146,147,148,149,150,151,152,157,158,159,160,161,162,163,164,165,166,167,168,170,171,172,173,174,175,179,181,182,183,187,251,252,253,254,255,256,257,259,260,261];
 const sections = [
 [1,"Sous ces bois","林荫下的祈静",31,32,"王后的侍女在修道院附近的林荫中休憩。树木形成了幽静屏障，让人逃离炎热的日光。","在这浓密的树林里，树荫与寂静筑起围墙，环绕着上帝的居所。在这些松树下，庇荫令人向往，我们可以躲开灼热与烈日的光芒。","feuillage 中的 /j/ 像轻轻滑过的 y；immense 的 /ɑ̃/ 是鼻化元音。乐谱中的连音与延音按指挥处理。",`Sous ces bois, au feuillage immense,|su se bwa o fœjaʒ imɑ̃s|在这枝叶繁茂的树林下，
 D’un rempart d’ombre et de silence,|dœ̃ ʁɑ̃paʁ dɔ̃bʁ e də silɑ̃s|以一道由树荫和寂静构成的屏障，
@@ -55,10 +55,18 @@ Honneur au plus puissant des Rois !|ɔnœʁ o ply pɥisɑ̃ de ʁwa|荣耀归于
 Le vœu du monde à lui s’adresse,|lə vø dy mɔ̃d a lɥi sadʁɛs|世人的心愿都向他诉说，
 Le monde est courbé sous ses lois !|lə mɔ̃d ɛ kuʁbe su se lwa|世界屈服于他的法律！`],
 [2,"Gloire à Dieu","第二幕终曲",187,187,"宗教裁判场景终结，民众合唱高喊荣耀归于上帝。","荣耀归于上帝！","Dieu /djø/ 与 deux /dø/ 不同，前者有 /j/。",`Gloire à Dieu !|ɡlwaʁ a djø|荣耀归于上帝！`],
-[3,"La mort !","民众起义",251,256,"波萨死后，民众聚集要求释放王子；女高音高呼 La mort、À mort、Frappons，部分较长句由男声合唱演唱。","处死！打倒！在愤怒的复仇民众面前颤抖吧！","mort 末尾 t 不发音；tremblez 的 /ɑ̃/ 是鼻化音。这里只列女高音歌词，男声独有的长句不混入。",`La mort !|la mɔʁ|处死！
+[3,"La mort !","民众起义",251,256,"波萨死后，民众聚集要求释放王子；女高音高呼 La mort、À mort、Frappons，部分较长句由男声合唱演唱。","警钟响起，民众高呼要打倒阻拦他们的人，要对方在前来复仇的人民面前颤抖、低头。","mort 末尾 t 不发音；tremblez 的 /ɑ̃/ 是鼻化音。男声另唱长句，男低音在 sans pitié 后多唱一个 et。",`La mort !|la mɔʁ|处死！
 À mort !|a mɔʁ|处死！
 Frappons !|fʁapɔ̃|打倒！
-Tremblez devant le peuple vengeur !|tʁɑ̃ble dəvɑ̃ lə pœpl vɑ̃ʒœʁ|在复仇的民众面前颤抖吧！`],
+Tremblez devant le peuple vengeur !|tʁɑ̃ble dəvɑ̃ lə pœpl vɑ̃ʒœʁ|在复仇的民众面前颤抖吧！
+Ciel ! Le tocsin !|sjɛl lə tɔksɛ̃|天哪！警钟响了！
+La mort à qui nous arrête !|la mɔʁ a ki nu zaʁɛt|谁敢拦我们，谁就得死！
+Sans pitié, sans peur !|sɑ̃ pitje sɑ̃ pœʁ|决不留情，毫不畏惧！
+Sans pitié et sans peur !|sɑ̃ pitje e sɑ̃ pœʁ|决不留情，也绝不畏惧！
+Tremblez, tremblez et courbez la tête|tʁɑ̃ble tʁɑ̃ble e kuʁbe la tɛt|颤抖吧，颤抖吧，低下头来，
+Devant le peuple vengeur !|dəvɑ̃ lə pœpl vɑ̃ʒœʁ|在前来复仇的民众面前！
+Oui, devant le peuple, le peuple vengeur !|wi dəvɑ̃ lə pœpl lə pœpl vɑ̃ʒœʁ|对，在民众面前，在前来复仇的民众面前！
+Ciel !|sjɛl|天哪！`],
 [3,"L’Infant !","王子与宗教裁判官",257,257,"国王指向卡洛斯，民众认出王子；大宗教裁判官出现，民众惊恐后退。","王子！大宗教裁判官！","inquisiteur /ɛ̃kizitœʁ/；Grand 在此末尾 d 通常不读。",`L’Infant !|lɛ̃fɑ̃|王子！
 Le Grand Inquisiteur !|lə ɡʁɑ̃ ɛ̃kizitœʁ|大宗教裁判官！`],
 [3,"Seigneur, pardonnez-nous","向主乞求宽恕",259,261,"民众在大宗教裁判官的威势下跪倒求饶，结束第三幕。","主啊，请宽恕我们！请宽恕我们！","pardonnez-nous /paʁdɔne nu/，不要把最后的 s 唱成 /s/（除非有特定连诵）。",`Seigneur, pardonnez-nous !|sɛɲœʁ paʁdɔne nu|主啊，请宽恕我们！
@@ -221,7 +229,14 @@ tremblez|tʁɑ̃ble|颤抖吧
 vengeur|vɑ̃ʒœʁ|复仇的；复仇者
 grand|ɡʁɑ̃|大的；伟大的
 inquisiteur|ɛ̃kizitœʁ|宗教裁判官
-pardonnez-nous|paʁdɔne nu|请宽恕我们`.split('\n').forEach(s=>{let [word,ipa,zh]=s.split('|');dict[word]={ipa,zh}});
+pardonnez-nous|paʁdɔne nu|请宽恕我们
+tocsin|tɔksɛ̃|警钟，报警的钟声
+arrête|aʁɛt|拦住，阻止
+sans|sɑ̃|没有，不带
+peur|pœʁ|恐惧，害怕
+courbez|kuʁbe|弯下，低下（命令式）
+tête|tɛt|头
+oui|wi|对，是的`.split('\n').forEach(s=>{let [word,ipa,zh]=s.split('|');dict[word]={ipa,zh}});
 // Match the Latin letters used here without requiring Unicode property escapes.
 const wordPattern = () => /[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]+(?:[’'-][A-Za-zÀ-ÖØ-öø-ÿŒœŸ]+)*/g;
 const words = s => s.match(wordPattern())||[];

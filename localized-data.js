@@ -87,12 +87,20 @@ The world bows beneath his laws!|Le monde se soumet à ses lois !`],
 ["End of Act II","The auto-da-fé scene ends with the crowd proclaiming glory to God.","Glory to God!","Distinguish Dieu /djø/ from deux /dø/: the former contains /j/.",
 "Fin de l’acte II","La scène de l’autodafé s’achève sur les acclamations du peuple à Dieu.","Gloire à Dieu !","Distinguez Dieu /djø/ de deux /dø/ : le premier comporte /j/.",
 `Glory to God!|Honneur à Dieu !`],
-["The popular uprising","After Posa’s death, the people gather to demand the prince’s release. The soprano cries include La mort, À mort and Frappons; some longer lines belong to the men’s chorus.","Death! Strike! Tremble before the people bent on vengeance!","The t of mort is silent. Tremblez has nasal /ɑ̃/. Only the soprano text is included here.",
-"Le soulèvement du peuple","Après la mort de Posa, le peuple exige la libération du prince. Les sopranos crient La mort, À mort et Frappons ; certains vers plus longs sont réservés aux hommes.","À mort ! Frappons ! Tremblez devant le peuple qui veut se venger !","Le t de mort est muet. Tremblez contient /ɑ̃/. Seules les paroles des sopranos figurent ici.",
+["The popular uprising","After Posa’s death, the people gather to demand the prince’s release. The soprano cries include La mort, À mort and Frappons; some longer lines belong to the men’s chorus.","The alarm bell rings. The crowd threatens anyone who stands in its way and demands that they tremble and bow before the avenging people.","The t of mort is silent. Tremblez has nasal /ɑ̃/. Only the basses add et after sans pitié.",
+"Le soulèvement du peuple","Après la mort de Posa, le peuple exige la libération du prince. Les sopranos crient La mort, À mort et Frappons ; certains vers plus longs sont réservés aux hommes.","Le tocsin sonne. Le peuple menace ceux qui lui barrent la route et les somme de trembler et de baisser la tête.","Le t de mort est muet. Tremblez contient /ɑ̃/. Seules les basses ajoutent et après sans pitié.",
 `Death!|La mort !
 Death to them!|Qu'ils soient punis de mort !
 Let us strike!|Frappons-les !
-Tremble before the avenging people!|Tremblez devant le peuple qui veut se venger !`],
+Tremble before the avenging people!|Tremblez devant le peuple qui veut se venger !
+Heavens! The alarm bell!|Mon Dieu ! On sonne l’alarme !
+Death to whoever stands in our way!|Que celui qui nous empêche de passer soit mis à mort !
+Without mercy, without fear!|Sans avoir de compassion ni de crainte !
+Without mercy and without fear!|Sans compassion et sans crainte !
+Tremble, tremble and bow your heads|Tremblez de peur et inclinez la tête
+Before the avenging people!|Face au peuple qui vient se venger !
+Yes, before the people, the avenging people!|Oui, face au peuple, au peuple qui vient se venger !
+Heavens!|Mon Dieu !`],
 ["The Prince and the Inquisitor","The King points to Carlos and the crowd recognises the prince. The Grand Inquisitor appears, causing the crowd to recoil.","The Prince! The Grand Inquisitor!","Inquisiteur /ɛ̃kizitœʁ/ begins with a nasal vowel. The final d in Grand is generally silent outside liaison.",
 "L’Infant et le Grand Inquisiteur","Le Roi montre Carlos ; le peuple reconnaît le prince, puis recule devant le Grand Inquisiteur.","Le prince ! Le Grand Inquisiteur !","Inquisiteur /ɛ̃kizitœʁ/ commence par une voyelle nasale. Le d de grand est muet hors liaison.",
 `The Prince!|Le prince royal !
@@ -109,7 +117,14 @@ localizedSections.forEach((d,i)=>{
  if(lines.length!==s.lines.length)throw new Error('Translation count mismatch: '+s.title);
  lines.forEach((l,j)=>{[s.lines[j].en,s.lines[j].frExplanation]=l.split('|')});
 });
-const localizedWords = `sous|under; beneath|en dessous de
+const localizedWords = `tocsin|alarm bell|cloche qui avertit d’un danger
+arrête|stops, bars the way|empêche d’avancer
+sans|without|marque l’absence de quelque chose
+peur|fear|crainte face à un danger
+courbez|bend, bow (command)|inclinez, baissez
+tête|head|partie du corps au-dessus du cou
+oui|yes|mot qui marque l’accord
+sous|under; beneath|en dessous de
 ces|these|ces choses ou personnes (démonstratif pluriel)
 bois|woods; timber|forêt ; matière des arbres
 au|to the; at the (à + le)|à + le (article contracté)

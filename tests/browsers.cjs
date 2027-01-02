@@ -110,7 +110,7 @@ async function recordedFrench(page,name,gesture='tap'){
   await page.waitForFunction(()=>!shortPlayer&&playing===null,null,{timeout:7000});
   await page.selectOption('#jump','glossary');
   assert.equal(await page.locator('#glossaryRows .only-ipa').count(),0);
-  assert.equal(await page.locator('#glossaryRows button:enabled').count(),157);
+  assert.equal(await page.locator('#glossaryRows button:enabled').count(),164);
   assert.equal(await page.inputValue('#rate'),'1.5');
   await press('[data-say="éboli"]');await playingAudio();
   assert(await rateIs(.9,true));
@@ -118,7 +118,7 @@ async function recordedFrench(page,name,gesture='tap'){
   await press('#audioOptions > summary');
   await press('#studyVoice');
   assert(await page.locator('#flowVoice').isVisible());
-  assert.equal(await page.locator('#glossaryRows button:enabled').count(),157);
+  assert.equal(await page.locator('#glossaryRows button:enabled').count(),164);
   assert(await page.evaluate(()=>!shortPlayer&&!playing&&voiceSet==='study'&&clipList('dans ses yeux').clips.length===5));
   await press('[data-say="entourant"]');await playingAudio();
   await page.locator('#glossarySearch').fill('maison');
@@ -296,7 +296,7 @@ async function check(engine,name){
       if(document.documentElement.scrollWidth>innerWidth+1)throw Error('Overflow '+i+' @ '+innerWidth+' '+document.documentElement.lang);
      }
      openGlossary();
-     if(document.querySelectorAll('#glossaryRows tr').length!==157||document.documentElement.scrollWidth>innerWidth+1)throw Error('Glossary at '+innerWidth);
+     if(document.querySelectorAll('#glossaryRows tr').length!==164||document.documentElement.scrollWidth>innerWidth+1)throw Error('Glossary at '+innerWidth);
      selectSection(0);
     });
    }
@@ -409,14 +409,14 @@ async function check(engine,name){
   assert.match(await page.locator('.lyric-card .french').first().textContent(),/est un jour/);
   await page.selectOption('#jump','10');
   await page.selectOption('#musicVoice','2');
-  assert.equal(await page.locator('.lyric-card').count(),4);
+  assert.equal(await page.locator('.lyric-card').count(),7);
   assert.doesNotMatch(await page.locator('#lines').innerText(),/traînant|désespoir/i);
   assert.doesNotMatch(await page.locator('.vocab-grid').innerText(),/traînant|désespoir/i);
   await page.selectOption('#musicVoice','4');
-  assert.equal(await page.locator('.lyric-card').count(),8);
-  assert.equal(await page.locator('.lyric-card .french').nth(7).textContent(),'À la mort condamné !');
+  assert.equal(await page.locator('.lyric-card').count(),10);
+  assert.equal(await page.locator('.lyric-card .french').nth(9).textContent(),'À la mort condamné !');
   await page.selectOption('#musicVoice','0');
-  assert.equal(await page.locator('.line-piano:enabled').count(),8);
+  assert.equal(await page.locator('.line-piano:enabled').count(),12);
   await page.selectOption('#jump','16');
   assert.equal(await page.locator('.line-piano:enabled').count(),6);
   assert.equal(await page.locator('#lines').count(),1);
@@ -429,6 +429,17 @@ async function check(engine,name){
   await page.waitForFunction(()=>activeMusic&&activeMusic.id===5&&activeMusic.running);
   assert.equal(await page.locator('.lyric-card.piano-playing').count(),1);
   await page.locator('#floatingClose').click();
+  for(const [section,parts] of [[6,5],[7,6],[11,6],[14,5],[16,6]]){
+   await page.selectOption('#jump',String(section));
+   assert.equal(await page.locator('#musicVoice option:enabled').count(),parts);
+   assert.equal(await page.locator('#musicVoice option:disabled').count(),0);
+   for(const v of [2,4]){
+    await page.selectOption('#musicVoice',String(v));
+    assert.equal(await page.locator('.line-piano:enabled').count(),await page.locator('.lyric-card').count());
+    assert(await page.evaluate(()=>pianoTimeline(current,-1,selectedVoice(),1).total>0));
+   }
+  }
+  await page.selectOption('#musicVoice','0');
   console.log(name,'PASS: part-specific line study, vocabulary, piano and repeated entries');
   await page.selectOption('#jump','glossary');
   await page.locator('#glossarySearch').fill('immense');
@@ -502,7 +513,7 @@ async function check(engine,name){
   await basic.goto(url);
   await basic.locator('.boot-reader a').click();
   assert.equal(await basic.locator('section:not(#words)').count(),19);
-  assert.equal(await basic.locator('#words article').count(),157);
+  assert.equal(await basic.locator('#words article').count(),164);
   console.log(name,'JavaScript-free reader OK');
  }finally{await browser.close()}
 }
